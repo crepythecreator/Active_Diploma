@@ -12,4 +12,4 @@ COPY package*.json ./
 RUN npm ci --omit=dev
 COPY --from=build /app/dist ./dist
 EXPOSE 4000
-CMD ["sh", "-c", "npm run migration:run:prod && node dist/server.js"]
+CMD ["sh", "-c", "npm run migration:run:prod && npm run seed:prod && node dist/server.js"]

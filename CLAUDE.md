@@ -71,6 +71,7 @@ backend/                    Express, MVC
     middleware/             auth (JWT), roles, validate, upload, error
     validators/             zod-схемы
     migrations/             миграции TypeORM
+    seeds/                  справочные данные (теги), `npm run seed`
     utils/                  jwt, password
   «V» отсутствует: API отдаёт JSON
 docs/                       architecture.md, api.md
@@ -99,6 +100,12 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 - `Event` (title, description, location, format, onlineUrl, coverUrl, startsAt, endsAt, points,
   capacity, status, organizer, category, tags[])
 - `Category`, `Tag` (M:N с Event через `event_tags`)
+
+Теги — фиксированный справочник направлений (сид `backend/src/seeds/tags.ts`, `npm run seed`,
+идемпотентно; в Docker выполняется при старте после миграций): Наука, Творчество, Волонтерство,
+Спорт, Медиа, Студенческое самоуправление, Проектная деятельность, Гражданско-правовая деятельность,
+Духовно-нравственная деятельность, Экология, Международное сотрудничество, Профориентация,
+Туризм, Патриотика. Новые теги добавляются в сид, организаторы их не создают.
 - `EventRegistration` User × Event, уникальная пара (status: REGISTERED | ATTENDED | CANCELED)
 - `Notification` (user, type, title, body, event?/eventId, isRead)
 
