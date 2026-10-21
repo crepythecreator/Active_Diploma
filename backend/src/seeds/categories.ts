@@ -1,8 +1,8 @@
-import { Tag } from "../models/Tag";
+import { Category } from "../models/Category";
 import { AppDataSource } from "../config/data-source";
 
 // Направления мероприятий — фиксированный справочник
-export const TAGS = [
+export const CATEGORIES = [
   "Наука",
   "Творчество",
   "Волонтерство",
@@ -19,10 +19,10 @@ export const TAGS = [
   "Патриотика",
 ];
 
-export async function seedTags() {
+export async function seedCategories() {
   // upsert по name: повторный запуск не создаёт дублей
-  await AppDataSource.getRepository(Tag).upsert(
-    TAGS.map((name) => ({ name })),
+  await AppDataSource.getRepository(Category).upsert(
+    CATEGORIES.map((name) => ({ name })),
     ["name"],
   );
 }

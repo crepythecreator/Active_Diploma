@@ -1,10 +1,10 @@
 import { AppDataSource } from "../config/data-source";
-import { seedTags } from "./tags";
+import { seedCategories } from "./categories";
 
 async function main() {
   await AppDataSource.initialize();
   try {
-    await seedTags();
+    await seedCategories();
     console.log("Seed: готово");
   } finally {
     await AppDataSource.destroy();

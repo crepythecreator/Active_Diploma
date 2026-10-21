@@ -4,8 +4,6 @@ import {
   CreateDateColumn,
   Entity,
   Index,
-  JoinTable,
-  ManyToMany,
   ManyToOne,
   OneToMany,
   PrimaryGeneratedColumn,
@@ -13,7 +11,6 @@ import {
 } from "typeorm";
 import { Category } from "./Category";
 import { EventRegistration } from "./EventRegistration";
-import { Tag } from "./Tag";
 import { User } from "./User";
 
 export enum EventStatus {
@@ -64,12 +61,10 @@ export class Event {
   @Column({ type: "varchar", length: 500, nullable: true })
   coverUrl!: string | null;
 
-  @ManyToOne(() => Category, (c) => c.events, { nullable: true, onDelete: "SET NULL" })
-  category!: Category | null;
-
-  @ManyToMany(() => Tag, (t) => t.events)
-  @JoinTable({ name: "event_tags" })
-  tags!: Tag[];
+  // Направление мероприятия (справочник из seeds/categories.ts); категорию с мероприятиями удалить нельзя
+  @Index()
+  @ManyToOne(() => Category, (c) => c.events, { nullable: false, onDelete: "RESTRICT" })
+  category!: Category;
 
   // Баллы, которые получает студент за посещение
   @Column({ type: "int", default: 0 })

@@ -19,7 +19,7 @@
 - Посещение отмечает организатор вручную; баллы начисляются при отметке. QR-код — в планах (не сейчас).
 - Завершение автоматическое: планировщик (`services/scheduler.service.ts`, node-cron) переводит
   `ACTIVE → COMPLETED`, когда прошёл `endsAt` (поэтому `endsAt` обязателен).
-- Мероприятия: категории, теги, обложка, формат (OFFLINE/ONLINE/HYBRID), ссылка для онлайна,
+- Мероприятия: категория-направление (одна, обязательна), обложка, формат (OFFLINE/ONLINE/HYBRID), ссылка для онлайна,
   фильтры и поиск на доске.
 - Вход: email **или** логин + пароль. Двухфакторка — позже, не сейчас.
 - Уведомления только внутри сайта (таблица `notifications`), email/push не нужны.
@@ -63,7 +63,7 @@ backend/                    Express, MVC
     app.ts, server.ts       приложение и запуск
     config/                 env, data-source.ts (TypeORM)
     models/                 User, StudentProfile, OrganizerProfile, Event, EventRegistration,
-                            Category, Tag, Notification — «M»
+                            Category, Notification — «M»
     controllers/            auth, profile, events, registrations, categories, notifications,
                             stats, uploads, admin — «C», только HTTP (req/res)
     services/               бизнес-логика и работа с БД (+ scheduler.service.ts)
@@ -71,7 +71,7 @@ backend/                    Express, MVC
     middleware/             auth (JWT), roles, validate, upload, error
     validators/             zod-схемы
     migrations/             миграции TypeORM
-    seeds/                  справочные данные (теги), `npm run seed`
+    seeds/                  справочные данные (категории), `npm run seed`
     utils/                  jwt, password
   «V» отсутствует: API отдаёт JSON
 docs/                       architecture.md, api.md
@@ -98,14 +98,15 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 - `StudentProfile` 1:1 User (course 1–6, groupName, points ≥ 0)
 - `OrganizerProfile` 1:1 User (department)
 - `Event` (title, description, location, format, onlineUrl, coverUrl, startsAt, endsAt, points,
-  capacity, status, organizer, category, tags[])
-- `Category`, `Tag` (M:N с Event через `event_tags`)
+  capacity, status, organizer, category)
+- `Category` 1:N Event — направление мероприятия, у мероприятия ровно одна категория (обязательна)
 
-Теги — фиксированный справочник направлений (сид `backend/src/seeds/tags.ts`, `npm run seed`,
-идемпотентно; в Docker выполняется при старте после миграций): Наука, Творчество, Волонтерство,
-Спорт, Медиа, Студенческое самоуправление, Проектная деятельность, Гражданско-правовая деятельность,
-Духовно-нравственная деятельность, Экология, Международное сотрудничество, Профориентация,
-Туризм, Патриотика. Новые теги добавляются в сид, организаторы их не создают.
+Категории — фиксированный справочник направлений (сид `backend/src/seeds/categories.ts`,
+`npm run seed`, идемпотентно; в Docker выполняется при старте после миграций): Наука, Творчество,
+Волонтерство, Спорт, Медиа, Студенческое самоуправление, Проектная деятельность,
+Гражданско-правовая деятельность, Духовно-нравственная деятельность, Экология,
+Международное сотрудничество, Профориентация, Туризм, Патриотика.
+Новые категории добавляются в сид, организаторы их не создают. Тегов нет.
 - `EventRegistration` User × Event, уникальная пара (status: REGISTERED | ATTENDED | CANCELED)
 - `Notification` (user, type, title, body, event?/eventId, isRead)
 
@@ -120,14 +121,14 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 ## API (префикс `/api`)
 - `POST /auth/register`, `POST /auth/login` (email или login), `POST /auth/logout`, `GET /auth/me`
 - `GET/PATCH /profile` — свой профиль
-- `GET /events` (доска, ACTIVE; фильтры: q, category, tags, format, dateFrom/dateTo), `GET /events/:id`
+- `GET /events` (доска, ACTIVE; фильтры: q, category, format, dateFrom/dateTo), `GET /events/:id`
 - `GET /events/mine?status=` — ORGANIZER
 - `POST /events`, `PATCH /events/:id`, `DELETE /events/:id` — ORGANIZER, только свои
 - `POST /events/:id/publish` — ORGANIZER; `POST /uploads/cover` — загрузка обложки
 - `POST /events/:id/register`, `DELETE /events/:id/register` — STUDENT
 - `GET /registrations/mine` — STUDENT (записи и посещённые)
 - `PATCH /events/:id/registrations/:userId` — ORGANIZER, отметка посещения
-- `GET /categories`, `GET /tags`
+- `GET /categories`
 - `GET /notifications`, `PATCH /notifications/:id/read`, `POST /notifications/read-all`
 - `GET /stats/organizer` — ORGANIZER, по своим мероприятиям
 - `GET /admin/users`, `PATCH /admin/users/:id` (роли, блокировка) — ADMIN

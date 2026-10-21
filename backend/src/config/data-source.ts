@@ -7,7 +7,6 @@ import { OrganizerProfile } from "../models/OrganizerProfile";
 import { Event } from "../models/Event";
 import { EventRegistration } from "../models/EventRegistration";
 import { Category } from "../models/Category";
-import { Tag } from "../models/Tag";
 import { Notification } from "../models/Notification";
 
 export const AppDataSource = new DataSource({
@@ -20,7 +19,6 @@ export const AppDataSource = new DataSource({
     Event,
     EventRegistration,
     Category,
-    Tag,
     Notification,
   ],
   migrations: [__dirname + "/../migrations/*.{ts,js}"],

@@ -1,6 +1,7 @@
 import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from "typeorm";
 import { Event } from "./Event";
 
+// Направление мероприятия (Наука, Спорт, Волонтерство...), заполняется сидом
 @Entity("categories")
 export class Category {
   @PrimaryGeneratedColumn("uuid")
