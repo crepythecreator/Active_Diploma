@@ -1,7 +1,9 @@
 import {
+  Check,
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   JoinTable,
   ManyToMany,
   ManyToOne,
@@ -27,17 +29,22 @@ export enum EventFormat {
 }
 
 @Entity("events")
+@Index(["status", "startsAt"]) // доска: ACTIVE, сортировка по дате
+@Index(["status", "endsAt"]) // планировщик: ACTIVE с прошедшим endsAt
+@Check(`"endsAt" > "startsAt"`)
+@Check(`"points" >= 0`)
+@Check(`"capacity" IS NULL OR "capacity" > 0`)
 export class Event {
   @PrimaryGeneratedColumn("uuid")
   id!: string;
 
-  @Column()
+  @Column({ type: "varchar", length: 200 })
   title!: string;
 
-  @Column("text")
+  @Column({ type: "text" })
   description!: string;
 
-  @Column({ type: "varchar", nullable: true })
+  @Column({ type: "varchar", length: 255, nullable: true })
   location!: string | null;
 
   @Column({ type: "timestamptz" })
@@ -51,10 +58,10 @@ export class Event {
   format!: EventFormat;
 
   // Ссылка для онлайн/гибридного формата
-  @Column({ type: "varchar", nullable: true })
+  @Column({ type: "varchar", length: 500, nullable: true })
   onlineUrl!: string | null;
 
-  @Column({ type: "varchar", nullable: true })
+  @Column({ type: "varchar", length: 500, nullable: true })
   coverUrl!: string | null;
 
   @ManyToOne(() => Category, (c) => c.events, { nullable: true, onDelete: "SET NULL" })
@@ -75,15 +82,16 @@ export class Event {
   @Column({ type: "enum", enum: EventStatus, default: EventStatus.DRAFT })
   status!: EventStatus;
 
-  @ManyToOne(() => User, (user) => user.organizedEvents, { onDelete: "CASCADE" })
+  @Index()
+  @ManyToOne(() => User, (user) => user.organizedEvents, { nullable: false, onDelete: "CASCADE" })
   organizer!: User;
 
   @OneToMany(() => EventRegistration, (r) => r.event)
   registrations!: EventRegistration[];
 
-  @CreateDateColumn()
+  @CreateDateColumn({ type: "timestamptz" })
   createdAt!: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ type: "timestamptz" })
   updatedAt!: Date;
 }

@@ -6,7 +6,7 @@ export class Tag {
   @PrimaryGeneratedColumn("uuid")
   id!: string;
 
-  @Column({ unique: true })
+  @Column({ type: "varchar", length: 50, unique: true })
   name!: string;
 
   @ManyToMany(() => Event, (e) => e.tags)

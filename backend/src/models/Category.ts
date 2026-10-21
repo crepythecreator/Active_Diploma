@@ -6,7 +6,7 @@ export class Category {
   @PrimaryGeneratedColumn("uuid")
   id!: string;
 
-  @Column({ unique: true })
+  @Column({ type: "varchar", length: 100, unique: true })
   name!: string;
 
   @OneToMany(() => Event, (e) => e.category)

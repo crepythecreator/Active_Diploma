@@ -88,19 +88,19 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 
 ## Роли
 Роли хранятся массивом `User.roles`: `STUDENT`, `ORGANIZER`, `ADMIN` (можно сочетать).
-- `STUDENT` — профиль студента (`StudentProfile`: курс, группа, баллы), запись на мероприятия
+- `STUDENT` — профиль студента (`StudentProfile`: курс, группа `groupName`, баллы), запись на мероприятия
 - `ORGANIZER` — профиль организатора (`OrganizerProfile`: подразделение), CRUD своих мероприятий
 - `ADMIN` — управление пользователями и ролями, общая статистика
 
 ## Модель данных
 - `User` (email, login, passwordHash, firstName, lastName, roles[], isBlocked)
-- `StudentProfile` 1:1 User (course, group, points)
+- `StudentProfile` 1:1 User (course 1–6, groupName, points ≥ 0)
 - `OrganizerProfile` 1:1 User (department)
 - `Event` (title, description, location, format, onlineUrl, coverUrl, startsAt, endsAt, points,
   capacity, status, organizer, category, tags[])
 - `Category`, `Tag` (M:N с Event через `event_tags`)
 - `EventRegistration` User × Event, уникальная пара (status: REGISTERED | ATTENDED | CANCELED)
-- `Notification` (user, type, title, body, eventId, isRead)
+- `Notification` (user, type, title, body, event?/eventId, isRead)
 
 Посещённые = регистрации ATTENDED; будущие записи = REGISTERED на мероприятия с датой в будущем.
 Баллы: при отметке ATTENDED `Event.points` прибавляется к `StudentProfile.points`
@@ -133,6 +133,11 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 - Схема БД меняется только миграциями (`synchronize: false`); в Docker миграции применяются при старте backend.
 - Секреты только в `.env`, образцы в `.env.example`.
 - TypeScript 7: нет `baseUrl`, в `paths` пути с `./`; backend собирается с `module: node16`.
+- У каждого `@Column` тип указан явно: `tsx` (dev и CLI TypeORM) не выдаёт метаданные декораторов,
+  без явного типа TypeORM падает с `ColumnTypeUndefinedError`.
+- Обязательные связи — `nullable: false` (по умолчанию в TypeORM ManyToOne допускает NULL).
+- Даты — только `timestamptz`.
+- Миграции: `npm run migration:generate --name=Init` (из `backend/`), `npm run migration:run`.
 
 ## Локальная разработка
 - БД: `docker compose -f docker-compose.dev.yml up -d`; затем `backend/.env` из `.env.example`.

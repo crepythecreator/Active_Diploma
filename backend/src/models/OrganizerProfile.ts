@@ -7,10 +7,10 @@ export class OrganizerProfile {
   id!: string;
 
   // Подразделение организатора
-  @Column()
+  @Column({ type: "varchar", length: 255 })
   department!: string;
 
-  @OneToOne(() => User, (u) => u.organizerProfile, { onDelete: "CASCADE" })
+  @OneToOne(() => User, (u) => u.organizerProfile, { nullable: false, onDelete: "CASCADE" })
   @JoinColumn()
   user!: User;
 }

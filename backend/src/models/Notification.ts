@@ -1,4 +1,13 @@
-import { Column, CreateDateColumn, Entity, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  Index,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+} from "typeorm";
+import { Event } from "./Event";
 import { User } from "./User";
 
 export enum NotificationType {
@@ -12,6 +21,7 @@ export enum NotificationType {
 
 // Уведомления только внутри сайта (email/push — не нужны на этом этапе)
 @Entity("notifications")
+@Index(["user", "isRead"]) // счётчик непрочитанных в колокольчике
 export class Notification {
   @PrimaryGeneratedColumn("uuid")
   id!: string;
@@ -19,22 +29,26 @@ export class Notification {
   @Column({ type: "enum", enum: NotificationType })
   type!: NotificationType;
 
-  @Column()
+  @Column({ type: "varchar", length: 255 })
   title!: string;
 
   @Column({ type: "text", nullable: true })
   body!: string | null;
 
-  // id связанного мероприятия, если есть
-  @Column({ type: "varchar", nullable: true })
+  // Связанное мероприятие, если есть; при удалении мероприятия ссылка обнуляется
+  @ManyToOne(() => Event, { nullable: true, onDelete: "SET NULL" })
+  @JoinColumn({ name: "eventId" })
+  event!: Event | null;
+
+  @Column({ type: "uuid", nullable: true })
   eventId!: string | null;
 
-  @Column({ default: false })
+  @Column({ type: "boolean", default: false })
   isRead!: boolean;
 
-  @ManyToOne(() => User, { onDelete: "CASCADE" })
+  @ManyToOne(() => User, (u) => u.notifications, { nullable: false, onDelete: "CASCADE" })
   user!: User;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ type: "timestamptz" })
   createdAt!: Date;
 }
