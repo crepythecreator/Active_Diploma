@@ -11,5 +11,9 @@ export default defineConfig({
       layers.map((l) => [`@/${l}`, fileURLToPath(new URL(`./src/${l}`, import.meta.url))]),
     ),
   },
-  server: { port: 3000 },
+  server: {
+    port: 3000,
+    // в dev запросы /api идут на бэкенд, в проде это делает nginx
+    proxy: { "/api": "http://localhost:4000" },
+  },
 });

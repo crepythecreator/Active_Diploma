@@ -1,53 +1,81 @@
 # RGUP Active — личный кабинет с публикацией мероприятий
 
-Веб-сервис для студентов и организаторов мероприятий вуза. Организаторы создают и ведут
-мероприятия, студенты смотрят доску мероприятий, записываются и получают баллы за участие.
+Веб-сервис вуза. Организаторы создают и ведут мероприятия, студенты смотрят доску мероприятий,
+записываются и получают баллы за участие. Администратор выдаёт права и смотрит статистику.
 
 ## Концепция
 - **Студент** — профиль (имя, фамилия, курс, группа, баллы за участие, посещённые мероприятия,
-  записи на будущие), просмотр доски мероприятий, запись/отмена записи.
+  записи на будущие), доска мероприятий, запись/отмена записи.
 - **Организатор** — профиль (имя, фамилия, подразделение), свои мероприятия
-  (черновики, активные, завершённые), создание и ведение мероприятий.
+  (черновики, активные, завершённые), создание и ведение, статистика по своим мероприятиям.
 - **Студент + организатор** — пользователь с обеими ролями сразу, доступно всё вышеперечисленное.
-- **Администратор** — управление пользователями и ролями.
+- **Администратор** — выдаёт права, статистика по группам и по конкретному студенту.
+
+## Принятые решения
+- Регистрация открыта всем и создаёт `STUDENT`; роли `ORGANIZER`/`ADMIN` выдаёт только админ.
+- Баллы задаёт организатор при создании мероприятия (`Event.points`), только копятся (списания нет).
+- Запись: лимит мест `Event.capacity` (null — без лимита), очереди ожидания нет,
+  записаться на уже начавшееся мероприятие (`startsAt` в прошлом) нельзя.
+- Посещение отмечает организатор вручную; баллы начисляются при отметке. QR-код — в планах (не сейчас).
+- Завершение автоматическое: планировщик (`services/scheduler.service.ts`, node-cron) переводит
+  `ACTIVE → COMPLETED`, когда прошёл `endsAt` (поэтому `endsAt` обязателен).
+- Мероприятия: категории, теги, обложка, формат (OFFLINE/ONLINE/HYBRID), ссылка для онлайна,
+  фильтры и поиск на доске.
+- Вход: email **или** логин + пароль. Двухфакторка — позже, не сейчас.
+- Уведомления только внутри сайта (таблица `notifications`), email/push не нужны.
+- Статистика: админ — по группам и по конкретному студенту; организатор — только по своим мероприятиям.
+- Деплой на сторонний сервер через Docker.
+- Дизайн есть в Figma, но MCP пока недоступен (лимит) — UI-библиотека не выбрана.
+- Не уточнено: доп. поля студента (факультет, номер билета, аватар) и справочник групп —
+  пока группа и курс вводятся свободно.
 
 ## Стек
 - **Frontend:** React + Vite + React Router + TypeScript, архитектура FSD — `frontend`
-- **Backend:** Node.js + Express + TypeScript — `backend`
+- **Backend:** Node.js + Express + TypeScript, MVC — `backend`
 - **БД:** PostgreSQL + TypeORM (модели в `backend/src/models`, миграции в `backend/src/migrations`)
-- **Auth:** JWT (httpOnly cookie), пароли — bcrypt
-- **Валидация:** zod (схемы в `backend/src/validators`)
+- **Auth:** JWT (httpOnly cookie), пароли — bcryptjs
+- **Валидация:** zod (`backend/src/validators`)
+- **Прочее:** node-cron (автозавершение), multer (загрузка обложек в `UPLOAD_DIR`)
+- **Деплой:** Docker (`docker-compose.yml`: db + backend + frontend/nginx)
 
 ## Структура
 ```
 frontend/                   React + Vite + Feature-Sliced Design
-  index.html, vite.config.ts
+  index.html, vite.config.ts (dev-прокси /api → :4000), Dockerfile, nginx.conf
   src/
     main.tsx                точка входа
     app/                    App, router (routes, ProtectedRoute, RoleRoute), providers, styles
-    pages/                  login, register, profile, events-board, event-details,
-                            organizer-events, event-editor, admin-users
-    widgets/                header, sidebar, profile-student, profile-organizer, events-board,
-                            my-registrations, organizer-events-tabs, admin-users-table
-    features/               auth-login, auth-register, auth-logout, event-create, event-edit,
-                            event-publish, event-complete, event-register,
-                            event-cancel-registration, event-mark-attendance
-    entities/               user, event, registration, session
+    pages/                  login, register, profile, events-board, event-details, notifications,
+                            organizer-events, event-editor, organizer-stats,
+                            admin-users, admin-stats-groups, admin-stats-students
+    widgets/                header, sidebar, notifications-bell, profile-student, profile-organizer,
+                            events-board, events-filters, my-registrations, organizer-events-tabs,
+                            stats-charts, admin-users-table
+    features/               auth-login, auth-register, auth-logout, events-search,
+                            event-create, event-edit, event-publish, event-complete,
+                            event-register, event-cancel-registration, event-mark-attendance,
+                            notification-read, user-roles-manage
+    entities/               user, event, category, registration, notification, session
     shared/                 api (клиент), config, lib, ui
 backend/                    Express, MVC
+  Dockerfile, .env.example
   src/
     app.ts, server.ts       приложение и запуск
     config/                 env, data-source.ts (TypeORM)
-    models/                 User, StudentProfile, OrganizerProfile, Event, EventRegistration — «M»
-    controllers/            auth, profile, events, registrations, admin — «C», только HTTP (req/res)
-    services/               бизнес-логика и работа с БД
-    routes/                 index.ts + auth, profile, events, registrations, admin
-    middleware/             auth (JWT), roles, validate, error
+    models/                 User, StudentProfile, OrganizerProfile, Event, EventRegistration,
+                            Category, Tag, Notification — «M»
+    controllers/            auth, profile, events, registrations, categories, notifications,
+                            stats, uploads, admin — «C», только HTTP (req/res)
+    services/               бизнес-логика и работа с БД (+ scheduler.service.ts)
+    routes/                 index.ts + по одному файлу на контроллер
+    middleware/             auth (JWT), roles, validate, upload, error
     validators/             zod-схемы
     migrations/             миграции TypeORM
     utils/                  jwt, password
   «V» отсутствует: API отдаёт JSON
 docs/                       architecture.md, api.md
+docker-compose.yml          прод: db + backend + frontend (nginx проксирует /api)
+docker-compose.dev.yml      только PostgreSQL для локальной разработки
 ```
 
 ### Правила FSD (frontend)
@@ -56,46 +84,62 @@ docs/                       architecture.md, api.md
 - Сегменты слайса: `ui/`, `model/`, `api/`; публичный API слайса — только через `index.ts`.
 - Алиасы: `@/pages/*`, `@/widgets/*`, `@/features/*`, `@/entities/*`, `@/shared/*`.
 - Роуты настраиваются в `src/app/router` (React Router); доступ по ролям — `ProtectedRoute` / `RoleRoute`.
+- API-клиент ходит на относительный `/api` (dev — прокси Vite, прод — nginx), CORS не нужен.
 
 ## Роли
 Роли хранятся массивом `User.roles`: `STUDENT`, `ORGANIZER`, `ADMIN` (можно сочетать).
 - `STUDENT` — профиль студента (`StudentProfile`: курс, группа, баллы), запись на мероприятия
 - `ORGANIZER` — профиль организатора (`OrganizerProfile`: подразделение), CRUD своих мероприятий
-- `ADMIN` — управление пользователями и ролями
+- `ADMIN` — управление пользователями и ролями, общая статистика
 
 ## Модель данных
-- `User` (email, passwordHash, firstName, lastName, roles[], isBlocked)
+- `User` (email, login, passwordHash, firstName, lastName, roles[], isBlocked)
 - `StudentProfile` 1:1 User (course, group, points)
 - `OrganizerProfile` 1:1 User (department)
-- `Event` (title, description, location, startsAt, endsAt, points, capacity, status, organizer)
+- `Event` (title, description, location, format, onlineUrl, coverUrl, startsAt, endsAt, points,
+  capacity, status, organizer, category, tags[])
+- `Category`, `Tag` (M:N с Event через `event_tags`)
 - `EventRegistration` User × Event, уникальная пара (status: REGISTERED | ATTENDED | CANCELED)
+- `Notification` (user, type, title, body, eventId, isRead)
 
-Посещённые мероприятия = регистрации со статусом ATTENDED; будущие записи = REGISTERED
-на мероприятия с датой в будущем. Баллы студента начисляются, когда организатор отмечает
-посещение (ATTENDED) — поле `Event.points` прибавляется к `StudentProfile.points`.
+Посещённые = регистрации ATTENDED; будущие записи = REGISTERED на мероприятия с датой в будущем.
+Баллы: при отметке ATTENDED `Event.points` прибавляется к `StudentProfile.points`
+(в одной транзакции; повторная отметка не начисляет повторно).
 
 ## Жизненный цикл мероприятия
-`DRAFT → ACTIVE → COMPLETED` (DRAFT виден только организатору, ACTIVE — на доске, запись открыта)
+`DRAFT → ACTIVE → COMPLETED` (DRAFT виден только организатору; ACTIVE — на доске, запись открыта
+до `startsAt`; COMPLETED ставится автоматически после `endsAt`).
 
 ## API (префикс `/api`)
-- `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`
-- `GET /profile`, `PATCH /profile` — свой профиль (студент и/или организатор)
-- `GET /events` (доска, только ACTIVE), `GET /events/:id`
-- `GET /events/mine?status=` — ORGANIZER, свои мероприятия
+- `POST /auth/register`, `POST /auth/login` (email или login), `POST /auth/logout`, `GET /auth/me`
+- `GET/PATCH /profile` — свой профиль
+- `GET /events` (доска, ACTIVE; фильтры: q, category, tags, format, dateFrom/dateTo), `GET /events/:id`
+- `GET /events/mine?status=` — ORGANIZER
 - `POST /events`, `PATCH /events/:id`, `DELETE /events/:id` — ORGANIZER, только свои
-- `POST /events/:id/publish`, `POST /events/:id/complete` — ORGANIZER
+- `POST /events/:id/publish` — ORGANIZER; `POST /uploads/cover` — загрузка обложки
 - `POST /events/:id/register`, `DELETE /events/:id/register` — STUDENT
-- `GET /registrations/mine` — STUDENT, записи и посещённые
+- `GET /registrations/mine` — STUDENT (записи и посещённые)
 - `PATCH /events/:id/registrations/:userId` — ORGANIZER, отметка посещения
+- `GET /categories`, `GET /tags`
+- `GET /notifications`, `PATCH /notifications/:id/read`, `POST /notifications/read-all`
+- `GET /stats/organizer` — ORGANIZER, по своим мероприятиям
 - `GET /admin/users`, `PATCH /admin/users/:id` (роли, блокировка) — ADMIN
+- `GET /admin/stats/groups`, `GET /admin/stats/students/:id` — ADMIN
 
 ## Соглашения
 - Поток запроса: `routes` → `middleware` → `controller` → `service` → `model`; бизнес-логика только в service, контроллер лишь разбирает req/res.
 - Проверка прав — middleware `roles`, не внутри контроллеров.
 - Все входные данные валидируются zod до контроллера.
-- Схема БД меняется только миграциями (`synchronize: false`).
+- Схема БД меняется только миграциями (`synchronize: false`); в Docker миграции применяются при старте backend.
 - Секреты только в `.env`, образцы в `.env.example`.
+- TypeScript 7: нет `baseUrl`, в `paths` пути с `./`; backend собирается с `module: node16`.
+
+## Локальная разработка
+- БД: `docker compose -f docker-compose.dev.yml up -d`; затем `backend/.env` из `.env.example`.
+- `npm run install:all`, `npm run dev:backend`, `npm run dev:frontend` (из корня).
+- Прод: `.env` в корне (из `.env.example`) → `docker compose up -d --build`.
 
 ## Статус
-Каркас: зависимости установлены, модели TypeORM описаны, остальные файлы — заглушки.
-Дальше: миграция → app.ts/server.ts → auth → профили → мероприятия → записи и баллы → админка.
+Каркас: зависимости установлены, модели TypeORM описаны, Docker настроен, остальные файлы — заглушки.
+Дальше: первая миграция → app.ts/server.ts → auth → профили → мероприятия → записи и баллы →
+уведомления и автозавершение → статистика → админка.

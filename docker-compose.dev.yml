@@ -1,0 +1,14 @@
+# Только БД для локальной разработки: docker compose -f docker-compose.dev.yml up -d
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: rgup
+      POSTGRES_PASSWORD: rgup
+      POSTGRES_DB: rgup
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data_dev:/var/lib/postgresql/data
+volumes:
+  db_data_dev:

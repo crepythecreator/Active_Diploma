@@ -25,6 +25,10 @@ export class User {
   @Column({ unique: true })
   email!: string;
 
+  // Вход по email ИЛИ логину + пароль (2FA — планируется позже)
+  @Column({ unique: true })
+  login!: string;
+
   @Column({ select: false })
   passwordHash!: string;
 

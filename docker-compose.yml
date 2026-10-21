@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-rgup}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rgup}
+      POSTGRES_DB: ${POSTGRES_DB:-rgup}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432" # убрать в проде, если БД не нужна снаружи
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      PORT: 4000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-rgup}:${POSTGRES_PASSWORD:-rgup}@db:5432/${POSTGRES_DB:-rgup}
+      JWT_SECRET: ${JWT_SECRET:?задайте JWT_SECRET в .env}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost}
+      UPLOAD_DIR: /app/uploads
+    volumes:
+      - uploads:/app/uploads
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+
+volumes:
+  db_data:
+  uploads:
