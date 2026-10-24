@@ -21,3 +21,9 @@ export function formatRelative(value: Date | string, now: Date = new Date()): st
   if (date.toDateString() === yesterday.toDateString()) return "вчера";
   return formatDayMonth(date);
 }
+
+/** Учебный год: с сентября — «2026–2027», до сентября — «2025–2026» */
+export function academicYear(now: Date = new Date()): string {
+  const start = now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1;
+  return `${start}–${start + 1}`;
+}

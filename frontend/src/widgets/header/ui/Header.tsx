@@ -1,7 +1,9 @@
 import { Link } from "react-router-dom";
 import { useMediaQuery } from "@/shared/lib";
 import { NavTab, NavTabs } from "@/shared/ui";
-import { HeaderActions, type HeaderActionsProps } from "./HeaderActions";
+import { HeaderActions } from "./HeaderActions";
+import type { NotificationsBellProps } from "./NotificationsBell";
+import type { UserMenuProps } from "./UserMenu";
 import styles from "./HeaderBar.module.css";
 
 export interface HeaderTab {
@@ -9,7 +11,12 @@ export interface HeaderTab {
   label: string;
 }
 
-export interface HeaderProps extends HeaderActionsProps {
+export interface HeaderProps {
+  /** Текущий пользователь; не передан — вместо колокольчика и профиля кнопка «Войти» */
+  user?: UserMenuProps;
+  notifications: NotificationsBellProps;
+  /** Куда ведёт кнопка «Войти» */
+  loginHref?: string;
   /** Пункты навигации; по умолчанию — «Пропуск активиста» и «Мероприятия» */
   tabs?: HeaderTab[];
   /** Куда ведёт логотип */
@@ -26,7 +33,13 @@ const DEFAULT_TABS: HeaderTab[] = [
  * Планшет и телефон (≤1024px): логотип и действия в первой строке, вкладки на всю ширину во второй.
  * Телефон (≤640px): дополнительно скрываются имя и стрелка (см. HeaderActions).
  */
-export function Header({ tabs = DEFAULT_TABS, homeHref = "/", user, notifications }: HeaderProps) {
+export function Header({
+  tabs = DEFAULT_TABS,
+  homeHref = "/",
+  user,
+  notifications,
+  loginHref = "/login",
+}: HeaderProps) {
   const compact = useMediaQuery("(max-width: 1024px)");
 
   return (
@@ -56,7 +69,13 @@ export function Header({ tabs = DEFAULT_TABS, homeHref = "/", user, notification
         </NavTabs>
 
         <div className={styles.actions}>
-          <HeaderActions user={user} notifications={notifications} />
+          {user ? (
+            <HeaderActions user={user} notifications={notifications} />
+          ) : (
+            <Link to={loginHref} className={styles.login}>
+              Войти
+            </Link>
+          )}
         </div>
       </div>
     </header>

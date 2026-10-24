@@ -46,8 +46,9 @@ frontend/                   React + Vite + Feature-Sliced Design
   index.html, vite.config.ts (dev-прокси /api → :4000), Dockerfile, nginx.conf
   src/
     main.tsx                точка входа
-    app/                    App, router (routes, ProtectedRoute, RoleRoute), providers, styles
-    pages/                  login, register, profile, events-board, event-details, notifications,
+    app/                    App (AppProviders + RouterProvider), router, layouts/RootLayout (шапка + Outlet),
+                            providers (StoreProvider), store, styles
+    pages/                  pass (главная), events-board, not-found, login, register, profile, event-details, notifications,
                             organizer-events, event-editor, organizer-stats,
                             admin-users, admin-stats-groups, admin-stats-students
     widgets/                header (Header = логотип + NavTabs + HeaderActions = NotificationsBell + UserMenu), sidebar, profile-student, profile-organizer,
@@ -87,7 +88,9 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 - Слайсы одного слоя не импортируют друг друга.
 - Сегменты слайса: `ui/`, `model/`, `api/`; публичный API слайса — только через `index.ts`.
 - Алиасы: `@/pages/*`, `@/widgets/*`, `@/features/*`, `@/entities/*`, `@/shared/*`.
-- Роуты настраиваются в `src/app/router` (React Router); доступ по ролям — `ProtectedRoute` / `RoleRoute`.
+- Роуты настраиваются в `src/app/router` (`createBrowserRouter`, страницы через `lazy`); адреса — `ROUTES`
+  из `@/shared/config`. `/` → `/pass`. Доступ по ролям — `ProtectedRoute` / `RoleRoute` (пока заглушки).
+- `RootLayout` (app/layouts) связывает шапку со store: `useMeQuery`, уведомления с опросом, logout.
 - API-клиент ходит на относительный `/api` (dev — прокси Vite, прод — nginx), CORS не нужен.
 
 ### Состояние (frontend)
@@ -182,6 +185,7 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 - Прод: `.env` в корне (из `.env.example`) → `docker compose up -d --build`.
 
 ## Статус
-Каркас: зависимости установлены, модели TypeORM описаны, Docker настроен, остальные файлы — заглушки.
+Frontend: store, роутер, шапка и главная страница (пропуск + история участия) работают; остальные
+страницы — заглушки. Backend: модели TypeORM описаны, остальное — заглушки.
 Дальше: первая миграция → app.ts/server.ts → auth → профили → мероприятия → записи и баллы →
 уведомления и автозавершение → статистика → админка.

@@ -1,0 +1,19 @@
+import { createBrowserRouter, Navigate } from "react-router-dom";
+import { ROUTES } from "@/shared/config";
+import { RootLayout } from "../layouts/RootLayout";
+
+/** Страницы грузятся лениво — отдельными чанками при первом переходе */
+export const router = createBrowserRouter([
+  {
+    element: <RootLayout />,
+    children: [
+      { index: true, element: <Navigate to={ROUTES.pass} replace /> },
+      { path: ROUTES.pass, lazy: () => import("@/pages/pass").then((m) => ({ Component: m.PassPage })) },
+      {
+        path: ROUTES.events,
+        lazy: () => import("@/pages/events-board").then((m) => ({ Component: m.EventsBoardPage })),
+      },
+      { path: "*", lazy: () => import("@/pages/not-found").then((m) => ({ Component: m.NotFoundPage })) },
+    ],
+  },
+]);

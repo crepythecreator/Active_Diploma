@@ -46,3 +46,8 @@ export const Organizer: Story = {
     notifications: { notifications: [] },
   },
 };
+
+/** Пользователь не вошёл — кнопка «Войти» вместо колокольчика и профиля */
+export const Guest: Story = {
+  args: { user: undefined, notifications: { notifications: [] } },
+};

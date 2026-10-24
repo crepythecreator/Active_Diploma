@@ -93,10 +93,11 @@
   grid-area: name;
   align-self: end;
   margin: 0;
-  font-size: 34px;
+  /* уменьшается вместе с карточкой, чтобы фамилия не рвалась посреди слова */
+  font-size: clamp(24px, 8.5cqi, 34px);
   font-weight: 600;
   line-height: 1.1;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 /* Имя и фамилия всегда на отдельных строках */
