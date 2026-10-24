@@ -49,7 +49,7 @@ frontend/                   React + Vite + Feature-Sliced Design
     pages/                  login, register, profile, events-board, event-details, notifications,
                             organizer-events, event-editor, organizer-stats,
                             admin-users, admin-stats-groups, admin-stats-students
-    widgets/                header, sidebar, notifications-bell, profile-student, profile-organizer,
+    widgets/                header (Header = логотип + NavTabs + HeaderActions = NotificationsBell + UserMenu), sidebar, profile-student, profile-organizer,
                             events-board, events-filters, my-registrations, participation-history,
                             organizer-events-tabs,
                             stats-charts, admin-users-table
@@ -155,6 +155,9 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 - Storybook: `npm run storybook` из `frontend/` (порт 6006). Каждый компонент в `shared/ui` сопровождается историей.
 - Адаптив компонентов — через container queries (`container-type: inline-size`), а не media queries:
   раскладка зависит от ширины самого блока; брейкпоинт ПК/телефон — 560px.
+  Исключение — шапка и всплывающие панели (`Popover`): они зависят от экрана (`@media`, хук `useMediaQuery`).
+  Шапка: >1024px — одна строка; ≤1024px — две строки (вкладки на всю ширину); ≤640px — без имени у аватара.
+  На телефоне (≤640px) `Popover` становится шторкой снизу.
 - Прод: `.env` в корне (из `.env.example`) → `docker compose up -d --build`.
 
 ## Статус

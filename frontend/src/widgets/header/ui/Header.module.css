@@ -1,0 +1,200 @@
+/* Раскладка шапки зависит от ширины экрана (≤640px — телефон): панели тоже переключаются по экрану */
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-family: var(--font-sans, system-ui, sans-serif);
+}
+
+.separator {
+  width: 1px;
+  height: 32px;
+  background: var(--color-border, #dedfd8);
+}
+
+/* ---------- Колокольчик ---------- */
+.iconButton {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-text, #20231f);
+  cursor: pointer;
+}
+
+.iconButton:hover,
+.iconButton[aria-expanded="true"] {
+  background: var(--color-surface-muted, #eeeee9);
+}
+
+.badge {
+  position: absolute;
+  top: 6px;
+  right: 4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border: 2px solid #fff;
+  border-radius: 9px;
+  background: var(--color-primary, #2854e8);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+}
+
+.panelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 16px 8px;
+}
+
+.panelTitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text, #20231f);
+}
+
+.linkButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-primary, #2854e8);
+  cursor: pointer;
+}
+
+.notifications {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 400px;
+  margin: 0;
+  padding: 0 6px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.emptyNotice {
+  padding: 24px 16px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--color-text-muted, #71756f);
+}
+
+.panelFooter {
+  display: block;
+  margin-top: 6px;
+  padding: 14px 16px;
+  border-top: 1px solid var(--color-border, #dedfd8);
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--color-primary, #2854e8);
+}
+
+.panelFooter:hover {
+  background: var(--color-surface-muted, #eeeee9);
+}
+
+/* ---------- Пользователь ---------- */
+.userButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 4px 8px 4px 4px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  color: var(--color-text, #20231f);
+  cursor: pointer;
+}
+
+.userButton:hover,
+.userButton[aria-expanded="true"] {
+  background: var(--color-surface-muted, #eeeee9);
+}
+
+.iconButton:focus-visible,
+.userButton:focus-visible {
+  outline: 2px solid var(--color-primary, #2854e8);
+  outline-offset: 2px;
+}
+
+.userName {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.chevron {
+  color: var(--color-text, #20231f);
+  transition: transform 0.2s;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.menuHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 14px 8px;
+}
+
+.menuHeadText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.menuName {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text, #20231f);
+}
+
+.menuSubtitle {
+  font-size: 13px;
+  color: var(--color-text-muted, #71756f);
+}
+
+/* ---------- Телефон ---------- */
+@media (max-width: 640px) {
+  .actions {
+    gap: 8px;
+  }
+
+  .separator,
+  .userName,
+  .chevron {
+    display: none;
+  }
+
+  .userButton {
+    padding: 0;
+  }
+
+  .avatar {
+    width: 40px !important;
+    height: 40px !important;
+    font-size: 14px !important;
+  }
+}

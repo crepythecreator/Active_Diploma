@@ -1,0 +1,48 @@
+.menu {
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  font-family: var(--font-sans, system-ui, sans-serif);
+}
+
+.item {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  line-height: 20px;
+  text-align: left;
+  text-decoration: none;
+  color: var(--color-text, #20231f);
+  cursor: pointer;
+}
+
+.item:hover,
+.item:focus-visible {
+  outline: none;
+  background: var(--color-surface-muted, #eeeee9);
+}
+
+.icon {
+  display: inline-flex;
+  color: var(--color-text-muted, #71756f);
+}
+
+.danger,
+.danger .icon {
+  color: var(--color-danger, #c2412d);
+}
+
+.divider {
+  height: 1px;
+  margin: 6px 0;
+  background: var(--color-border, #dedfd8);
+}

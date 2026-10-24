@@ -6,6 +6,12 @@ export interface NavTabsProps {
   children: ReactNode;
   /** Высота панели; подчёркивание и центровка текста считаются от неё. По умолчанию 56px */
   height?: number | string;
+  /** Пункты делят ширину поровну (мобильная шапка) */
+  stretch?: boolean;
+  /** Пунктирная линия снизу; в шапке выключается — там своя граница */
+  bordered?: boolean;
+  /** На сколько px подчёркивание выступает за текст с каждой стороны */
+  underlineExtend?: number;
   className?: string;
   "aria-label"?: string;
 }
@@ -16,7 +22,15 @@ interface Indicator {
 }
 
 /** Панель навигации с пунктирной линией снизу и плавно скользящим подчёркиванием активного пункта */
-export function NavTabs({ children, height, className, ...rest }: NavTabsProps) {
+export function NavTabs({
+  children,
+  height,
+  stretch = false,
+  bordered = true,
+  underlineExtend = 0,
+  className,
+  ...rest
+}: NavTabsProps) {
   const ref = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
   const [indicator, setIndicator] = useState<Indicator | null>(null);
@@ -29,7 +43,16 @@ export function NavTabs({ children, height, className, ...rest }: NavTabsProps) 
 
     const measure = () => {
       const active = nav.querySelector<HTMLElement>('[aria-current="page"]');
-      setIndicator(active ? { left: active.offsetLeft, width: active.offsetWidth } : null);
+      // Подчёркивание по ширине текста (а не всего пункта) плюс выступ underlineExtend
+      const label = active?.querySelector<HTMLElement>("[data-text]");
+      setIndicator(
+        active && label
+          ? {
+              left: active.offsetLeft + label.offsetLeft - underlineExtend,
+              width: label.offsetWidth + underlineExtend * 2,
+            }
+          : null,
+      );
     };
 
     measure();
@@ -40,14 +63,21 @@ export function NavTabs({ children, height, className, ...rest }: NavTabsProps) 
       cancelAnimationFrame(frame);
       observer.disconnect();
     };
-  }, [pathname, children]);
+  }, [pathname, children, stretch, underlineExtend]);
 
   const style = {
     ...(height === undefined ? {} : { "--tabs-height": typeof height === "number" ? `${height}px` : height }),
   } as CSSProperties;
 
   return (
-    <nav ref={ref} className={[styles.tabs, className].filter(Boolean).join(" ")} style={style} {...rest}>
+    <nav
+      ref={ref}
+      className={[styles.tabs, stretch && styles.stretch, !bordered && styles.borderless, className]
+        .filter(Boolean)
+        .join(" ")}
+      style={style}
+      {...rest}
+    >
       {children}
       <span
         aria-hidden="true"

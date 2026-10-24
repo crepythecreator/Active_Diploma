@@ -1,0 +1,91 @@
+.root {
+  position: relative;
+  display: inline-flex;
+}
+
+.backdrop {
+  display: none;
+}
+
+.panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 50;
+  box-sizing: border-box;
+  max-width: calc(100vw - 32px);
+  overflow: hidden;
+  border: 1px solid var(--color-border, #dedfd8);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgb(32 35 31 / 12%);
+  font-family: var(--font-sans, system-ui, sans-serif);
+  animation: pop-in 0.16s ease-out;
+}
+
+.handle {
+  display: none;
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* Телефон: шторка снизу экрана */
+@media (max-width: 640px) {
+  .backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 49;
+    background: rgb(32 35 31 / 40%);
+    animation: fade-in 0.2s ease-out;
+  }
+
+  .panel {
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto !important;
+    max-width: none;
+    max-height: 85dvh;
+    overflow-y: auto;
+    border: 0;
+    border-radius: 20px 20px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    animation: sheet-in 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .handle {
+    display: block;
+    width: 36px;
+    height: 4px;
+    margin: 8px auto 0;
+    border-radius: 2px;
+    background: var(--color-border, #dedfd8);
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .backdrop {
+    animation: none;
+  }
+}

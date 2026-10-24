@@ -13,10 +13,21 @@
   --color-danger: #c2412d;
   --color-page: #f4f3ef;
   --color-navy: #1c2865;
+  --color-primary-soft: #e8ecfc;
 }
 
 body {
   margin: 0;
   font-family: var(--font-sans);
   color: var(--color-text);
+}
+
+/* Текст только для скринридеров */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }

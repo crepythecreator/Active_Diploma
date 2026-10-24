@@ -1,2 +1,3 @@
 export { plural } from "./plural";
-export { formatDayMonth } from "./date";
+export { formatDayMonth, formatRelative } from "./date";
+export { useMediaQuery } from "./useMediaQuery";

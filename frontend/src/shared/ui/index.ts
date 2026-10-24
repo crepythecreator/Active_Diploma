@@ -1,7 +1,7 @@
 export { Button } from "./Button";
 export type { ButtonProps, ButtonVariant } from "./Button";
 export { Card } from "./Card";
-export { ArrowDownIcon, ArrowUpRightIcon, CheckCircleIcon, CheckIcon, ClockIcon, XCircleIcon } from "./icons";
+export * from "./icons";
 export { NavTab, NavTabs } from "./NavTabs";
 export type { NavTabProps, NavTabsProps } from "./NavTabs";
 export { ProgressBar } from "./ProgressBar";
@@ -10,3 +10,9 @@ export { StatusLabel } from "./StatusLabel";
 export type { StatusKind, StatusLabelProps } from "./StatusLabel";
 export { PassCard } from "./PassCard";
 export type { PassCardProps, PassCardStat } from "./PassCard";
+export { Avatar } from "./Avatar";
+export type { AvatarProps } from "./Avatar";
+export { Popover } from "./Popover";
+export type { PopoverProps, PopoverTriggerProps } from "./Popover";
+export { Menu, MenuDivider, MenuItem } from "./Menu";
+export type { MenuItemProps } from "./Menu";
