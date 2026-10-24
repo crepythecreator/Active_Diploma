@@ -1,12 +1,16 @@
 .layout {
+  display: flex;
+  flex-direction: column;
   min-height: 100dvh;
   background: var(--color-page, #f4f3ef);
 }
 
 .main {
+  /* подвал прижат к низу экрана даже на короткой странице */
+  flex: 1;
   box-sizing: border-box;
   width: 100%;
-  max-width: 1200px;
+  max-width: var(--page-max-width, 1440px);
   margin: 0 auto;
   padding: 40px clamp(16px, 5vw, 88px) 64px;
 }

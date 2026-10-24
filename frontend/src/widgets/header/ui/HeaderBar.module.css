@@ -12,6 +12,9 @@
 
 /* ПК: логотип слева, вкладки строго по центру, действия справа */
 .inner {
+  box-sizing: border-box;
+  max-width: var(--page-max-width, 1440px);
+  margin: 0 auto;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   grid-template-areas: "logo nav actions";

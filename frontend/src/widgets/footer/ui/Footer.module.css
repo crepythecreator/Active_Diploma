@@ -1,0 +1,87 @@
+/* Как и шапка, подвал перестраивается по ширине экрана (≤640px — телефон) */
+.footer {
+  border-top: 1px solid var(--color-border, #dedfd8);
+  background: var(--color-page, #f4f3ef);
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* ПК: одна строка высотой 92px */
+.inner {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto;
+  grid-template-areas: "logo caption help link";
+  align-items: center;
+  column-gap: 32px;
+  max-width: var(--page-max-width, 1440px);
+  height: 92px;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 5vw, 88px);
+}
+
+.logo {
+  grid-area: logo;
+  justify-self: start;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--color-primary, #2854e8);
+}
+
+.slash {
+  margin: 0 0.25em;
+  font-weight: 400;
+}
+
+.caption {
+  grid-area: caption;
+  margin: 0;
+  color: var(--color-text-muted, #71756f);
+}
+
+.help {
+  grid-area: help;
+  justify-self: end;
+  color: var(--color-text-muted, #71756f);
+}
+
+.link {
+  grid-area: link;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+  color: var(--color-primary, #2854e8);
+}
+
+.logo:hover,
+.link:hover {
+  text-decoration: underline;
+}
+
+.logo:focus-visible,
+.link:focus-visible {
+  outline: 2px solid var(--color-primary, #2854e8);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Телефон: три строки, высота 133px */
+@media (max-width: 640px) {
+  .inner {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: repeat(3, 16px);
+    grid-template-areas:
+      "logo    help"
+      "link    link"
+      "caption caption";
+    row-gap: 14px;
+    align-content: center;
+    height: 133px;
+  }
+
+  .link {
+    justify-self: start;
+  }
+}

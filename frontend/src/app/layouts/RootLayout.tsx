@@ -6,6 +6,7 @@ import {
   useMarkNotificationReadMutation,
 } from "@/entities/notification";
 import { selectSessionStatus, selectSessionUser, useLogoutMutation, useMeQuery } from "@/entities/session";
+import { Footer } from "@/widgets/footer";
 import { Header } from "@/widgets/header";
 import { ROUTES } from "@/shared/config";
 import { useAppSelector } from "@/shared/lib";
@@ -13,7 +14,7 @@ import styles from "./RootLayout.module.css";
 
 const ROLE_LABEL = { STUDENT: "Студент", ORGANIZER: "Организатор", ADMIN: "Администратор" } as const;
 
-/** Общий каркас страниц: шапка (данные из store) и содержимое текущего маршрута */
+/** Общий каркас страниц: шапка (данные из store), содержимое текущего маршрута, подвал */
 export function RootLayout() {
   const navigate = useNavigate();
 
@@ -58,6 +59,7 @@ export function RootLayout() {
       <main className={styles.main}>
         <Outlet />
       </main>
+      <Footer />
     </div>
   );
 }

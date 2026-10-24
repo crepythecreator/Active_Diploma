@@ -46,12 +46,12 @@ frontend/                   React + Vite + Feature-Sliced Design
   index.html, vite.config.ts (dev-прокси /api → :4000), Dockerfile, nginx.conf
   src/
     main.tsx                точка входа
-    app/                    App (AppProviders + RouterProvider), router, layouts/RootLayout (шапка + Outlet),
+    app/                    App (AppProviders + RouterProvider), router, layouts/RootLayout (шапка + Outlet + подвал),
                             providers (StoreProvider), store, styles
     pages/                  pass (главная), events-board, not-found, login, register, profile, event-details, notifications,
                             organizer-events, event-editor, organizer-stats,
                             admin-users, admin-stats-groups, admin-stats-students
-    widgets/                header (Header = логотип + NavTabs + HeaderActions = NotificationsBell + UserMenu), sidebar, profile-student, profile-organizer,
+    widgets/                header (Header = логотип + NavTabs + HeaderActions = NotificationsBell + UserMenu), footer, sidebar, profile-student, profile-organizer,
                             events-board, events-filters, my-registrations, participation-history,
                             organizer-events-tabs,
                             stats-charts, admin-users-table
@@ -181,7 +181,8 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
   раскладка зависит от ширины самого блока; брейкпоинт ПК/телефон — 560px.
   Исключение — шапка и всплывающие панели (`Popover`): они зависят от экрана (`@media`, хук `useMediaQuery`).
   Шапка: >1024px — одна строка; ≤1024px — две строки (вкладки на всю ширину); ≤640px — без имени у аватара.
-  На телефоне (≤640px) `Popover` становится шторкой снизу.
+  На телефоне (≤640px) `Popover` становится шторкой снизу. Подвал: ПК 92px в одну строку, ≤640px — 133px в три строки.
+- Ширина страницы ограничена `--page-max-width: 1440px` (шапка, контент, подвал); фоны тянутся на всю ширину.
 - Прод: `.env` в корне (из `.env.example`) → `docker compose up -d --build`.
 
 ## Статус
