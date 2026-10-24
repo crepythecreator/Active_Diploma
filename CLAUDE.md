@@ -35,6 +35,7 @@
 - **БД:** PostgreSQL + TypeORM (модели в `backend/src/models`, миграции в `backend/src/migrations`)
 - **Auth:** JWT (httpOnly cookie), пароли — bcryptjs
 - **Валидация:** zod (`backend/src/validators`)
+- **UI-каталог:** Storybook 10 (`frontend/.storybook`), истории лежат рядом с компонентом: `*.stories.tsx`
 - **Прочее:** node-cron (автозавершение), multer (загрузка обложек в `UPLOAD_DIR`)
 - **Деплой:** Docker (`docker-compose.yml`: db + backend + frontend/nginx)
 
@@ -150,6 +151,7 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 ## Локальная разработка
 - БД: `docker compose -f docker-compose.dev.yml up -d`; затем `backend/.env` из `.env.example`.
 - `npm run install:all`, `npm run dev:backend`, `npm run dev:frontend` (из корня).
+- Storybook: `npm run storybook` из `frontend/` (порт 6006). Каждый компонент в `shared/ui` сопровождается историей.
 - Прод: `.env` в корне (из `.env.example`) → `docker compose up -d --build`.
 
 ## Статус

@@ -1,0 +1,65 @@
+.button {
+  --btn-primary: var(--color-primary, #2854e8);
+  --btn-border: var(--color-border, #dedfd8);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 48px;
+  padding: 15.5px 24px; /* 15.5 + строка 17px + 15.5 = 48 */
+  border: 0;
+  border-radius: 8px;
+  font: 500 16px/17px "Inter", system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s, box-shadow 0.15s, opacity 0.15s;
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--btn-primary);
+  outline-offset: 2px;
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.icon {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.fullWidth {
+  width: 100%;
+}
+
+/* Синяя заливка */
+.primary {
+  background: var(--btn-primary);
+  color: #fff;
+}
+.primary:hover:not(:disabled) {
+  background: #1f46c9;
+}
+
+/* Прозрачная с обводкой: рамка через inset-тень, чтобы не менять размер кнопки */
+.outline {
+  background: transparent;
+  color: var(--btn-primary);
+  box-shadow: inset 0 0 0 1px var(--btn-border);
+}
+.outline:hover:not(:disabled) {
+  background: rgb(40 84 232 / 6%);
+}
+
+/* Полностью прозрачная */
+.ghost {
+  background: transparent;
+  color: var(--btn-primary);
+}
+.ghost:hover:not(:disabled) {
+  background: rgb(40 84 232 / 6%);
+}

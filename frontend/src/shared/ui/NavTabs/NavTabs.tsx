@@ -1,0 +1,79 @@
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { NavLink, useLocation, type NavLinkProps } from "react-router-dom";
+import styles from "./NavTabs.module.css";
+
+export interface NavTabsProps {
+  children: ReactNode;
+  /** Высота панели; подчёркивание и центровка текста считаются от неё. По умолчанию 56px */
+  height?: number | string;
+  className?: string;
+  "aria-label"?: string;
+}
+
+interface Indicator {
+  left: number;
+  width: number;
+}
+
+/** Панель навигации с пунктирной линией снизу и плавно скользящим подчёркиванием активного пункта */
+export function NavTabs({ children, height, className, ...rest }: NavTabsProps) {
+  const ref = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+  const [indicator, setIndicator] = useState<Indicator | null>(null);
+  // До первого замера анимации нет: подчёркивание появляется сразу под активным пунктом
+  const [animated, setAnimated] = useState(false);
+
+  useLayoutEffect(() => {
+    const nav = ref.current;
+    if (!nav) return;
+
+    const measure = () => {
+      const active = nav.querySelector<HTMLElement>('[aria-current="page"]');
+      setIndicator(active ? { left: active.offsetLeft, width: active.offsetWidth } : null);
+    };
+
+    measure();
+    const frame = requestAnimationFrame(() => setAnimated(true));
+    const observer = new ResizeObserver(measure); // шрифт загрузился, изменился размер окна
+    observer.observe(nav);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [pathname, children]);
+
+  const style = {
+    ...(height === undefined ? {} : { "--tabs-height": typeof height === "number" ? `${height}px` : height }),
+  } as CSSProperties;
+
+  return (
+    <nav ref={ref} className={[styles.tabs, className].filter(Boolean).join(" ")} style={style} {...rest}>
+      {children}
+      <span
+        aria-hidden="true"
+        className={[styles.indicator, animated && styles.animated].filter(Boolean).join(" ")}
+        style={{
+          width: indicator?.width ?? 0,
+          transform: `translateX(${indicator?.left ?? 0}px)`,
+          opacity: indicator ? 1 : 0,
+        }}
+      />
+    </nav>
+  );
+}
+
+export interface NavTabProps extends Omit<NavLinkProps, "className" | "children"> {
+  children: string;
+}
+
+/** Пункт навигации на NavLink: активный — синий и жирный; подчёркивание рисует NavTabs */
+export function NavTab({ children, ...rest }: NavTabProps) {
+  return (
+    <NavLink {...rest} className={({ isActive }) => [styles.tab, isActive && styles.active].filter(Boolean).join(" ")}>
+      {/* data-text резервирует ширину жирного начертания, чтобы пункты не «прыгали» при активации */}
+      <span className={styles.label} data-text={children}>
+        {children}
+      </span>
+    </NavLink>
+  );
+}

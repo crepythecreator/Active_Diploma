@@ -1,0 +1,9 @@
+:root {
+  --color-primary: #2854e8;
+  --color-border: #dedfd8;
+}
+
+body {
+  margin: 0;
+  font-family: "Inter", system-ui, sans-serif;
+}
