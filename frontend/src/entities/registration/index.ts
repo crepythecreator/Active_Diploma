@@ -1,2 +1,10 @@
 export { ParticipationRow } from "./ui/ParticipationRow";
-export type { ParticipationItem, RegistrationStatus } from "./model/types";
+export {
+  registrationApi,
+  useGetMyRegistrationsQuery,
+  useRegisterForEventMutation,
+  useCancelRegistrationMutation,
+  useMarkAttendanceMutation,
+} from "./api/registrationApi";
+export { toParticipationItem } from "./model/mappers";
+export type { ParticipationItem, RegistrationDto, RegistrationStatus } from "./model/types";

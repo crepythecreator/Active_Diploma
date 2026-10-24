@@ -35,6 +35,7 @@
 - **БД:** PostgreSQL + TypeORM (модели в `backend/src/models`, миграции в `backend/src/migrations`)
 - **Auth:** JWT (httpOnly cookie), пароли — bcryptjs
 - **Валидация:** zod (`backend/src/validators`)
+- **Состояние:** Redux Toolkit + RTK Query (`@reduxjs/toolkit`, `react-redux`); HTTP — axios
 - **UI-каталог:** Storybook 10 (`frontend/.storybook`), истории лежат рядом с компонентом: `*.stories.tsx`
 - **Прочее:** node-cron (автозавершение), multer (загрузка обложек в `UPLOAD_DIR`)
 - **Деплой:** Docker (`docker-compose.yml`: db + backend + frontend/nginx)
@@ -88,6 +89,26 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 - Алиасы: `@/pages/*`, `@/widgets/*`, `@/features/*`, `@/entities/*`, `@/shared/*`.
 - Роуты настраиваются в `src/app/router` (React Router); доступ по ролям — `ProtectedRoute` / `RoleRoute`.
 - API-клиент ходит на относительный `/api` (dev — прокси Vite, прод — nginx), CORS не нужен.
+
+### Состояние (frontend)
+- Серверные данные — только через RTK Query: `shared/api/baseApi.ts` (единый `createApi`,
+  401 → экшен `unauthorized`), эндпоинты — `injectEndpoints` в `entities/*/api/*Api.ts`.
+  Не копировать ответы сервера в обычные слайсы.
+- Все запросы идут через axios: экземпляр `http` (`shared/api/http.ts`: baseURL `/api`, `withCredentials`,
+  таймаут 15 с) и `axiosBaseQuery`. В эндпоинтах аргументы в терминах axios: `{ url, method, data, params }`
+  (не `body`). Ошибка в RTK Query — `HttpError { status, data, message }`
+  (status: HTTP-код | `NETWORK_ERROR` | `TIMEOUT`). Не вызывать `fetch` напрямую.
+- Кэш: неиспользуемые данные живут 5 мин (`keepUnusedDataFor: 300`), категории — сутки.
+  Ключ кэша доски — очищенные фильтры (`serializeQueryArgs`): `{ q: "" }` и `{}` — один запрос.
+- Теги: `Session`, `Profile`, `Event` (+ `LIST`, `MINE`, id), `Registration`, `Notification`, `Category`.
+  Мутация обязана инвалидировать всё, что меняет (запись → `Event:id` + `Registration`;
+  отметка посещения → ещё и `Profile`, т.к. меняются баллы).
+- Уведомления: прочтение оптимистичное (`updateQueryData` + откат), опрос раз в 60 с
+  (`NOTIFICATIONS_POLLING_MS` → `pollingInterval`).
+- Клиентские слайсы: `session` (entities/session: пользователь, статус unknown/authenticated/guest),
+  `eventsFilters` (features/events-search: фильтры доски — переживают переход между страницами).
+- Store: `app/store` (`combineSlices`); `RootState`/`AppDispatch` объявлены глобально, типизированные
+  хуки — `useAppDispatch`/`useAppSelector` из `@/shared/lib`. Logout → `resetApiState()`.
 
 ## Роли
 Роли хранятся массивом `User.roles`: `STUDENT`, `ORGANIZER`, `ADMIN` (можно сочетать).

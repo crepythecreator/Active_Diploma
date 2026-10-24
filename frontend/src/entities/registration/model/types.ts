@@ -14,3 +14,17 @@ export interface ParticipationItem {
   /** Начисленные баллы (для ATTENDED) */
   points: number;
 }
+
+/** Запись текущего студента (GET /registrations/mine) */
+export interface RegistrationDto {
+  id: string;
+  status: RegistrationStatus;
+  createdAt: string;
+  event: {
+    id: string;
+    title: string;
+    startsAt: string;
+    location: string | null;
+    points: number;
+  };
+}
