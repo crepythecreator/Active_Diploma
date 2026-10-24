@@ -8,7 +8,7 @@ const meta = {
   tags: ["autodocs"],
   args: { children: "Опубликовать событие", variant: "primary", disabled: false, fullWidth: false },
   argTypes: {
-    variant: { control: "inline-radio", options: ["primary", "outline", "ghost"] },
+    variant: { control: "inline-radio", options: ["primary", "outline", "white", "ghost"] },
     rightIcon: { control: false },
   },
 } satisfies Meta<typeof Button>;
@@ -22,6 +22,18 @@ export const Primary: Story = {};
 /** Прозрачная с обводкой */
 export const Outline: Story = {
   args: { variant: "outline", children: "Сохранить черновик" },
+};
+
+/** Белая заливка с обводкой; смотрите на цветном фоне */
+export const White: Story = {
+  args: { variant: "white", children: "Подробнее" },
+  decorators: [
+    (Story) => (
+      <div style={{ padding: 24, background: "#ebebe6", borderRadius: 12 }}>
+        <Story />
+      </div>
+    ),
+  ],
 };
 
 /** Полностью прозрачная */

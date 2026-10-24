@@ -1,0 +1,289 @@
+.root {
+  --pass-top: var(--color-primary, #2854e8);
+  --pass-bottom: var(--color-navy, #1c2865);
+  --pass-notch: 7px;
+  --pass-pad: 26px;
+
+  container-type: inline-size;
+  width: 100%;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  color: #fff;
+}
+
+.card {
+  overflow: hidden;
+  border-radius: 20px;
+}
+
+/* ---------- Верхняя часть (телефон) ---------- */
+.top {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    "org     org"
+    "avatar  name"
+    "avatar  badge"
+    "details details"
+    "stats   stats";
+  column-gap: 20px;
+  padding: var(--pass-pad) var(--pass-pad) 28px;
+  background: var(--pass-top);
+  /* Полукруглые вырезы по линии отрыва: каждая половина маски закрывает свой угол */
+  mask:
+    radial-gradient(circle at 0 100%, #0000 var(--pass-notch), #000 calc(var(--pass-notch) + 0.5px)) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 100%, #0000 var(--pass-notch), #000 calc(var(--pass-notch) + 0.5px)) right / 51% 100% no-repeat;
+}
+
+.org {
+  grid-area: org;
+  margin-bottom: 22px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.badge {
+  grid-area: badge;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  align-self: start;
+  margin-top: 14px;
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.avatar {
+  grid-area: avatar;
+  width: 116px;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--pass-bottom);
+}
+
+.avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-size: 32px;
+  font-weight: 600;
+}
+
+.name {
+  grid-area: name;
+  align-self: end;
+  margin: 0;
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+/* Имя и фамилия всегда на отдельных строках */
+.name span {
+  display: block;
+}
+
+.details {
+  grid-area: details;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 24px;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.detailMain {
+  font-weight: 500;
+}
+
+.detailMuted {
+  color: rgb(255 255 255 / 75%);
+}
+
+.stats {
+  grid-area: stats;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 44px;
+  margin: 24px 0 0;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stat dt {
+  font-size: 12px;
+  line-height: 16px;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 75%);
+}
+
+.stat dd {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 26px;
+}
+
+/* ---------- Нижняя часть ---------- */
+.bottom {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 26px var(--pass-pad) 24px;
+  background: var(--pass-bottom);
+  mask:
+    radial-gradient(circle at 0 0, #0000 var(--pass-notch), #000 calc(var(--pass-notch) + 0.5px)) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 0, #0000 var(--pass-notch), #000 calc(var(--pass-notch) + 0.5px)) right / 51% 100% no-repeat;
+}
+
+/* Пунктир линии отрыва */
+.bottom::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: calc(var(--pass-notch) + 4px);
+  right: calc(var(--pass-notch) + 4px);
+  border-top: 1.5px dashed rgb(255 255 255 / 60%);
+}
+
+.pass {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex-shrink: 0;
+  /* текст переносится, только когда штрихкод уже сжат до минимума */
+  max-width: calc(100% - 76px);
+}
+
+.passLabel {
+  font-size: 12px;
+  line-height: 16px;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 75%);
+}
+
+.passValue {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.check {
+  flex-shrink: 0;
+}
+
+.barcode {
+  flex: 0 1 120px;
+  min-width: 56px;
+  height: 34px;
+  color: #fff;
+}
+
+/* ---------- ПК ---------- */
+@container (min-width: 640px) {
+  .root {
+    --pass-pad: 36px;
+  }
+
+  .top {
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      "org     org     badge"
+      "avatar  name    stats"
+      "avatar  details stats";
+    column-gap: 32px;
+    padding-bottom: 36px;
+  }
+
+  .org {
+    margin-bottom: 26px;
+    font-size: 15px;
+    line-height: 20px;
+  }
+
+  .badge {
+    align-self: start;
+    margin-top: 0;
+    font-size: 15px;
+    line-height: 20px;
+  }
+
+  .avatar {
+    width: 164px;
+  }
+
+  .initials {
+    font-size: 44px;
+  }
+
+  .name {
+    align-self: start;
+    font-size: 44px;
+  }
+
+  .details {
+    align-self: start;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .stats {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 28px;
+    min-width: 150px;
+    margin: 0;
+  }
+
+  .bottom {
+    align-items: center;
+    padding: 56px var(--pass-pad) 56px;
+  }
+
+  .passValue {
+    gap: 10px;
+    font-size: 26px;
+    line-height: 32px;
+  }
+
+  .barcode {
+    flex-basis: 266px;
+    height: 50px;
+  }
+
+  .detailMain {
+    font-weight: 400;
+  }
+}

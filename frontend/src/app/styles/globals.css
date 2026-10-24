@@ -1,9 +1,22 @@
+@import "@fontsource-variable/inter";
+
 :root {
+  --font-sans: "Inter Variable", "Inter", system-ui, sans-serif;
+
   --color-primary: #2854e8;
   --color-border: #dedfd8;
+  --color-text: #20231f;
+  --color-text-muted: #71756f;
+  --color-track: #ebebe6;
+  --color-surface-muted: #eeeee9;
+  --color-success: #3d7a4f;
+  --color-danger: #c2412d;
+  --color-page: #f4f3ef;
+  --color-navy: #1c2865;
 }
 
 body {
   margin: 0;
-  font-family: "Inter", system-ui, sans-serif;
+  font-family: var(--font-sans);
+  color: var(--color-text);
 }

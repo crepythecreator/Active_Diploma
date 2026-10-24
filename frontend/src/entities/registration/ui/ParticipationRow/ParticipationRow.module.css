@@ -1,0 +1,113 @@
+/* Строка сама является контейнером: раскладка зависит от её ширины, а не от экрана */
+.row {
+  container-type: inline-size;
+  font-family: var(--font-sans, system-ui, sans-serif);
+}
+
+/* ---------- Узкая (телефон) ---------- */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "date   points"
+    "main   main"
+    "status status";
+  row-gap: 8px;
+  column-gap: 12px;
+  padding: 14px 16px;
+}
+
+.date {
+  grid-area: date;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--color-text-muted, #71756f);
+}
+
+.main {
+  grid-area: main;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.title {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 22px;
+  color: var(--color-text, #20231f);
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-text-muted, #71756f);
+}
+
+.status {
+  grid-area: status;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.points {
+  grid-area: points;
+  justify-self: end;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--color-primary, #2854e8);
+  white-space: nowrap;
+}
+
+/* ---------- Широкая (ПК) ---------- */
+@container (min-width: 560px) {
+  .grid {
+    grid-template-columns: 144px 1fr auto;
+    grid-template-rows: auto auto;
+    grid-template-areas:
+      "date main status"
+      "date main points";
+    row-gap: 10px;
+    column-gap: 24px;
+    padding: 28px 36px;
+  }
+
+  .date {
+    align-self: center;
+    font-size: 16px;
+    line-height: 22px;
+    color: var(--color-text, #20231f);
+  }
+
+  .main {
+    align-self: center;
+  }
+
+  .title {
+    font-size: 18px;
+    line-height: 24px;
+  }
+
+  .meta {
+    font-size: 15px;
+    line-height: 20px;
+  }
+
+  .status {
+    justify-self: end;
+    align-self: end;
+    font-size: 14px;
+  }
+
+  .points {
+    align-self: start;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 20px;
+    color: var(--color-text-muted, #71756f);
+  }
+}

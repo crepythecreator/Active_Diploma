@@ -1,0 +1,143 @@
+/* Ширина задаётся родителем; шапка и отступы подстраиваются под ширину карточки */
+.root {
+  container-type: inline-size;
+  font-family: var(--font-sans, system-ui, sans-serif);
+}
+
+.frame {
+  position: relative;
+}
+
+/* Затухание внизу прокручиваемого списка */
+.frame::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 48px;
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0), #fff);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.fade::after {
+  opacity: 1;
+}
+
+.viewport {
+  overflow: hidden;
+}
+
+.animated {
+  transition: height 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Развёрнутый список выше maxListHeight прокручивается внутри карточки */
+.scrollable {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animated {
+    transition: none;
+  }
+}
+
+.list {
+  position: relative; /* offsetTop строк считается от списка */
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item + .item {
+  border-top: 1px solid var(--color-border, #dedfd8);
+}
+
+/* Шапка таблицы — только в широкой раскладке */
+.head {
+  display: none;
+}
+
+.empty {
+  padding: 32px 16px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--color-text-muted, #71756f);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border-top: 1px solid var(--color-border, #dedfd8);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-text-muted, #71756f);
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-primary, #2854e8);
+  cursor: pointer;
+}
+
+.more:hover {
+  text-decoration: underline;
+}
+
+.more:focus-visible {
+  outline: 2px solid var(--color-primary, #2854e8);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@container (min-width: 560px) {
+  .head {
+    display: grid;
+    grid-template-columns: 144px 1fr auto;
+    column-gap: 24px;
+    padding: 22px 36px;
+    border-bottom: 1px solid var(--color-border, #dedfd8);
+    background: var(--color-surface-muted, #eeeee9);
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text-muted, #71756f);
+  }
+
+  .headRight {
+    justify-self: end;
+  }
+
+  .footer {
+    padding: 22px 36px;
+    font-size: 15px;
+  }
+
+  .more {
+    font-size: 17px;
+  }
+}
+
+.more svg {
+  transition: transform 0.2s;
+}
+
+.arrowUp {
+  transform: rotate(180deg);
+}

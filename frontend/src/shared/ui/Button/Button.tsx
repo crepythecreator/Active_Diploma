@@ -1,8 +1,9 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import styles from "./Button.module.css";
 
-// primary — синяя заливка, outline — прозрачная с обводкой, ghost — полностью прозрачная
-export type ButtonVariant = "primary" | "outline" | "ghost";
+// primary — синяя заливка, outline — прозрачная с обводкой,
+// white — белая заливка с обводкой, ghost — полностью прозрачная
+export type ButtonVariant = "primary" | "outline" | "white" | "ghost";
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;

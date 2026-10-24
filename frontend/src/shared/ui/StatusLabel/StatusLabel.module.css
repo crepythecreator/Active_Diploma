@@ -1,0 +1,25 @@
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: inherit;
+  line-height: inherit;
+  white-space: nowrap;
+}
+
+.icon {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.confirmed {
+  color: var(--color-success, #3d7a4f);
+}
+
+.pending {
+  color: var(--color-primary, #2854e8);
+}
+
+.rejected {
+  color: var(--color-danger, #c2412d);
+}

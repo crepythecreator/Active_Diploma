@@ -50,7 +50,8 @@ frontend/                   React + Vite + Feature-Sliced Design
                             organizer-events, event-editor, organizer-stats,
                             admin-users, admin-stats-groups, admin-stats-students
     widgets/                header, sidebar, notifications-bell, profile-student, profile-organizer,
-                            events-board, events-filters, my-registrations, organizer-events-tabs,
+                            events-board, events-filters, my-registrations, participation-history,
+                            organizer-events-tabs,
                             stats-charts, admin-users-table
     features/               auth-login, auth-register, auth-logout, events-search,
                             event-create, event-edit, event-publish, event-complete,
@@ -152,6 +153,8 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 - БД: `docker compose -f docker-compose.dev.yml up -d`; затем `backend/.env` из `.env.example`.
 - `npm run install:all`, `npm run dev:backend`, `npm run dev:frontend` (из корня).
 - Storybook: `npm run storybook` из `frontend/` (порт 6006). Каждый компонент в `shared/ui` сопровождается историей.
+- Адаптив компонентов — через container queries (`container-type: inline-size`), а не media queries:
+  раскладка зависит от ширины самого блока; брейкпоинт ПК/телефон — 560px.
 - Прод: `.env` в корне (из `.env.example`) → `docker compose up -d --build`.
 
 ## Статус
