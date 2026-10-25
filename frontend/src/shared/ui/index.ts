@@ -27,3 +27,5 @@ export { Alert } from "./Alert";
 export type { AlertProps } from "./Alert";
 export { FormCard } from "./FormCard";
 export type { FormCardProps } from "./FormCard";
+export { PageLoader } from "./PageLoader";
+export type { PageLoaderProps } from "./PageLoader";

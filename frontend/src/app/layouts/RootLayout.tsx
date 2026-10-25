@@ -5,7 +5,7 @@ import {
   useMarkAllNotificationsReadMutation,
   useMarkNotificationReadMutation,
 } from "@/entities/notification";
-import { selectSessionStatus, selectSessionUser, useLogoutMutation, useMeQuery } from "@/entities/session";
+import { selectSessionStatus, selectSessionUser, useLogoutMutation } from "@/entities/session";
 import { Footer } from "@/widgets/footer";
 import { Header } from "@/widgets/header";
 import { ROUTES } from "@/shared/config";
@@ -14,12 +14,13 @@ import styles from "./RootLayout.module.css";
 
 const ROLE_LABEL = { STUDENT: "Студент", ORGANIZER: "Организатор", ADMIN: "Администратор" } as const;
 
-/** Общий каркас страниц: шапка (данные из store), содержимое текущего маршрута, подвал */
+/**
+ * Каркас приложения для вошедших (стоит внутри ProtectedRoute): шапка (данные из store),
+ * содержимое текущего маршрута, подвал. Вход и регистрация — в AuthLayout, без шапки и подвала.
+ */
 export function RootLayout() {
   const navigate = useNavigate();
 
-  // Проверяем сессию при старте; результат попадает в sessionSlice
-  useMeQuery();
   const user = useAppSelector(selectSessionUser);
   const authenticated = useAppSelector(selectSessionStatus) === "authenticated";
 
@@ -44,7 +45,8 @@ export function RootLayout() {
                 subtitle: user.roles.map((r) => ROLE_LABEL[r]).join(" · "),
                 onLogout: async () => {
                   await logout();
-                  navigate(ROUTES.login);
+                  // Явный выход — без state.from: следующий вход начнётся с главной
+                  navigate(ROUTES.login, { replace: true });
                 },
               }
             : undefined

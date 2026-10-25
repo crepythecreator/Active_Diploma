@@ -1,16 +1,12 @@
-import { Link, Navigate, useLocation } from "react-router-dom";
-import { selectIsAuthenticated } from "@/entities/session";
+import { Link, useLocation } from "react-router-dom";
 import { RegisterForm } from "@/features/auth-register";
-import { getRedirectFrom, ROUTES } from "@/shared/config";
-import { useAppSelector } from "@/shared/lib";
+import { ROUTES } from "@/shared/config";
 import { FormCard } from "@/shared/ui";
 
-/** Регистрация студента. После неё сервер сразу входит — отправляем туда, откуда пришёл, иначе на пропуск */
+/** Регистрация студента. После неё сервер сразу входит; куда отправить дальше, решает GuestRoute (app/router) */
 export function RegisterPage() {
+  // state ({ from }) передаём между входом и регистрацией — после любого из них вернём туда, куда шёл
   const location = useLocation();
-  const authenticated = useAppSelector(selectIsAuthenticated);
-
-  if (authenticated) return <Navigate to={getRedirectFrom(location.state) ?? ROUTES.pass} replace />;
 
   return (
     <FormCard

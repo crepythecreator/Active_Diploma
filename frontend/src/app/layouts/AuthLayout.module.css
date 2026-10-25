@@ -1,0 +1,39 @@
+.layout {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 28px;
+  min-height: 100dvh;
+  padding: 40px 16px;
+  background: var(--color-page, #f4f3ef);
+}
+
+.brand {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.45em;
+  margin: 0;
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--color-primary, #2854e8);
+}
+
+.slash {
+  font-weight: 400;
+}
+
+@media (max-width: 640px) {
+  .layout {
+    justify-content: flex-start;
+    gap: 24px;
+    padding: 32px 16px;
+  }
+
+  .brand {
+    font-size: 24px;
+  }
+}

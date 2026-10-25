@@ -46,9 +46,10 @@ frontend/                   React + Vite + Feature-Sliced Design
   index.html, vite.config.ts (dev-прокси /api → :4000, меняется через VITE_DEV_API_TARGET в .env.local), Dockerfile, nginx.conf
   src/
     main.tsx                точка входа
-    app/                    App (AppProviders + RouterProvider), router, layouts/RootLayout (шапка + Outlet + подвал),
+    app/                    App (AppProviders + RouterProvider), router, layouts (SessionRoot — проверка сессии; AuthLayout — вход/регистрация
+                            без шапки и подвала; RootLayout — шапка + Outlet + подвал для вошедших),
                             providers (StoreProvider), store, styles
-    pages/                  pass (главная), events-board, not-found, login, register, profile, event-details, notifications,
+    pages/                  pass (главная), events-board, not-found, forbidden, login, register, profile, event-details, notifications,
                             organizer-events, event-editor, organizer-stats,
                             admin-users, admin-stats-groups, admin-stats-students
     widgets/                header (Header = логотип + NavTabs + HeaderActions = NotificationsBell + UserMenu), footer, sidebar, profile-student, profile-organizer,
@@ -93,10 +94,17 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 - Событие `/events/:id` (`app/router/EventsRoutes.tsx`): «Подробнее» на доске ведёт туда со state `OPEN_AS_MODAL` —
   модалка поверх доски (доска не перемонтируется, закрытие — `navigate(-1)`); по прямой ссылке state нет —
   отдельная страница. Обе — `pages/event-details`, содержимое — виджет `event-details`. Модалки — `Modal`
-  из shared/ui (нативный `<dialog>`; ≤640px — шторка снизу). Доступ по ролям — `ProtectedRoute` / `RoleRoute` (пока заглушки).
-- `/login`, `/register`: вошедшего сразу уводят на `state.from` (`getRedirectFrom`, только внутренние пути) или `/pass`;
-  ProtectedRoute должен класть туда `{ from: pathname }`.
-- `RootLayout` (app/layouts) связывает шапку со store: `useMeQuery`, уведомления с опросом, logout.
+  из shared/ui (нативный `<dialog>`, портал в body, анимация скрытия; ≤640px — шторка снизу).
+- Доступ — вложенностью маршрутов в `app/router/index.tsx`, страницы сами ничего не проверяют:
+  `GuestRoute` — только гости (`/login`, `/register`; вошедшего — на `state.from` или `/pass`);
+  `ProtectedRoute` — всё остальное, только после входа (гостя — на `/login` с `state.from` = путь + query + hash;
+  истёкшая сессия (401) → тот же редирект); внутри него `RoleRoute roles={[…]}` — группы организатора и админа
+  (без роли — «Нет доступа» на том же адресе, `pages/forbidden`). Новую страницу кладём в нужную группу.
+  Макет тоже по группе: гостям `AuthLayout` (название и форма по центру), вошедшим `RootLayout`.
+  Пока `/auth/me` не ответил — `PageLoader` на весь экран (без шапки).
+  Это только интерфейс: права всё равно проверяет сервер (middleware `roles`).
+- `getRedirectFrom(state)` принимает только внутренние пути (не `//evil.example`). Явный выход ведёт на `/login` без `from`.
+- `SessionRoot` (корень роутера) вызывает `useMeQuery`; `RootLayout` связывает шапку со store: уведомления с опросом, logout.
 - API-клиент ходит на относительный `/api` (dev — прокси Vite, прод — nginx), CORS не нужен.
 
 ### Состояние (frontend)
