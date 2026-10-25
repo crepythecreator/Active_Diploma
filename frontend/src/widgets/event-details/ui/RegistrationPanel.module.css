@@ -15,6 +15,39 @@
   margin-top: 20px;
 }
 
+.cancel {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-danger, #c2412d);
+  cursor: pointer;
+}
+
+.cancel:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.cancel:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.cancel:focus-visible {
+  outline: 2px solid var(--color-primary, #2854e8);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.error {
+  margin-top: 12px;
+}
+
 .note {
   margin: 14px 0 0;
   font-size: 12px;

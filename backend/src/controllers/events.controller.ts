@@ -1,9 +1,8 @@
 import type { Request, Response } from "express";
 import { currentUser } from "../middleware/auth";
-import { HttpError } from "../middleware/error";
 import { parseOrThrow } from "../middleware/validate";
 import * as eventsService from "../services/events.service";
-import { eventIdSchema, eventsQuerySchema } from "../validators/events.schema";
+import { eventsQuerySchema, parseEventId } from "../validators/events.schema";
 
 /** GET /events — доска */
 export async function listEvents(req: Request, res: Response) {
@@ -13,7 +12,5 @@ export async function listEvents(req: Request, res: Response) {
 
 /** GET /events/:id */
 export async function getEvent(req: Request, res: Response) {
-  const id = eventIdSchema.safeParse(req.params.id);
-  if (!id.success) throw new HttpError(404, "Мероприятие не найдено");
-  res.json(await eventsService.getEvent(id.data, currentUser(req).id));
+  res.json(await eventsService.getEvent(parseEventId(req.params.id), currentUser(req).id));
 }

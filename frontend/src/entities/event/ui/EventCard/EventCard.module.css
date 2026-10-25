@@ -118,6 +118,14 @@
 }
 
 /* Телефон: «Подробнее» и «Участвовать» рядом */
+.error {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+  color: var(--color-danger, #c2412d);
+}
+
 .actions {
   display: grid;
   grid-template-columns: 1fr 1fr;

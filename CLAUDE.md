@@ -189,7 +189,11 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 - `GET /events/mine?status=` — ORGANIZER
 - `POST /events`, `PATCH /events/:id`, `DELETE /events/:id` — ORGANIZER, только свои
 - `POST /events/:id/publish` — ORGANIZER; `POST /uploads/cover` — загрузка обложки
-- `POST /events/:id/register`, `DELETE /events/:id/register` — STUDENT
+- `POST /events/:id/register`, `DELETE /events/:id/register` — STUDENT; в ответе обновлённое мероприятие.
+  Запись: только ACTIVE и до `startsAt`, есть место, не своё мероприятие; строка мероприятия блокируется
+  (`FOR UPDATE`) — последнее место не займут двое. Повторная запись после отмены — та же строка обратно
+  в REGISTERED. Создаёт уведомление REGISTRATION_CONFIRMED. Отмена — только REGISTERED и до начала
+  (→ CANCELED). Ошибки — 409 с текстом для пользователя («Мест нет», «Вы уже записаны»…).
 - `GET /registrations/mine` — STUDENT: история участия (REGISTERED и ATTENDED, без отменённых), новые сверху
 - `PATCH /events/:id/registrations/:userId` — ORGANIZER, отметка посещения
 - `GET /categories`
@@ -247,6 +251,6 @@ Frontend: store, роутер, шапка, подвал, главная (про�
 страница пропуска собрана по макету (заголовок, пропуск, итоги, «Ты в списке», история по семестрам, портфолио,
 достижения — пока всегда «Достижений ещё нет»); остальные страницы — заглушки. Backend: миграция `Init`, app/server, auth (регистрация, вход, выход, me), профиль
 (просмотр, правка, смена пароля, уровень и часы), список и карточка мероприятия (`GET /events`, `GET /events/:id`),
-история участия (`GET /registrations/mine`) работают; создание мероприятий, запись, уведомления, статистика, админка — заглушки.
+история участия (`GET /registrations/mine`), запись и отмена работают; создание мероприятий, отметка посещения, уведомления (API), статистика, админка — заглушки.
 Дальше: мероприятия → записи и баллы →
 уведомления и автозавершение → статистика → админка.

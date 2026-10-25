@@ -17,6 +17,11 @@ export interface EventDetailsProps {
   onParticipate?: (eventId: string) => void;
   /** Запрос записи выполняется */
   participating?: boolean;
+  /** Отмена записи (фича event-cancel-registration) */
+  onCancel?: (eventId: string) => void;
+  cancelling?: boolean;
+  /** Ошибка записи или отмены */
+  error?: string;
   className?: string;
 }
 
@@ -28,7 +33,16 @@ const paragraphs = (text: string) => text.split(/\n\s*\n/).map((p) => p.trim()).
  * Раскладка по ширине блока (container query, 720px): широкая — описание | запись и организатор,
  * узкая — одна колонка, запись сразу под датой, внизу прилипающая панель с кнопкой.
  */
-export function EventDetails({ event, onClose, onParticipate, participating = false, className }: EventDetailsProps) {
+export function EventDetails({
+  event,
+  onClose,
+  onParticipate,
+  participating = false,
+  onCancel,
+  cancelling = false,
+  error,
+  className,
+}: EventDetailsProps) {
   const participation = getParticipation(event);
   const participate = () => onParticipate?.(event.id);
 
@@ -79,6 +93,9 @@ export function EventDetails({ event, onClose, onParticipate, participating = fa
                 participation={participation}
                 pending={participating}
                 onParticipate={participate}
+                onCancel={onCancel && (() => onCancel(event.id))}
+                cancelling={cancelling}
+                error={error}
               />
             </div>
 
@@ -91,7 +108,7 @@ export function EventDetails({ event, onClose, onParticipate, participating = fa
 
         <p className={styles.footnote}>
           <InfoIcon width={16} height={16} />
-          Планы изменились? Отмени запись в личном кабинете — освободи место другому.
+          Планы изменились? Запись можно отменить до начала — место освободится для другого.
         </p>
 
         <MobileRegisterBar

@@ -1,5 +1,6 @@
 import { CapacityMeter, type EventDto, type Participation } from "@/entities/event";
 import { formatDayMonthTime } from "@/shared/lib";
+import { Alert } from "@/shared/ui";
 import { ParticipateButton } from "./ParticipateButton";
 import styles from "./RegistrationPanel.module.css";
 
@@ -8,6 +9,11 @@ export interface RegistrationPanelProps {
   participation: Participation;
   pending?: boolean;
   onParticipate?: () => void;
+  /** Отменить запись; кнопка видна, пока студент записан и мероприятие не началось */
+  onCancel?: () => void;
+  cancelling?: boolean;
+  /** Ошибка записи или отмены */
+  error?: string;
 }
 
 const note = (participation: Participation, startsAt: string): string => {
@@ -15,7 +21,7 @@ const note = (participation: Participation, startsAt: string): string => {
     case "available":
       return `Запись до ${formatDayMonthTime(startsAt)}. Подтверждение появится в личном кабинете.`;
     case "registered":
-      return "Ты в списке участников. Мероприятие уже в личном кабинете.";
+      return "Ты в списке участников. Планы изменились — отмени запись, чтобы место досталось другому.";
     case "attended":
       return "Участие подтверждено организатором, баллы начислены.";
     case "full":
@@ -26,7 +32,17 @@ const note = (participation: Participation, startsAt: string): string => {
 };
 
 /** Блок записи: заполненность, кнопка участия и подсказка по текущему состоянию */
-export function RegistrationPanel({ event, participation, pending, onParticipate }: RegistrationPanelProps) {
+export function RegistrationPanel({
+  event,
+  participation,
+  pending,
+  onParticipate,
+  onCancel,
+  cancelling = false,
+  error,
+}: RegistrationPanelProps) {
+  // Отменить можно только до начала: после старта участие уже не «записан», а «запись закрыта»
+  const canCancel = participation === "registered" && new Date(event.startsAt) > new Date() && onCancel;
   return (
     <section className={styles.panel} aria-label="Запись на мероприятие">
       <h3 className={styles.title}>Твоё место в команде</h3>
@@ -37,6 +53,13 @@ export function RegistrationPanel({ event, participation, pending, onParticipate
         pending={pending}
         onClick={onParticipate}
       />
+      {canCancel && (
+        <button type="button" className={styles.cancel} onClick={onCancel} disabled={cancelling}>
+          {cancelling ? "Отменяем…" : "Отменить запись"}
+        </button>
+      )}
+      {/* «Мест нет» / «Запись закрыта» уже видны на кнопке и в подсказке — ошибку не дублируем */}
+      {error && participation !== "full" && participation !== "closed" && <Alert className={styles.error}>{error}</Alert>}
       <p className={styles.note}>{note(participation, event.startsAt)}</p>
     </section>
   );

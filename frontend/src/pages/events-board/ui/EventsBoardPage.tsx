@@ -32,7 +32,7 @@ export function EventsBoardPage() {
   const sort = filters.sort ?? "date_asc";
   const items = filterEvents(monthEvents.data ?? [], { ...filters, sort });
 
-  const { register, pendingEventId } = useEventRegistration();
+  const { register, pendingEventId, errorEventId, errorMessage } = useEventRegistration();
 
   const hasNarrowing = Boolean(filters.q || filters.categoryId);
   const resetNarrowing = () => dispatch(filtersChanged({ q: undefined, categoryId: undefined }));
@@ -90,6 +90,7 @@ export function EventsBoardPage() {
                   detailsState={OPEN_AS_MODAL}
                   onParticipate={register}
                   participating={pendingEventId === event.id}
+                  error={errorEventId === event.id ? errorMessage : undefined}
                 />
               </li>
             ))}

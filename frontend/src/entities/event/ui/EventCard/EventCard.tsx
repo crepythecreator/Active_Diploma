@@ -30,6 +30,8 @@ export interface EventCardProps {
   onParticipate?: (eventId: string) => void;
   /** Запрос записи выполняется */
   participating?: boolean;
+  /** Почему не получилось записаться: «Мест нет» */
+  error?: string;
   className?: string;
 }
 
@@ -37,7 +39,15 @@ export interface EventCardProps {
  * Карточка события на доске. Раскладка — по ширине самой карточки (container query, 720px):
  * широкая — обложка | описание | места и действия (высота 234px), узкая — вертикальная (570px).
  */
-export function EventCard({ event, detailsHref, detailsState, onParticipate, participating = false, className }: EventCardProps) {
+export function EventCard({
+  event,
+  detailsHref,
+  detailsState,
+  onParticipate,
+  participating = false,
+  error,
+  className,
+}: EventCardProps) {
   const participation = getParticipation(event);
 
   return (
@@ -91,6 +101,12 @@ export function EventCard({ event, detailsHref, detailsState, onParticipate, par
               Подробнее
             </ButtonLink>
           </div>
+          {/* После ошибки карточка обновляется: если она уже объясняет причину («Мест нет»), текст не дублируем */}
+          {error && participation !== "full" && participation !== "closed" && (
+            <p className={styles.error} role="alert">
+              {error}
+            </p>
+          )}
         </div>
       </div>
     </article>

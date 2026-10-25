@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { HttpError } from "../middleware/error";
 import { EventFormat } from "../models/Event";
 
 /** GET /events — фильтры доски; всё необязательно, пустые строки считаются отсутствием фильтра */
@@ -13,5 +14,11 @@ export const eventsQuerySchema = z.object({
 
 /** :id мероприятия; не UUID — сразу «не найдено», без запроса в БД */
 export const eventIdSchema = z.uuid();
+
+export function parseEventId(value: unknown): string {
+  const id = eventIdSchema.safeParse(value);
+  if (!id.success) throw new HttpError(404, "Мероприятие не найдено");
+  return id.data;
+}
 
 export type EventsQuery = z.infer<typeof eventsQuerySchema>;
