@@ -1,0 +1,55 @@
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--color-border, #dedfd8);
+  border-radius: 18px;
+  background: #fff;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 13px;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--color-text, #20231f);
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.chip:hover {
+  border-color: #c9cac2;
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--color-primary, #2854e8);
+  outline-offset: 2px;
+}
+
+.selected,
+.selected:hover {
+  border-color: var(--color-primary, #2854e8);
+  background: var(--color-primary, #2854e8);
+  color: #fff;
+}
+
+/* Подпись и её невидимая жирная копия в одной ячейке: ширина чипа всегда по жирному
+   начертанию, поэтому при выборе чип не меняет размер и соседи не сдвигаются */
+.label,
+.ghost {
+  grid-area: 1 / 1;
+}
+
+.ghost {
+  visibility: hidden;
+  font-weight: 600;
+}
+
+.selected .label {
+  font-weight: 600;
+}

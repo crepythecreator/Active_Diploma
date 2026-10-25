@@ -1,9 +1,4 @@
 .root {
-  --pass-top: var(--color-primary, #2854e8);
-  --pass-bottom: var(--color-navy, #1c2865);
-  --pass-notch: 7px;
-  --pass-pad: 26px;
-
   container-type: inline-size;
   width: 100%;
   font-family: var(--font-sans, system-ui, sans-serif);
@@ -11,6 +6,11 @@
 }
 
 .card {
+  --pass-top: var(--color-primary, #2854e8);
+  --pass-bottom: var(--color-navy, #1c2865);
+  --pass-notch: 7px;
+  --pass-pad: 26px;
+
   overflow: hidden;
   border-radius: 20px;
 }
@@ -213,7 +213,8 @@
 
 /* ---------- ПК ---------- */
 @container (min-width: 640px) {
-  .root {
+  /* переменные — на .card: @container не меняет стили самого контейнера (.root) */
+  .card {
     --pass-pad: 36px;
   }
 

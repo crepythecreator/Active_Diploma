@@ -73,3 +73,8 @@
 .ghost:hover:not(:disabled) {
   background: rgb(40 84 232 / 6%);
 }
+
+/* ButtonLink: ссылка без подчёркивания */
+.link {
+  text-decoration: none;
+}

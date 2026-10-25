@@ -27,3 +27,72 @@ export function academicYear(now: Date = new Date()): string {
   const start = now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1;
   return `${start}–${start + 1}`;
 }
+
+const MONTHS_GENITIVE = [
+  "января", "февраля", "марта", "апреля", "мая", "июня",
+  "июля", "августа", "сентября", "октября", "ноября", "декабря",
+];
+const WEEKDAYS_SHORT = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"];
+
+const toDate = (value: Date | string) => (typeof value === "string" ? new Date(value) : value);
+const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+
+/** «24 октября» */
+export function formatDayMonthLong(value: Date | string): string {
+  const d = toDate(value);
+  return `${d.getDate()} ${MONTHS_GENITIVE[d.getMonth()]}`;
+}
+
+/** «24 октября, сб · 16:00–19:00» (если конец в другой день — «… 16:00 – 25 октября, 12:00») */
+export function formatEventDateTime(start: Date | string, end: Date | string): string {
+  const s = toDate(start);
+  const e = toDate(end);
+  const head = `${formatDayMonthLong(s)}, ${WEEKDAYS_SHORT[s.getDay()]}`;
+  if (s.toDateString() === e.toDateString()) return `${head} · ${hhmm(s)}–${hhmm(e)}`;
+  return `${head} · ${hhmm(s)} – ${formatDayMonthLong(e)}, ${hhmm(e)}`;
+}
+
+const MONTHS_NOMINATIVE = [
+  "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
+  "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь",
+];
+
+/** Месяц в формате «2026-10» */
+export const toMonthKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+
+/** «2026-10» → «Октябрь 2026» */
+export function formatMonthKey(key: string): string {
+  const [year, month] = key.split("-").map(Number);
+  return `${MONTHS_NOMINATIVE[month - 1]} ${year}`;
+}
+
+/** Список месяцев для выбора: текущий и следующие count-1 */
+export function monthOptions(count = 6, from: Date = new Date()): { value: string; label: string }[] {
+  return Array.from({ length: count }, (_, i) => {
+    const d = new Date(from.getFullYear(), from.getMonth() + i, 1);
+    const value = toMonthKey(d);
+    return { value, label: formatMonthKey(value) };
+  });
+}
+
+/** Границы месяца «2026-10» для фильтра API: [первое число 00:00, первое число следующего месяца) */
+export function monthRange(key: string): { dateFrom: string; dateTo: string } {
+  const [year, month] = key.split("-").map(Number);
+  return {
+    dateFrom: new Date(year, month - 1, 1).toISOString(),
+    dateTo: new Date(year, month, 1).toISOString(),
+  };
+}
+
+const SEASONS = ["Зима", "Зима", "Весна", "Весна", "Весна", "Лето", "Лето", "Лето", "Осень", "Осень", "Осень", "Зима"];
+
+/** Сезон по дате: { name: "Осень", year: 2026 } */
+export function seasonOf(d: Date = new Date()): { name: string; year: number } {
+  return { name: SEASONS[d.getMonth()], year: d.getFullYear() };
+}
+
+/** «2026-10» → «октября» (для «Это все события октября») */
+export function formatMonthGenitive(key: string): string {
+  const month = Number(key.split("-")[1]);
+  return MONTHS_GENITIVE[month - 1];
+}

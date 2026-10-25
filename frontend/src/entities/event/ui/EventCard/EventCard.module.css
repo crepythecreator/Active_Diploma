@@ -1,0 +1,220 @@
+.root {
+  container-type: inline-size;
+  font-family: var(--font-sans, system-ui, sans-serif);
+}
+
+/* ---------- Узкая (телефон): вертикальная карточка, 570px ---------- */
+.card {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 570px;
+  overflow: hidden;
+  border: 1px solid var(--color-border, #dedfd8);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.cover {
+  position: relative;
+  flex-shrink: 0;
+  height: 186px;
+  overflow: hidden;
+  background: var(--color-surface-muted, #eeeee9);
+}
+
+.cover img,
+.coverEmpty {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.coverEmpty {
+  background: linear-gradient(135deg, var(--color-primary-soft, #e8ecfc), #c9d3f7);
+}
+
+/* Дата «на билете» поверх обложки */
+.ticket {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 15px;
+  text-transform: uppercase;
+  color: var(--color-text, #20231f);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 14px 16px 0;
+}
+
+.tag {
+  margin-bottom: 10px;
+}
+
+.title {
+  display: -webkit-box;
+  margin: 0 0 10px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 27px;
+  color: var(--color-text, #20231f);
+}
+
+.description {
+  display: -webkit-box;
+  margin: 0 0 10px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-size: 14px;
+  line-height: 19px;
+  color: var(--color-text-muted, #71756f);
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--color-text, #20231f);
+}
+
+.details li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.details svg {
+  flex-shrink: 0;
+  color: var(--color-text-muted, #71756f);
+}
+
+.aside {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 14px 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border, #dedfd8);
+}
+
+/* Телефон: «Подробнее» и «Участвовать» рядом */
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.participate {
+  order: 2;
+  width: 100%;
+  padding-inline: 12px;
+}
+
+.details_link {
+  order: 1;
+  width: 100%;
+  padding-inline: 12px;
+}
+
+/* ---------- Широкая (ПК): обложка | описание | места и действия, 234px ---------- */
+@container (min-width: 720px) {
+  .card {
+    display: grid;
+    grid-template-columns: 228px minmax(0, 1fr) auto;
+    gap: 24px;
+    min-height: 234px;
+    padding: 18px; /* 18 + обложка 196 + 18 + рамка 2 = 234 */
+  }
+
+  .cover {
+    height: 196px;
+    border-radius: 8px;
+  }
+
+  .body {
+    flex: none;
+  }
+
+  .body {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .title,
+  .description {
+    -webkit-line-clamp: 1;
+  }
+
+  .title {
+    margin-bottom: 12px;
+    font-size: 26px;
+    line-height: 32px;
+  }
+
+  .tag {
+    margin-bottom: 14px;
+  }
+
+  .description {
+    margin-bottom: 12px;
+    line-height: 20px;
+  }
+
+  .details {
+    gap: 8px;
+  }
+
+  .aside {
+    box-sizing: content-box;
+    justify-content: center;
+    width: 218px; /* блок с местами и кнопками */
+    margin: 0;
+    padding: 0 0 0 24px;
+    border-top: 0;
+    border-left: 1px solid var(--color-border, #dedfd8);
+  }
+
+  /* ПК: кнопка на всю ширину, под ней текстовая ссылка «Подробнее ↗» */
+  .actions {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .participate {
+    order: 1;
+    height: 44px;
+  }
+
+  .details_link {
+    order: 2;
+    height: 36px;
+    background: transparent;
+    box-shadow: none;
+    font-weight: 600;
+  }
+
+  .details_link:hover {
+    background: transparent;
+    text-decoration: underline;
+  }
+}

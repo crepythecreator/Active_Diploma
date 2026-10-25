@@ -43,7 +43,7 @@
 ## Структура
 ```
 frontend/                   React + Vite + Feature-Sliced Design
-  index.html, vite.config.ts (dev-прокси /api → :4000), Dockerfile, nginx.conf
+  index.html, vite.config.ts (dev-прокси /api → :4000, меняется через VITE_DEV_API_TARGET в .env.local), Dockerfile, nginx.conf
   src/
     main.tsx                точка входа
     app/                    App (AppProviders + RouterProvider), router, layouts/RootLayout (шапка + Outlet + подвал),
@@ -52,7 +52,7 @@ frontend/                   React + Vite + Feature-Sliced Design
                             organizer-events, event-editor, organizer-stats,
                             admin-users, admin-stats-groups, admin-stats-students
     widgets/                header (Header = логотип + NavTabs + HeaderActions = NotificationsBell + UserMenu), footer, sidebar, profile-student, profile-organizer,
-                            events-board, events-filters, my-registrations, participation-history,
+                            events-board, events-filters (EventsCatalogHeader), my-registrations, participation-history,
                             organizer-events-tabs,
                             stats-charts, admin-users-table
     features/               auth-login, auth-register, auth-logout, events-search,
@@ -108,6 +108,11 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
   отметка посещения → ещё и `Profile`, т.к. меняются баллы).
 - Уведомления: прочтение оптимистичное (`updateQueryData` + откат), опрос раз в 60 с
   (`NOTIFICATIONS_POLLING_MS` → `pollingInterval`).
+- Доска мероприятий: с сервера — только события месяца (`useGetEventsQuery({ dateFrom, dateTo })`,
+  один запрос на месяц); поиск, категория и сортировка — на клиенте (`filterEvents` из features/events-search),
+  без запросов. Чипы категорий — только категории событий месяца (`categoriesOf`), `GET /categories` доска не вызывает;
+  при смене месяца категория сбрасывается. Свежие данные — кнопка «Обновить» (`refetch`). Если событий в месяце станет много
+  (сотни+) — вернуть фильтры на сервер с пагинацией (API их уже принимает).
 - Клиентские слайсы: `session` (entities/session: пользователь, статус unknown/authenticated/guest),
   `eventsFilters` (features/events-search: фильтры доски — переживают переход между страницами).
 - Store: `app/store` (`combineSlices`); `RootState`/`AppDispatch` объявлены глобально, типизированные
@@ -147,7 +152,7 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 ## API (префикс `/api`)
 - `POST /auth/register`, `POST /auth/login` (email или login), `POST /auth/logout`, `GET /auth/me`
 - `GET/PATCH /profile` — свой профиль
-- `GET /events` (доска, ACTIVE; фильтры: q, category, format, dateFrom/dateTo), `GET /events/:id`
+- `GET /events` (доска, ACTIVE; фильтры: q, category, format, dateFrom/dateTo; sort: date_asc | date_desc), `GET /events/:id`
 - `GET /events/mine?status=` — ORGANIZER
 - `POST /events`, `PATCH /events/:id`, `DELETE /events/:id` — ORGANIZER, только свои
 - `POST /events/:id/publish` — ORGANIZER; `POST /uploads/cover` — загрузка обложки
@@ -179,6 +184,8 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 - Storybook: `npm run storybook` из `frontend/` (порт 6006). Каждый компонент в `shared/ui` сопровождается историей.
 - Адаптив компонентов — через container queries (`container-type: inline-size`), а не media queries:
   раскладка зависит от ширины самого блока; брейкпоинт ПК/телефон — 560px.
+  Правила внутри `@container` действуют только на потомков: элемент с `container-type` сам не
+  перестраивается (ни его стили, ни CSS-переменные). Раскладку и переменные задавать на внутренней обёртке.
   Исключение — шапка и всплывающие панели (`Popover`): они зависят от экрана (`@media`, хук `useMediaQuery`).
   Шапка: >1024px — одна строка; ≤1024px — две строки (вкладки на всю ширину); ≤640px — без имени у аватара.
   На телефоне (≤640px) `Popover` становится шторкой снизу. Подвал: ПК 92px в одну строку, ≤640px — 133px в три строки.
@@ -186,7 +193,8 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 - Прод: `.env` в корне (из `.env.example`) → `docker compose up -d --build`.
 
 ## Статус
-Frontend: store, роутер, шапка и главная страница (пропуск + история участия) работают; остальные
-страницы — заглушки. Backend: модели TypeORM описаны, остальное — заглушки.
+Frontend: store, роутер, шапка, подвал, главная (пропуск + история участия) и доска мероприятий
+(`/events`: один запрос на месяц, фильтры и сортировка на клиенте, «Обновить», запись через features/event-register) работают;
+страница/модалка события `/events/:id` и остальные страницы — заглушки. Backend: модели TypeORM описаны, остальное — заглушки.
 Дальше: первая миграция → app.ts/server.ts → auth → профили → мероприятия → записи и баллы →
 уведомления и автозавершение → статистика → админка.

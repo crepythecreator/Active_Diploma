@@ -1,0 +1,23 @@
+.tag {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 25px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.accent {
+  background: var(--color-primary-soft, #e8ecfc);
+  color: var(--color-primary, #2854e8);
+}
+
+.light {
+  background: #fff;
+  color: var(--color-text, #20231f);
+}

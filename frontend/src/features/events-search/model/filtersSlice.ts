@@ -2,8 +2,8 @@ import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { EventsQuery } from "@/entities/event";
 
 /**
- * Фильтры доски мероприятий. Живут в store, поэтому сохраняются при уходе со страницы и возвращении;
- * объект фильтров — это аргумент useGetEventsQuery, т.е. ключ кэша списка.
+ * Фильтры доски мероприятий. Живут в store, поэтому сохраняются при уходе со страницы и возвращении.
+ * На сервер уходит только месяц (dateFrom/dateTo); поиск, категория и сортировка — на клиенте (filterEvents).
  */
 const initialState: EventsQuery = {};
 

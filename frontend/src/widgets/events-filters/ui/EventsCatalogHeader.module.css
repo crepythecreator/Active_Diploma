@@ -1,0 +1,248 @@
+.root {
+  container-type: inline-size;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  color: var(--color-text, #20231f);
+}
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ---------- Телефон ---------- */
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted, #71756f);
+}
+
+.title {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+.lead {
+  margin: 0;
+  font-size: 15px;
+  line-height: 21px;
+  color: var(--color-text-muted, #71756f);
+}
+
+/* Промо сезона: на телефоне — строка под текстом */
+.promo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.promo > div {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+
+.promoArrow {
+  width: 14px;
+  height: 14px;
+  color: var(--color-primary, #2854e8);
+}
+
+.promoTitle {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--color-primary, #2854e8);
+}
+
+.promoText {
+  font-size: 13px;
+  color: var(--color-text-muted, #71756f);
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.resultsHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.resultsTitle {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 28px;
+}
+
+.count {
+  font-size: 12px;
+  color: var(--color-text-muted, #71756f);
+  white-space: nowrap;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+}
+
+.tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  color: var(--color-text-muted, #71756f);
+  cursor: pointer;
+}
+
+.tool svg {
+  color: var(--color-text, #20231f);
+  transition: transform 0.2s;
+}
+
+.tool:disabled {
+  cursor: default;
+}
+
+.spin {
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
+}
+
+.sortFlipped {
+  transform: scaleY(-1);
+}
+
+.tool:hover:not(:disabled) {
+  color: var(--color-text, #20231f);
+}
+
+.tool:focus-visible {
+  outline: 2px solid var(--color-primary, #2854e8);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ---------- ПК ---------- */
+@container (min-width: 720px) {
+  .layout {
+    gap: 0;
+  }
+
+  .intro {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+  }
+
+  .text {
+    gap: 0;
+  }
+
+  .title {
+    margin-top: 14px;
+    font-size: 64px;
+  }
+
+  .lead {
+    margin-top: 13px;
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  /* Промо справа: крупная стрелка и две строки */
+  .promo {
+    align-self: center;
+    gap: 30px;
+    margin-top: 36px; /* по макету промо стоит на уровне заголовка */
+    margin-bottom: -36px; /* и не увеличивает высоту вступления */
+  }
+
+  .promo > div {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .promoArrow {
+    width: 36px;
+    height: 36px;
+  }
+
+  .promoTitle {
+    font-size: 13px;
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 244px;
+    gap: 12px;
+    margin: 29px 0 28px;
+  }
+
+  .results {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 32px;
+  }
+
+  .resultsHead {
+    justify-content: flex-start;
+    gap: 14px;
+  }
+
+  .resultsTitle {
+    font-size: 24px;
+    line-height: 30px;
+  }
+
+}

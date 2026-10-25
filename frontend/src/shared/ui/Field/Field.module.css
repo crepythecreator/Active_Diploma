@@ -1,0 +1,138 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  font-family: var(--font-sans, system-ui, sans-serif);
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--color-text, #20231f);
+}
+
+.required {
+  color: var(--color-text, #20231f);
+}
+
+.hint,
+.error {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-text-muted, #71756f);
+}
+
+.error {
+  color: var(--color-danger, #c2412d);
+}
+
+/* Рамка и фон — на обёртке, чтобы иконка и стрелка были внутри поля */
+.control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 48px;
+  border: 1px solid var(--color-border, #dedfd8);
+  border-radius: 8px;
+  background: #fff;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.lg {
+  height: 52px;
+}
+
+.control:hover {
+  border-color: #c9cac2;
+}
+
+.control:focus-within {
+  border-color: var(--color-primary, #2854e8);
+  box-shadow: 0 0 0 3px rgb(40 84 232 / 15%);
+}
+
+.invalid,
+.invalid:hover {
+  border-color: var(--color-danger, #c2412d);
+}
+
+.invalid:focus-within {
+  border-color: var(--color-danger, #c2412d);
+  box-shadow: 0 0 0 3px rgb(194 65 45 / 15%);
+}
+
+.control:has(:disabled) {
+  background: var(--color-surface-muted, #eeeee9);
+  cursor: not-allowed;
+}
+
+.input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 0 16px;
+  border: 0;
+  border-radius: inherit;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--color-text, #20231f);
+}
+
+.input::placeholder {
+  color: #a3a69e;
+}
+
+.input:disabled {
+  color: var(--color-text-muted, #71756f);
+  cursor: not-allowed;
+}
+
+/* Иконка слева */
+.icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-left: 16px;
+  color: var(--color-text-muted, #71756f);
+  pointer-events: none;
+}
+
+.withIcon .input {
+  padding-left: 10px;
+}
+
+/* Select: своя стрелка вместо системной */
+.select {
+  appearance: none;
+  padding-right: 44px;
+  cursor: pointer;
+}
+
+.select:invalid {
+  color: #a3a69e;
+}
+
+.chevron {
+  position: absolute;
+  right: 16px;
+  color: var(--color-text-muted, #71756f);
+  pointer-events: none;
+}
+
+/* Textarea */
+.multiline {
+  height: auto;
+  align-items: stretch;
+}
+
+.textarea {
+  min-height: 108px;
+  padding: 14px 16px;
+  resize: vertical;
+}

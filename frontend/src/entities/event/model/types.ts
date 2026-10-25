@@ -32,7 +32,11 @@ export interface EventsQuery {
   format?: EventFormat;
   dateFrom?: string;
   dateTo?: string;
+  /** По дате начала: ближайшие первыми (по умолчанию) или поздние первыми */
+  sort?: EventsSort;
 }
+
+export type EventsSort = "date_asc" | "date_desc";
 
 export interface EventInput {
   title: string;

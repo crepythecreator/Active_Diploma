@@ -10,3 +10,8 @@ export { UserIcon } from "./UserIcon";
 export { SettingsIcon } from "./SettingsIcon";
 export { InfoIcon } from "./InfoIcon";
 export { LogoutIcon } from "./LogoutIcon";
+export { SearchIcon } from "./SearchIcon";
+export { CalendarIcon } from "./CalendarIcon";
+export { MapPinIcon } from "./MapPinIcon";
+export { SortIcon } from "./SortIcon";
+export { RefreshIcon } from "./RefreshIcon";

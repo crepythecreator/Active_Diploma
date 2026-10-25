@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { Link, type LinkProps } from "react-router-dom";
 import styles from "./Button.module.css";
 
 // primary — синяя заливка, outline — прозрачная с обводкой,
@@ -31,5 +32,25 @@ export function Button({
       <span>{children}</span>
       {rightIcon && <span className={styles.icon}>{rightIcon}</span>}
     </button>
+  );
+}
+
+export interface ButtonLinkProps extends Omit<LinkProps, "className"> {
+  variant?: ButtonVariant;
+  rightIcon?: ReactNode;
+  fullWidth?: boolean;
+  className?: string;
+}
+
+/** Ссылка (React Router), оформленная как кнопка: те же варианты и размеры */
+export function ButtonLink({ variant = "primary", rightIcon, fullWidth = false, className, children, ...rest }: ButtonLinkProps) {
+  const classes = [styles.button, styles.link, styles[variant], fullWidth && styles.fullWidth, className]
+    .filter(Boolean)
+    .join(" ");
+  return (
+    <Link className={classes} {...rest}>
+      <span>{children}</span>
+      {rightIcon && <span className={styles.icon}>{rightIcon}</span>}
+    </Link>
   );
 }

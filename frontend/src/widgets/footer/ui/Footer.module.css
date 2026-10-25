@@ -3,7 +3,7 @@
   border-top: 1px solid var(--color-border, #dedfd8);
   background: var(--color-page, #f4f3ef);
   font-family: var(--font-sans, system-ui, sans-serif);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 16px;
 }
 
@@ -25,6 +25,7 @@
   grid-area: logo;
   justify-self: start;
   font-weight: 700;
+  font-size: 16px;
   text-decoration: none;
   color: var(--color-primary, #2854e8);
 }
