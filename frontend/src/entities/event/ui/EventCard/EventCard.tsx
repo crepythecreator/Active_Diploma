@@ -32,6 +32,8 @@ export interface EventCardProps {
   participating?: boolean;
   /** Почему не получилось записаться: «Мест нет» */
   error?: string;
+  /** Пользователь собирается открыть подробности (навёл или сфокусировал «Подробнее») — можно подгрузить заранее */
+  onDetailsIntent?: (eventId: string) => void;
   className?: string;
 }
 
@@ -46,6 +48,7 @@ export function EventCard({
   onParticipate,
   participating = false,
   error,
+  onDetailsIntent,
   className,
 }: EventCardProps) {
   const participation = getParticipation(event);
@@ -54,7 +57,10 @@ export function EventCard({
     <article className={[styles.root, className].filter(Boolean).join(" ")}>
       <div className={styles.card}>
         <div className={styles.cover}>
-          {event.coverUrl ? <img src={event.coverUrl} alt="" loading="lazy" /> : <div className={styles.coverEmpty} />}
+          {event.coverUrl ? (
+            // Обложка проявляется после загрузки, а не прорисовывается кусками
+            <img src={event.coverUrl} alt="" loading="lazy" onLoad={(e) => e.currentTarget.classList.add(styles.loaded)} />
+          ) : <div className={styles.coverEmpty} />}
           <time className={styles.ticket} dateTime={event.startsAt}>
             {formatDayMonthLong(event.startsAt)}
           </time>
@@ -94,6 +100,8 @@ export function EventCard({
               className={styles.details_link}
               to={detailsHref}
               state={detailsState}
+              onPointerEnter={() => onDetailsIntent?.(event.id)}
+              onFocus={() => onDetailsIntent?.(event.id)}
               variant="outline"
               rightIcon={<ArrowUpRightIcon />}
               aria-label={`Подробнее: ${event.title}`}

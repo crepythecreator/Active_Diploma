@@ -13,7 +13,14 @@ export interface EventCoverProps {
 export function EventCover({ event, onClose }: EventCoverProps) {
   return (
     <div className={styles.cover}>
-      {event.coverUrl ? <img className={styles.image} src={event.coverUrl} alt="" /> : <div className={styles.image} />}
+      {event.coverUrl ? (
+        <img
+          className={styles.image}
+          src={event.coverUrl}
+          alt=""
+          onLoad={(e) => e.currentTarget.classList.add(styles.loaded)}
+        />
+      ) : <div className={styles.image} />}
       <div className={styles.tags}>
         <Tag>{event.category.name}</Tag>
         <Tag variant="light">

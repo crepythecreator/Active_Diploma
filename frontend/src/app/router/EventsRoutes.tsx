@@ -1,10 +1,12 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Outlet, useLocation, useMatch } from "react-router-dom";
 import { isOpenedAsModal, ROUTES } from "@/shared/config";
 
+const loadEventDetails = () => import("@/pages/event-details");
+
 const EventsBoardPage = lazy(() => import("@/pages/events-board").then((m) => ({ default: m.EventsBoardPage })));
-const EventDetailsPage = lazy(() => import("@/pages/event-details").then((m) => ({ default: m.EventDetailsPage })));
-const EventDetailsModal = lazy(() => import("@/pages/event-details").then((m) => ({ default: m.EventDetailsModal })));
+const EventDetailsPage = lazy(() => loadEventDetails().then((m) => ({ default: m.EventDetailsPage })));
+const EventDetailsModal = lazy(() => loadEventDetails().then((m) => ({ default: m.EventDetailsModal })));
 
 /**
  * /events и /events/:id. «Подробнее» на доске ведёт на /events/:id со state OPEN_AS_MODAL —
@@ -15,6 +17,11 @@ export function EventsSection() {
   const location = useLocation();
   const details = useMatch(`${ROUTES.events}/:id`);
   const asPage = details && !isOpenedAsModal(location.state);
+
+  // Код модалки грузим заранее, пока пользователь смотрит доску, — по «Подробнее» она откроется без задержки
+  useEffect(() => {
+    void loadEventDetails();
+  }, []);
 
   // Отдельные Suspense: пока грузится чанк модалки, доска под ней не пропадает
   return (

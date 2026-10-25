@@ -1,5 +1,5 @@
 export { CapacityMeter } from "./ui/CapacityMeter";
-export { EventCard } from "./ui/EventCard";
+export { EventCard, EventCardSkeleton } from "./ui/EventCard";
 export type { EventCardData, EventCardProps } from "./ui/EventCard";
 export {
   eventApi,
@@ -10,6 +10,7 @@ export {
   useUpdateEventMutation,
   useDeleteEventMutation,
   usePublishEventMutation,
+  usePrefetchEvent,
 } from "./api/eventApi";
 export type {
   EventDto,

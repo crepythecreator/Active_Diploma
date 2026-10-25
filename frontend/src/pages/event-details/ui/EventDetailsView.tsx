@@ -1,7 +1,7 @@
 import { useGetEventQuery } from "@/entities/event";
 import { useCancelRegistration } from "@/features/event-cancel-registration";
 import { useEventRegistration } from "@/features/event-register";
-import { EventDetails } from "@/widgets/event-details";
+import { EventDetails, EventDetailsSkeleton } from "@/widgets/event-details";
 import { Button } from "@/shared/ui";
 import styles from "./EventDetailsView.module.css";
 
@@ -43,22 +43,18 @@ export function EventDetailsView({ eventId, onClose, closeLabel }: EventDetailsV
     );
   }
 
+  if (isLoading) return <EventDetailsSkeleton />;
+
   const notFound = isError && "status" in error && error.status === 404;
   return (
-    <div className={styles.state} aria-busy={isLoading}>
-      {isLoading ? (
-        <p>Загружаем мероприятие…</p>
-      ) : (
-        <>
-          <p>{notFound ? "Мероприятие не найдено — возможно, его сняли с публикации." : "Не удалось загрузить мероприятие."}</p>
-          <div className={styles.actions}>
-            {!notFound && <Button onClick={() => refetch()}>Повторить</Button>}
-            <Button variant="outline" onClick={onClose}>
-              {closeLabel}
-            </Button>
-          </div>
-        </>
-      )}
+    <div className={styles.state}>
+      <p>{notFound ? "Мероприятие не найдено — возможно, его сняли с публикации." : "Не удалось загрузить мероприятие."}</p>
+      <div className={styles.actions}>
+        {!notFound && <Button onClick={() => refetch()}>Повторить</Button>}
+        <Button variant="outline" onClick={onClose}>
+          {closeLabel}
+        </Button>
+      </div>
     </div>
   );
 }

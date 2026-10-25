@@ -56,3 +56,6 @@ export const {
   useDeleteEventMutation,
   usePublishEventMutation,
 } = eventApi;
+
+/** Подгрузить событие заранее (наведение на «Подробнее») — модалка откроется уже с данными */
+export const usePrefetchEvent = () => eventApi.usePrefetch("getEvent", { ifOlderThan: 60 });

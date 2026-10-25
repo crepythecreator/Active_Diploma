@@ -14,6 +14,23 @@
   transition: opacity 0.15s;
 }
 
+/* Карточки сменяют заглушки плавно */
+.appear {
+  animation: appear 0.25s ease-out;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .appear {
+    animation: none;
+  }
+}
+
 
 .end {
   display: flex;

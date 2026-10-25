@@ -31,3 +31,5 @@ export { PageLoader } from "./PageLoader";
 export type { PageLoaderProps } from "./PageLoader";
 export { PageTitle } from "./PageTitle";
 export type { PageTitleProps } from "./PageTitle";
+export { Skeleton } from "./Skeleton";
+export type { SkeletonProps } from "./Skeleton";

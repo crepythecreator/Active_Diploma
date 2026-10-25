@@ -31,6 +31,15 @@
   object-fit: cover;
 }
 
+.cover img {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.cover img.loaded {
+  opacity: 1;
+}
+
 .coverEmpty {
   background: linear-gradient(135deg, var(--color-primary-soft, #e8ecfc), #c9d3f7);
 }

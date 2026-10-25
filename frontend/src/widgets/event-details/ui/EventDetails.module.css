@@ -84,6 +84,38 @@
   flex-shrink: 0;
 }
 
+/* ---------- Заглушка (EventDetailsSkeleton) ---------- */
+.skeletonFacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--color-border, #dedfd8);
+}
+
+.skeletonText {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Содержимое сменяет заглушку плавно */
+.root {
+  animation: details-appear 0.2s ease-out;
+}
+
+@keyframes details-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    animation: none;
+  }
+}
+
 @container event-details (width < 720px) {
   .content {
     padding: 20px 20px 28px;

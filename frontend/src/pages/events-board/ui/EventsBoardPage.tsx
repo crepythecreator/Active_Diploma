@@ -1,4 +1,4 @@
-import { EventCard, useGetEventsQuery } from "@/entities/event";
+import { EventCard, EventCardSkeleton, useGetEventsQuery, usePrefetchEvent } from "@/entities/event";
 import { useEventRegistration } from "@/features/event-register";
 import { categoriesOf, filterEvents, filtersChanged, selectEventsFilters } from "@/features/events-search";
 import { ALL_CATEGORIES, EventsCatalogHeader } from "@/widgets/events-filters";
@@ -15,6 +15,8 @@ import { Button, CheckCircleIcon } from "@/shared/ui";
 import styles from "./EventsBoardPage.module.css";
 
 const MONTHS = monthOptions(6);
+/** Столько карточек-заглушек, пока события месяца не пришли */
+const SKELETON_COUNT = 3;
 
 /** Доска мероприятий: шапка каталога с фильтрами, список карточек, подсказка в конце */
 export function EventsBoardPage() {
@@ -33,6 +35,7 @@ export function EventsBoardPage() {
   const items = filterEvents(monthEvents.data ?? [], { ...filters, sort });
 
   const { register, pendingEventId, errorEventId, errorMessage } = useEventRegistration();
+  const prefetchEvent = usePrefetchEvent();
 
   const hasNarrowing = Boolean(filters.q || filters.categoryId);
   const resetNarrowing = () => dispatch(filtersChanged({ q: undefined, categoryId: undefined }));
@@ -57,10 +60,17 @@ export function EventsBoardPage() {
         onSortChange={(next) => dispatch(filtersChanged({ sort: next }))}
         onRefresh={() => monthEvents.refetch()}
         refreshing={monthEvents.isFetching && !monthEvents.isLoading}
+        loading={monthEvents.isLoading}
       />
 
       {monthEvents.isLoading ? (
-        <p className={styles.state}>Загружаем мероприятия…</p>
+        <ul className={styles.list} aria-busy="true" aria-label="Загружаем мероприятия">
+          {Array.from({ length: SKELETON_COUNT }, (_, i) => (
+            <li key={i}>
+              <EventCardSkeleton />
+            </li>
+          ))}
+        </ul>
       ) : monthEvents.isError ? (
         <div className={styles.state}>
           <p>Не удалось загрузить мероприятия.</p>
@@ -81,7 +91,7 @@ export function EventsBoardPage() {
         </div>
       ) : (
         <>
-          <ul className={styles.list}>
+          <ul className={[styles.list, styles.appear].join(" ")}>
             {items.map((event) => (
               <li key={event.id}>
                 <EventCard
@@ -91,6 +101,7 @@ export function EventsBoardPage() {
                   onParticipate={register}
                   participating={pendingEventId === event.id}
                   error={errorEventId === event.id ? errorMessage : undefined}
+                  onDetailsIntent={prefetchEvent}
                 />
               </li>
             ))}
