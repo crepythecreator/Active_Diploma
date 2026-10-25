@@ -43,6 +43,10 @@ export const router = createBrowserRouter([
               { index: true, element: <Navigate to={ROUTES.events} replace /> },
               { path: ROUTES.pass, element: <Navigate to={ROUTES.profile} replace /> },
               { path: ROUTES.profile, lazy: () => import("@/pages/profile").then((m) => ({ Component: m.ProfilePage })) },
+              {
+                path: ROUTES.notifications,
+                lazy: () => import("@/pages/notifications").then((m) => ({ Component: m.NotificationsPage })),
+              },
               // Доска и событие (модалкой поверх доски или отдельной страницей) — см. EventsRoutes
               {
                 path: ROUTES.events,

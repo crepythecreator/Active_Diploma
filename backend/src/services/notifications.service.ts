@@ -17,8 +17,8 @@ export interface NotificationDto {
   createdAt: Date;
 }
 
-/** Сколько последних уведомлений отдаём в колокольчик */
-const LIST_LIMIT = 50;
+/** Сколько последних уведомлений отдаём: колокольчик и страница «Уведомления» делят один запрос, фильтры — на клиенте */
+const LIST_LIMIT = 100;
 
 const notifications = () => AppDataSource.getRepository(Notification);
 

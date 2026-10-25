@@ -63,7 +63,7 @@ frontend/                   React + Vite + Feature-Sliced Design
     features/               auth-login, auth-register, auth-logout, events-search,
                             event-editor (форма, шаги, проверки, useEventEditor; поля шагов), event-publish, event-complete,
                             event-register, event-cancel-registration, event-mark-attendance,
-                            notification-read, user-roles-manage
+                            event-notify-participants, user-roles-manage
     entities/               user, event, category, registration, notification, session, achievement
     shared/                 api (клиент), config, lib, ui, assets (картинки для историй Storybook)
 backend/                    Express, MVC
@@ -250,8 +250,11 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 - `POST /events/:id/registration/close` — закрыть запись досрочно (`registrationDeadline` = сейчас; записавшиеся
   остаются), `POST /events/:id/registration/open` — открыть снова до начала (срок → null). ORGANIZER, своё, ACTIVE.
 - `GET /categories` — справочник направлений по алфавиту
-- `GET /notifications` — свои, новые сверху (до 50), с `eventId`; `PATCH /notifications/:id/read` (чужое — 404),
+- `GET /notifications` — свои, новые сверху (до 100), с `eventId`; `PATCH /notifications/:id/read` (чужое — 404),
   `POST /notifications/read-all`. По клику на уведомление с `eventId` открывается страница события.
+  Страница `/notifications` (pages/notifications, для всех вошедших): тот же запрос, что у колокольчика (последние 100),
+  фильтры по разделу (`NOTIFICATION_GROUPS`: сообщения организаторов, записи и посещения, изменения мероприятий,
+  аккаунт; пустые не показываются) и «Только непрочитанные» — на клиенте; список по дням (`NotificationCard`).
 - `POST /events/:id/notify` `{ message }` (до 1000 символов) — ORGANIZER, своё опубликованное: уведомление
   `ORGANIZER_MESSAGE` каждому участнику (REGISTERED и ATTENDED); ответ `{ sent }`. На странице события —
   «Написать всем» (features/event-notify-participants: окно с сообщением).
@@ -308,13 +311,13 @@ Frontend работает: store, роутер с защитой по ролям
 участия, достижения — пока «Достижений ещё нет», портфолио — кнопка неактивна); «Мои записи» `/registrations`
 (предстоящие с отменой, история по семестрам); организатор — «Мои события» (временный список до макета) и мастер
 создания события (все 5 шагов по макетам, публикация, загрузка обложки); страница события — у студента и у организатора
-(управление, регистрация, посещаемость, участники). Заглушки: настройки, уведомления (страница), статистика организатора, админ.
+(управление, регистрация, посещаемость, участники); «Уведомления» с фильтрами. Заглушки: настройки, статистика организатора, админ.
 
 Backend работает: миграции `Init`, `EventDrafts`, auth, профиль (уровень и часы), `GET /events`, `GET /events/:id`,
 запись и отмена, `GET /registrations/mine`, `GET /categories`, мероприятия организатора (mine, создание, правка,
 публикация, удаление черновика), загрузка обложек, участники, отметка посещения с баллами, закрытие/открытие записи. Миграции: `Init`, `EventDrafts`, `EventRegistrationTerms`.
 уведомления (свои, прочтение, сообщение организатора участникам). Миграции ещё: `OrganizerMessage`.
-Заглушки: отмена события (нужен статус), автоматические напоминания, страница «Все уведомления»,
+Заглушки: отмена события (нужен статус), автоматические напоминания,
 автозавершение, статистика, админка.
 
 Дальше: «Мои события» по макету → отмена события и автоматические уведомления (посещение отмечено, изменения) →
