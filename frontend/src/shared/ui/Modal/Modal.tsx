@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { useScrollLock } from "@/shared/lib";
 import styles from "./Modal.module.css";
 
 /** Длительность скрытия — с запасом, если animationend не придёт (например, анимации отключены) */
@@ -53,15 +54,8 @@ export function Modal({ open, onClose, label, children, width, className }: Moda
     }
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return;
-    const root = document.documentElement;
-    const previous = root.style.overflow;
-    root.style.overflow = "hidden";
-    return () => {
-      root.style.overflow = previous;
-    };
-  }, [open]);
+  // Страница под окном не прокручивается (и на iOS — см. useScrollLock)
+  useScrollLock(open);
 
   // Скрытие: проигрываем анимацию, потом сообщаем наружу
   const close = useCallback(() => setClosing(true), []);

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode, type Ref } from "react";
+import { useMediaQuery, useScrollLock } from "@/shared/lib";
 import styles from "./Popover.module.css";
 
 export interface PopoverTriggerProps {
@@ -42,6 +43,9 @@ export function Popover({
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelId = useId();
+  // На телефоне панель — шторка с затемнением: страницу под ней не прокручиваем (на ПК — обычное выпадающее меню)
+  const isSheet = useMediaQuery("(max-width: 640px)");
+  useScrollLock(open && isSheet);
 
   useEffect(() => {
     if (!open) return;

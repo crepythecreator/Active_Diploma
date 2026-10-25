@@ -5,6 +5,7 @@
 }
 
 .list {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -13,43 +14,113 @@
   list-style: none;
 }
 
+/* Карточка-ссылка. Телефон: статус и «изменено» сверху, ниже название и строка «категория · дата».
+   ПК (от 640px ширины списка): название и строка слева, статус, «изменено» и стрелка — справа */
 .row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "top"
+    "title"
+    "meta";
+  gap: 6px;
+  padding: 16px 18px;
+  border: 1px solid var(--color-border, #dedfd8);
+  border-radius: 16px;
+  background: #fff;
+  text-decoration: none;
+  color: var(--color-text, #20231f);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.row:hover {
+  border-color: #c9cac2;
+  box-shadow: 0 4px 16px rgb(12 16 36 / 0.06);
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--color-primary, #2854e8);
+  outline-offset: 2px;
+}
+
+.top {
+  grid-area: top;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px 24px;
-  padding: 18px 20px;
-}
-
-.main,
-.side {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.side {
-  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 4px;
 }
 
 .title {
+  grid-area: title;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
   font-size: 17px;
   font-weight: 600;
   line-height: 22px;
-  text-decoration: none;
-  color: var(--color-text, #20231f);
 }
 
-.title:hover {
+.row:hover .title {
   color: var(--color-primary, #2854e8);
 }
 
-.meta {
+.meta,
+.updated {
   font-size: 13px;
   line-height: 18px;
   color: var(--color-text-muted, #71756f);
+}
+
+.meta {
+  grid-area: meta;
+}
+
+.updated {
+  font-size: 12px;
+}
+
+.arrow {
+  display: none;
+}
+
+@container (min-width: 640px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "title top arrow"
+      "meta top arrow";
+    align-items: center;
+    column-gap: 24px;
+    row-gap: 4px;
+    padding: 18px 22px;
+  }
+
+  .title {
+    -webkit-line-clamp: 1;
+  }
+
+  .top {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    margin: 0;
+  }
+
+  .arrow {
+    grid-area: arrow;
+    display: block;
+    width: 12px;
+    height: 12px;
+    color: var(--color-text-muted, #71756f);
+  }
+
+  .row:hover .arrow {
+    color: var(--color-primary, #2854e8);
+  }
 }
 
 .status {

@@ -2,7 +2,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useGetMyEventsQuery, type EventStatus, type OrganizerEventDto } from "@/entities/event";
 import { eventEditPath, eventPath, ROUTES } from "@/shared/config";
 import { formatEventDateTime, formatRelative } from "@/shared/lib";
-import { Alert, ButtonLink, Card, PageTitle, Skeleton } from "@/shared/ui";
+import { Alert, ArrowUpRightIcon, ButtonLink, PageTitle, Skeleton } from "@/shared/ui";
 import styles from "./OrganizerEventsPage.module.css";
 
 const STATUS_LABEL: Record<EventStatus, string> = { DRAFT: "Черновик", ACTIVE: "Опубликовано", COMPLETED: "Завершено" };
@@ -49,21 +49,19 @@ export function OrganizerEventsPage() {
         <ul className={styles.list}>
           {events.map((e) => (
             <li key={e.id}>
-              <Card className={styles.row}>
-                <div className={styles.main}>
-                  <Link to={hrefOf(e)} className={styles.title}>
-                    {e.title}
-                  </Link>
-                  <span className={styles.meta}>
-                    {e.category.name} ·{" "}
-                    {e.startsAt && e.endsAt ? formatEventDateTime(e.startsAt, e.endsAt) : "Дата не указана"}
-                  </span>
-                </div>
-                <div className={styles.side}>
+              {/* Вся карточка — ссылка: на телефоне попасть в заголовок трудно */}
+              <Link to={hrefOf(e)} className={styles.row}>
+                <span className={styles.top}>
                   <span className={[styles.status, styles[e.status]].join(" ")}>{STATUS_LABEL[e.status]}</span>
-                  <span className={styles.meta}>Изменено {formatRelative(e.updatedAt)}</span>
-                </div>
-              </Card>
+                  <span className={styles.updated}>Изменено {formatRelative(e.updatedAt)}</span>
+                </span>
+                <span className={styles.title}>{e.title}</span>
+                <span className={styles.meta}>
+                  {e.category.name} ·{" "}
+                  {e.startsAt && e.endsAt ? formatEventDateTime(e.startsAt, e.endsAt) : "Дата не указана"}
+                </span>
+                <ArrowUpRightIcon className={styles.arrow} />
+              </Link>
             </li>
           ))}
         </ul>

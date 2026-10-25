@@ -209,3 +209,14 @@
   height: auto;
   cursor: pointer;
 }
+
+/* Сенсорные экраны: iOS приближает страницу при фокусе на поле со шрифтом меньше 16px — даём 16px.
+   Зависит от устройства, а не от ширины блока, поэтому @media, а не container query.
+   maximum-scale в viewport не трогаем: он запретил бы и обычное увеличение щипком */
+@media (pointer: coarse) {
+  .input,
+  .dateValue,
+  .dateNative {
+    font-size: 16px;
+  }
+}
