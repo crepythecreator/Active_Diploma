@@ -15,6 +15,20 @@ export interface ParticipationItem {
   points: number;
 }
 
+/** Участник мероприятия в списке организатора (GET /events/:id/registrations) */
+export interface EventParticipantDto {
+  userId: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  course: number | null;
+  groupName: string | null;
+  /** REGISTERED — записан, ATTENDED — посещение отмечено */
+  status: Exclude<RegistrationStatus, "CANCELED">;
+  /** ISO */
+  registeredAt: string;
+}
+
 /** Запись текущего студента (GET /registrations/mine) */
 export interface RegistrationDto {
   id: string;

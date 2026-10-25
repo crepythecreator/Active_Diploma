@@ -56,7 +56,14 @@ export function NotificationsBell({
         <ul className={styles.notifications}>
           {notifications.map((n) => (
             <li key={n.id}>
-              <NotificationItem notification={n} onClick={onItemClick} />
+              <NotificationItem
+                notification={n}
+                onClick={(item) => {
+                  onItemClick?.(item);
+                  // Уведомление о мероприятии ведёт на его страницу — панель больше не нужна
+                  if (item.eventId) setOpen(false);
+                }}
+              />
             </li>
           ))}
         </ul>

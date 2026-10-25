@@ -1,0 +1,170 @@
+/* Контейнер event-details: по нему же прячется и показывается нижняя панель записи (MobileRegisterBar) */
+.root {
+  container: event-details / inline-size;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  color: var(--color-text, #20231f);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin-bottom: 24px;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-decoration: none;
+  color: var(--color-primary, #2854e8);
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted, #71756f);
+}
+
+.status {
+  margin-left: auto;
+}
+
+/* Узкий: одна колонка; ПК — событие и колонка 380px */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "main"
+    "aside";
+  gap: 24px;
+  align-items: start;
+}
+
+.asideFirst {
+  grid-template-areas:
+    "aside"
+    "main";
+}
+
+.main {
+  grid-area: main;
+  min-width: 0;
+}
+
+.aside {
+  grid-area: aside;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+@container event-details (width >= 1000px) {
+  .grid,
+  .asideFirst {
+    grid-template-columns: minmax(0, 1fr) 380px;
+    grid-template-areas: "main aside";
+    gap: 32px;
+  }
+
+  .aside {
+    position: sticky;
+    top: 24px;
+  }
+}
+
+/* Статус публикации */
+.badge {
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.ACTIVE {
+  background: #e3f3e8;
+  color: #2c7a45;
+}
+
+.DRAFT {
+  background: var(--color-surface-muted, #eeeee9);
+  color: var(--color-text-muted, #71756f);
+}
+
+.COMPLETED {
+  background: var(--color-primary-soft, #e8ecfc);
+  color: var(--color-primary, #2854e8);
+}
+
+/* Студент: запись в белой карточке (у панели свой бежевый фон — здесь он не нужен) */
+.card {
+  padding: 24px;
+  border: 1px solid var(--color-border, #dedfd8);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.panelInCard {
+  padding: 0;
+  background: none;
+}
+
+.programAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  text-decoration: none;
+  color: var(--color-primary, #2854e8);
+}
+
+.programAction:hover {
+  text-decoration: underline;
+}
+
+.programAction svg {
+  width: 11px;
+  height: 11px;
+}
+
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 32px 0;
+  font-size: 15px;
+  color: var(--color-text-muted, #71756f);
+}
+
+.state p {
+  margin: 0;
+}
+
+.loading {
+  display: grid;
+  margin-top: 24px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+@container event-details (width >= 1000px) {
+  .loading {
+    grid-template-columns: minmax(0, 1fr) 380px;
+  }
+}

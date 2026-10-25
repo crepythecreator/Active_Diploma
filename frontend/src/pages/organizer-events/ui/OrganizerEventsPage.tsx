@@ -7,8 +7,8 @@ import styles from "./OrganizerEventsPage.module.css";
 
 const STATUS_LABEL: Record<EventStatus, string> = { DRAFT: "Черновик", ACTIVE: "Опубликовано", COMPLETED: "Завершено" };
 
-/** Куда ведёт строка: черновик и опубликованное — в редактор, завершённое — на страницу события */
-const hrefOf = (e: OrganizerEventDto) => (e.status === "COMPLETED" ? eventPath(e.id) : eventEditPath(e.id));
+/** Куда ведёт строка: черновик — в редактор, опубликованное и завершённое — на страницу управления событием */
+const hrefOf = (e: OrganizerEventDto) => (e.status === "DRAFT" ? eventEditPath(e.id) : eventPath(e.id));
 
 /**
  * «Мои события» организатора — пока простой список (черновики, опубликованные, завершённые)

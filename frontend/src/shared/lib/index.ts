@@ -24,4 +24,5 @@ export {
 export type { Semester } from "./date";
 export { useMediaQuery } from "./useMediaQuery";
 export { useDragReorder } from "./useDragReorder";
+export { copyText, downloadFile } from "./browser";
 export { useAppDispatch, useAppSelector } from "./store";

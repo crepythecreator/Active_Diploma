@@ -120,8 +120,13 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
   (незаполненный — красный с причиной), карточка организатора (из `GET /profile`), «Опубликовать событие».
   В каталоге (`EventCard`) событие без своей обложки показывается тем же «билетом».
 - Событие `/events/:id` (`app/router/EventsRoutes.tsx`): «Подробнее» на доске ведёт туда со state `OPEN_AS_MODAL` —
-  модалка поверх доски (доска не перемонтируется, закрытие — `navigate(-1)`); по прямой ссылке state нет —
-  отдельная страница. Обе — `pages/event-details`, содержимое — виджет `event-details`. Модалки — `Modal`
+  модалка поверх доски (доска не перемонтируется, закрытие — `navigate(-1)`, содержимое — `EventDetails`); по прямой
+  ссылке state нет — отдельная страница (`EventDetailsPage`): слева `EventArticle` (widgets/event-details), справа —
+  у студента запись и баллы (+ `MobileRegisterBar` на телефоне), у организатора своего события — `OrganizerEventAside`
+  (widgets/event-management: управление, регистрация с закрытием/открытием, посещаемость, участники с поиском,
+  фильтром «Не отмечены» и меню «⋯» — отметка посещения, CSV, «Написать всем» — уведомление участникам), программа — с перестановкой
+  (`EditableProgram`, сохраняется сама). `?view=student` — своё событие глазами студента. На телефоне у организатора
+  колонка управления — первой. «Мои события»: черновик — в редактор, остальное — на эту страницу. Модалки — `Modal`
   из shared/ui (нативный `<dialog>`, портал в body, анимация скрытия; ≤640px — шторка снизу).
 - Доступ — вложенностью маршрутов в `app/router/index.tsx`, страницы сами ничего не проверяют:
   `GuestRoute` — только гости (`/login`, `/register`; вошедшего — на `state.from` или главную);
@@ -191,9 +196,11 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 Международное сотрудничество, Профориентация, Туризм, Патриотика.
 Новые категории добавляются в сид, организаторы их не создают. Тегов нет.
 - `EventRegistration` User × Event, уникальная пара (status: REGISTERED | ATTENDED | CANCELED)
-- `Notification` (user, type, title, body, event?/eventId, isRead)
+- `Notification` (user, type, title, body, event?/eventId, isRead); type: REGISTRATION_CONFIRMED, ATTENDANCE_MARKED,
+  EVENT_UPDATED, EVENT_CANCELED, EVENT_COMPLETED, ROLE_CHANGED, ORGANIZER_MESSAGE
 
 Посещённые = регистрации ATTENDED; будущие записи = REGISTERED на мероприятия с датой в будущем.
+Отметку посещения ставит организатор на странице события; снятие отметки возвращает баллы (исправление ошибки).
 Уровни активиста — по баллам, задаются на сервере (`backend/src/config/levels.ts`): Новичок 0, Участник 100,
 Активист 300, Лидер 600, Наставник 1000, Легенда университета 1500. `GET /profile` отдаёт в `studentProfile`
 `level`, `nextLevel` (null — максимальный), `eventsCount` (ATTENDED) и `helpHours` — сумму длительностей
@@ -236,9 +243,18 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
   в REGISTERED. Создаёт уведомление REGISTRATION_CONFIRMED. Отмена — только REGISTERED и до начала
   (→ CANCELED). Ошибки — 409 с текстом для пользователя («Мест нет», «Вы уже записаны»…).
 - `GET /registrations/mine` — STUDENT: история участия (REGISTERED и ATTENDED, без отменённых), новые сверху
-- `PATCH /events/:id/registrations/:userId` — ORGANIZER, отметка посещения
+- `GET /events/:id/registrations` — ORGANIZER, своё: участники (REGISTERED и ATTENDED) с группой, курсом и почтой.
+- `PATCH /events/:id/registrations/:userId` `{ status: "ATTENDED" | "REGISTERED" }` — ORGANIZER, своё: отметка
+  посещения (открыта за 10 минут до начала и позже). ATTENDED начисляет `Event.points`, обратно — снимает
+  (не ниже 0); строка записи блокируется — двойное нажатие не начислит дважды.
+- `POST /events/:id/registration/close` — закрыть запись досрочно (`registrationDeadline` = сейчас; записавшиеся
+  остаются), `POST /events/:id/registration/open` — открыть снова до начала (срок → null). ORGANIZER, своё, ACTIVE.
 - `GET /categories` — справочник направлений по алфавиту
-- `GET /notifications`, `PATCH /notifications/:id/read`, `POST /notifications/read-all`
+- `GET /notifications` — свои, новые сверху (до 50), с `eventId`; `PATCH /notifications/:id/read` (чужое — 404),
+  `POST /notifications/read-all`. По клику на уведомление с `eventId` открывается страница события.
+- `POST /events/:id/notify` `{ message }` (до 1000 символов) — ORGANIZER, своё опубликованное: уведомление
+  `ORGANIZER_MESSAGE` каждому участнику (REGISTERED и ATTENDED); ответ `{ sent }`. На странице события —
+  «Написать всем» (features/event-notify-participants: окно с сообщением).
 - `GET /stats/organizer` — ORGANIZER, по своим мероприятиям
 - `GET /admin/users`, `PATCH /admin/users/:id` (роли, блокировка) — ADMIN
 - `GET /admin/stats/groups`, `GET /admin/stats/students/:id` — ADMIN
@@ -291,13 +307,15 @@ Frontend работает: store, роутер с защитой по ролям
 `/events/:id` (модалка с доски / страница по ссылке, запись и отмена); профиль `/profile` (пропуск, итоги, история
 участия, достижения — пока «Достижений ещё нет», портфолио — кнопка неактивна); «Мои записи» `/registrations`
 (предстоящие с отменой, история по семестрам); организатор — «Мои события» (временный список до макета) и мастер
-создания события (все 5 шагов по макетам, публикация, загрузка обложки). Заглушки: настройки, уведомления (страница), статистика организатора, админ.
+создания события (все 5 шагов по макетам, публикация, загрузка обложки); страница события — у студента и у организатора
+(управление, регистрация, посещаемость, участники). Заглушки: настройки, уведомления (страница), статистика организатора, админ.
 
 Backend работает: миграции `Init`, `EventDrafts`, auth, профиль (уровень и часы), `GET /events`, `GET /events/:id`,
 запись и отмена, `GET /registrations/mine`, `GET /categories`, мероприятия организатора (mine, создание, правка,
-публикация, удаление черновика), загрузка обложек. Миграции: `Init`, `EventDrafts`, `EventRegistrationTerms`.
-Заглушки: отметка посещения и баллы, API уведомлений,
+публикация, удаление черновика), загрузка обложек, участники, отметка посещения с баллами, закрытие/открытие записи. Миграции: `Init`, `EventDrafts`, `EventRegistrationTerms`.
+уведомления (свои, прочтение, сообщение организатора участникам). Миграции ещё: `OrganizerMessage`.
+Заглушки: отмена события (нужен статус), автоматические напоминания, страница «Все уведомления»,
 автозавершение, статистика, админка.
 
-Дальше: «Мои события» по макету → отметка посещения и баллы →
-уведомления и автозавершение → статистика → админка.
+Дальше: «Мои события» по макету → отмена события и автоматические уведомления (посещение отмечено, изменения) →
+автозавершение → статистика → админка.

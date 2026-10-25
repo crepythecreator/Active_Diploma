@@ -8,7 +8,7 @@ import {
 import { selectSessionStatus, selectSessionUser, useLogoutMutation, type Role } from "@/entities/session";
 import { Footer } from "@/widgets/footer";
 import { Header, type HeaderTab } from "@/widgets/header";
-import { ROUTES } from "@/shared/config";
+import { eventPath, ROUTES } from "@/shared/config";
 import { useAppSelector } from "@/shared/lib";
 import styles from "./RootLayout.module.css";
 
@@ -67,7 +67,10 @@ export function RootLayout() {
         notifications={{
           notifications,
           allHref: ROUTES.notifications,
-          onItemClick: (n) => !n.isRead && markRead(n.id),
+          onItemClick: (n) => {
+            if (!n.isRead) markRead(n.id);
+            if (n.eventId) navigate(eventPath(n.eventId));
+          },
           onReadAll: () => markAllRead(),
         }}
       />

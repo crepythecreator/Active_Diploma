@@ -21,6 +21,18 @@ export function parseEventId(value: unknown): string {
   return id.data;
 }
 
+/** PATCH /events/:id/registrations/:userId — отметка посещения */
+export const attendanceSchema = z.strictObject({
+  status: z.enum(["ATTENDED", "REGISTERED"], { error: "Статус — ATTENDED или REGISTERED" }),
+});
+
+/** :userId участника; не UUID — «не записан» */
+export function parseUserId(value: unknown): string {
+  const id = z.uuid().safeParse(value);
+  if (!id.success) throw new HttpError(404, "Студент не записан на это мероприятие");
+  return id.data;
+}
+
 /** GET /events/mine — без status все свои */
 export const myEventsQuerySchema = z.object({
   status: z.enum(EventStatus).optional(),

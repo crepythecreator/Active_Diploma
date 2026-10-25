@@ -14,6 +14,7 @@ export interface RegistrationPanelProps {
   cancelling?: boolean;
   /** Ошибка записи или отмены */
   error?: string;
+  className?: string;
 }
 
 const note = (participation: Participation, event: RegistrationPanelProps["event"]): string => {
@@ -42,11 +43,12 @@ export function RegistrationPanel({
   onCancel,
   cancelling = false,
   error,
+  className,
 }: RegistrationPanelProps) {
   // Отменить можно только до начала: после старта участие уже не «записан», а «запись закрыта»
   const canCancel = participation === "registered" && new Date(event.startsAt) > new Date() && onCancel;
   return (
-    <section className={styles.panel} aria-label="Запись на мероприятие">
+    <section className={[styles.panel, className].filter(Boolean).join(" ")} aria-label="Запись на мероприятие">
       <h3 className={styles.title}>Твоё место в команде</h3>
       <CapacityMeter registered={event.registeredCount} capacity={event.capacity} />
       <p className={styles.price}>

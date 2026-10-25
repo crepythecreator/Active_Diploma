@@ -19,6 +19,9 @@ export function getParticipation(
 export const registrationClosesAt = (event: Pick<EventDto, "startsAt" | "registrationDeadline">): string =>
   event.registrationDeadline ?? event.startsAt;
 
+/** Отметка посещения открывается за 10 минут до начала (как на сервере) */
+export const attendanceOpensAt = (startsAt: string): Date => new Date(new Date(startsAt).getTime() - 10 * 60 * 1000);
+
 /** «Бесплатно», «500 ₽» */
 export const formatPrice = (price: number): string =>
   price > 0 ? `${price.toLocaleString("ru-RU")} ₽` : "Бесплатно";

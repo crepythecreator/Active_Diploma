@@ -4,7 +4,8 @@ export {
   useGetMyRegistrationsQuery,
   useRegisterForEventMutation,
   useCancelRegistrationMutation,
+  useGetEventParticipantsQuery,
   useMarkAttendanceMutation,
 } from "./api/registrationApi";
 export { toParticipationItem } from "./model/mappers";
-export type { ParticipationItem, RegistrationDto, RegistrationStatus } from "./model/types";
+export type { EventParticipantDto, ParticipationItem, RegistrationDto, RegistrationStatus } from "./model/types";

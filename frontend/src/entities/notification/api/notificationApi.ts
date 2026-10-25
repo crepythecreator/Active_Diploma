@@ -24,6 +24,10 @@ export const notificationApi = baseApi.injectEndpoints({
         queryFulfilled.catch(patch.undo);
       },
     }),
+    /** Организатор: сообщение всем участникам своего мероприятия (уведомлением на сайте); sent — скольким отправлено */
+    notifyEventParticipants: build.mutation<{ sent: number }, { eventId: string; message: string }>({
+      query: ({ eventId, message }) => ({ url: `/events/${eventId}/notify`, method: "POST", data: { message } }),
+    }),
     markAllNotificationsRead: build.mutation<void, void>({
       query: () => ({ url: "/notifications/read-all", method: "POST" }),
       async onQueryStarted(_, { dispatch, queryFulfilled }) {
@@ -38,8 +42,12 @@ export const notificationApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useGetNotificationsQuery, useMarkNotificationReadMutation, useMarkAllNotificationsReadMutation } =
-  notificationApi;
+export const {
+  useGetNotificationsQuery,
+  useMarkNotificationReadMutation,
+  useMarkAllNotificationsReadMutation,
+  useNotifyEventParticipantsMutation,
+} = notificationApi;
 
 /** Число непрочитанных; компонент перерисовывается только при изменении числа */
 export const useUnreadNotificationsCount = () =>

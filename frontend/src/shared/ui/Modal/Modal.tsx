@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import styles from "./Modal.module.css";
 
@@ -13,6 +13,8 @@ export interface ModalProps {
   label: string;
   /** Содержимое; функция получает close — закрыть окно с анимацией (например, крестиком) */
   children: ReactNode | ((close: () => void) => ReactNode);
+  /** Ширина окна на ПК, px (по умолчанию 960); на телефоне — шторка во всю ширину */
+  width?: number;
   className?: string;
 }
 
@@ -21,7 +23,7 @@ export interface ModalProps {
  * Esc и клик по фону закрывают, страница под окном не прокручивается.
  * ПК — по центру (до 960px), телефон (≤640px) — шторка снизу. Появление и скрытие анимированы.
  */
-export function Modal({ open, onClose, label, children, className }: ModalProps) {
+export function Modal({ open, onClose, label, children, width, className }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
   // Закрываем по фону, только если и нажали, и отпустили на фоне — выделение текста с уходом за край не закрывает
   const pressedOnBackdrop = useRef(false);
@@ -81,6 +83,7 @@ export function Modal({ open, onClose, label, children, className }: ModalProps)
     <dialog
       ref={ref}
       aria-label={label}
+      style={width ? ({ "--modal-width": `${width}px` } as CSSProperties) : undefined}
       className={[styles.modal, closing && styles.closing, className].filter(Boolean).join(" ")}
       // Esc ловим сами: отмену cancel браузер может проигнорировать (без недавнего действия пользователя)
       // и закрыть окно мгновенно, без анимации

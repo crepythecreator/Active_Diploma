@@ -2,6 +2,7 @@ import { Router } from "express";
 import { authRoutes } from "./auth.routes";
 import { categoriesRoutes } from "./categories.routes";
 import { eventsRoutes } from "./events.routes";
+import { notificationsRoutes } from "./notifications.routes";
 import { profileRoutes } from "./profile.routes";
 import { registrationsRoutes } from "./registrations.routes";
 import { uploadsRoutes } from "./uploads.routes";
@@ -14,6 +15,7 @@ export const apiRouter = Router()
   .use("/auth", authRoutes)
   .use("/categories", categoriesRoutes)
   .use("/events", eventsRoutes)
+  .use("/notifications", notificationsRoutes)
   .use("/profile", profileRoutes)
   .use("/registrations", registrationsRoutes)
   .use("/uploads", uploadsRoutes);

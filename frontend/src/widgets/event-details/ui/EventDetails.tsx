@@ -1,8 +1,7 @@
-import { getParticipation, type EventDto } from "@/entities/event";
+import { EventProgram, getParticipation, type EventDto } from "@/entities/event";
 import { InfoIcon } from "@/shared/ui";
 import { EventCover } from "./EventCover";
 import { EventFacts } from "./EventFacts";
-import { EventProgram } from "./EventProgram";
 import { MobileRegisterBar } from "./MobileRegisterBar";
 import { OrganizerInfo } from "./OrganizerInfo";
 import { PointsReward } from "./PointsReward";

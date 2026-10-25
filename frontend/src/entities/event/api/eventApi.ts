@@ -54,6 +54,15 @@ export const eventApi = baseApi.injectEndpoints({
         return { url: "/uploads/cover", method: "POST", data, headers: { "Content-Type": "multipart/form-data" } };
       },
     }),
+    /** Закрыть запись досрочно (срок записи — сейчас) / открыть снова до начала */
+    closeRegistration: build.mutation<EventDto, string>({
+      query: (id) => ({ url: `/events/${id}/registration/close`, method: "POST" }),
+      invalidatesTags: (_r, _e, id) => [{ type: "Event", id }, LIST, MINE],
+    }),
+    reopenRegistration: build.mutation<EventDto, string>({
+      query: (id) => ({ url: `/events/${id}/registration/open`, method: "POST" }),
+      invalidatesTags: (_r, _e, id) => [{ type: "Event", id }, LIST, MINE],
+    }),
     publishEvent: build.mutation<OrganizerEventDto, string>({
       query: (id) => ({ url: `/events/${id}/publish`, method: "POST" }),
       invalidatesTags: (_r, _e, id) => [{ type: "Event", id }, LIST, MINE],
@@ -71,6 +80,8 @@ export const {
   useUpdateEventMutation,
   useDeleteEventMutation,
   usePublishEventMutation,
+  useCloseRegistrationMutation,
+  useReopenRegistrationMutation,
 } = eventApi;
 
 /** Подгрузить событие заранее (наведение на «Подробнее») — модалка откроется уже с данными */

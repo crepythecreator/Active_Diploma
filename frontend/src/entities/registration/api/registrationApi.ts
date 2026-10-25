@@ -1,5 +1,8 @@
 import { baseApi } from "@/shared/api";
-import type { RegistrationDto, RegistrationStatus } from "../model/types";
+import type { EventParticipantDto, RegistrationDto } from "../model/types";
+
+/** Тег списка участников одного мероприятия */
+const participantsTag = (eventId: string) => ({ type: "Registration" as const, id: `EVENT-${eventId}` });
 
 export const registrationApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
@@ -18,14 +21,32 @@ export const registrationApi = baseApi.injectEndpoints({
       invalidatesTags: (_r, _e, eventId) => [{ type: "Event", id: eventId }, "Registration"],
     }),
 
-    /** Организатор отмечает посещение — у студента меняются баллы (Profile) */
-    markAttendance: build.mutation<void, { eventId: string; userId: string; status: RegistrationStatus }>({
+    /** Участники своего мероприятия (организатор) */
+    getEventParticipants: build.query<EventParticipantDto[], string>({
+      query: (eventId) => `/events/${eventId}/registrations`,
+      providesTags: (_r, _e, eventId) => [participantsTag(eventId)],
+    }),
+
+    /**
+     * Организатор отмечает посещение (или снимает отметку) — у студента меняются баллы.
+     * Строку в списке обновляем сразу ответом сервера, без перезапроса всего списка.
+     */
+    markAttendance: build.mutation<EventParticipantDto, { eventId: string; userId: string; status: EventParticipantDto["status"] }>({
       query: ({ eventId, userId, status }) => ({
         url: `/events/${eventId}/registrations/${userId}`,
         method: "PATCH",
         data: { status },
       }),
-      invalidatesTags: (_r, _e, { eventId }) => [{ type: "Event", id: eventId }, "Registration", "Profile"],
+      onQueryStarted: async ({ eventId }, { dispatch, queryFulfilled }) => {
+        const { data } = await queryFulfilled.catch(() => ({ data: undefined }));
+        if (!data) return;
+        dispatch(
+          registrationApi.util.updateQueryData("getEventParticipants", eventId, (list) => {
+            const index = list.findIndex((p) => p.userId === data.userId);
+            if (index >= 0) list[index] = data;
+          }),
+        );
+      },
     }),
   }),
 });
@@ -34,5 +55,6 @@ export const {
   useGetMyRegistrationsQuery,
   useRegisterForEventMutation,
   useCancelRegistrationMutation,
+  useGetEventParticipantsQuery,
   useMarkAttendanceMutation,
 } = registrationApi;

@@ -1,11 +1,13 @@
 import { Router } from "express";
 import * as events from "../controllers/events.controller";
+import * as notifications from "../controllers/notifications.controller";
 import * as registrations from "../controllers/registrations.controller";
 import { requireAuth } from "../middleware/auth";
 import { requireRole } from "../middleware/roles";
 import { validate } from "../middleware/validate";
 import { Role } from "../models/User";
-import { createEventSchema, updateEventSchema } from "../validators/events.schema";
+import { attendanceSchema, createEventSchema, updateEventSchema } from "../validators/events.schema";
+import { notifyParticipantsSchema } from "../validators/notifications.schema";
 
 // Приложение открыто только вошедшим; запись текущего пользователя нужна в каждом ответе
 export const eventsRoutes = Router()
@@ -18,5 +20,10 @@ export const eventsRoutes = Router()
   .patch("/:id", requireRole(Role.ORGANIZER), validate(updateEventSchema), events.updateEvent)
   .delete("/:id", requireRole(Role.ORGANIZER), events.deleteEvent)
   .post("/:id/publish", requireRole(Role.ORGANIZER), events.publishEvent)
+  .post("/:id/registration/close", requireRole(Role.ORGANIZER), events.closeRegistration)
+  .post("/:id/registration/open", requireRole(Role.ORGANIZER), events.reopenRegistration)
+  .get("/:id/registrations", requireRole(Role.ORGANIZER), registrations.listParticipants)
+  .post("/:id/notify", requireRole(Role.ORGANIZER), validate(notifyParticipantsSchema), notifications.notifyParticipants)
+  .patch("/:id/registrations/:userId", requireRole(Role.ORGANIZER), validate(attendanceSchema), registrations.setAttendance)
   .post("/:id/register", requireRole(Role.STUDENT), registrations.register)
   .delete("/:id/register", requireRole(Role.STUDENT), registrations.cancel);

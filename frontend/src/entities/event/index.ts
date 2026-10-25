@@ -1,6 +1,8 @@
 export { CapacityMeter } from "./ui/CapacityMeter";
 export { EventCard, EventCardSkeleton } from "./ui/EventCard";
 export { EventTicketCover } from "./ui/EventTicketCover";
+export { EventProgram } from "./ui/EventProgram";
+export type { EventProgramProps } from "./ui/EventProgram";
 export type { EventTicketCoverProps } from "./ui/EventTicketCover";
 export type { EventCardData, EventCardProps } from "./ui/EventCard";
 export {
@@ -13,6 +15,8 @@ export {
   useUpdateEventMutation,
   useDeleteEventMutation,
   usePublishEventMutation,
+  useCloseRegistrationMutation,
+  useReopenRegistrationMutation,
   usePrefetchEvent,
   useUploadCoverMutation,
 } from "./api/eventApi";
@@ -27,5 +31,5 @@ export type {
   EventsQuery,
   EventsSort,
 } from "./model/types";
-export { EVENT_FORMAT_LABEL, EVENT_KIND_LABEL, formatPrice, formatSeatsLeft, registrationClosesAt, getParticipation, PARTICIPATION_LABEL } from "./model/participation";
+export { attendanceOpensAt, EVENT_FORMAT_LABEL, EVENT_KIND_LABEL, formatPrice, formatSeatsLeft, registrationClosesAt, getParticipation, PARTICIPATION_LABEL } from "./model/participation";
 export type { Participation } from "./model/participation";

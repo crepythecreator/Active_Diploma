@@ -21,3 +21,8 @@
   background: #fff;
   color: var(--color-text, #20231f);
 }
+
+.muted {
+  background: var(--color-surface-muted, #eeeee9);
+  color: var(--color-text, #20231f);
+}

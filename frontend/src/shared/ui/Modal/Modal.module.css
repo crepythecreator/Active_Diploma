@@ -1,6 +1,6 @@
 .modal {
   box-sizing: border-box;
-  width: min(960px, calc(100% - 48px));
+  width: min(var(--modal-width, 960px), calc(100% - 48px));
   max-width: none;
   max-height: calc(100dvh - 48px);
   margin: auto;

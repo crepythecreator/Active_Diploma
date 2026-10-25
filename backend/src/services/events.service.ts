@@ -288,3 +288,25 @@ export async function deleteEvent(id: string, userId: string): Promise<void> {
   if (event.status !== EventStatus.DRAFT) throw new HttpError(409, "Удалить можно только черновик");
   await events().remove(event);
 }
+
+/** Закрыть регистрацию досрочно: срок записи — сейчас. Уже записавшиеся остаются */
+export async function closeRegistration(id: string, userId: string): Promise<EventDto> {
+  const event = await findOwn(id, userId);
+  if (event.status !== EventStatus.ACTIVE || !event.startsAt) throw new HttpError(409, "Мероприятие не опубликовано");
+  const now = new Date();
+  if (event.startsAt <= now) throw new HttpError(409, "Мероприятие уже началось — запись и так закрыта");
+  if (event.registrationDeadline && event.registrationDeadline <= now) throw new HttpError(409, "Регистрация уже закрыта");
+  event.registrationDeadline = now;
+  await events().save(event);
+  return getEvent(event.id, userId);
+}
+
+/** Снова открыть регистрацию — до начала мероприятия */
+export async function reopenRegistration(id: string, userId: string): Promise<EventDto> {
+  const event = await findOwn(id, userId);
+  if (event.status !== EventStatus.ACTIVE || !event.startsAt) throw new HttpError(409, "Мероприятие не опубликовано");
+  if (event.startsAt <= new Date()) throw new HttpError(409, "Мероприятие уже началось — открыть запись нельзя");
+  event.registrationDeadline = null;
+  await events().save(event);
+  return getEvent(event.id, userId);
+}

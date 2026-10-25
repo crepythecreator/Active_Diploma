@@ -1,0 +1,58 @@
+import { getParticipation, type EventDto } from "@/entities/event";
+import { useCancelRegistration } from "@/features/event-cancel-registration";
+import { useEventRegistration } from "@/features/event-register";
+import { EventArticle, MobileRegisterBar, PointsReward, RegistrationPanel } from "@/widgets/event-details";
+import { ROUTES } from "@/shared/config";
+import { EventPageLayout } from "./EventPageLayout";
+import styles from "./EventPage.module.css";
+
+/** Событие глазами студента (и организатора чужого события): справа запись и баллы, на телефоне — панель снизу */
+export function StudentEventView({ event }: { event: EventDto }) {
+  const registration = useEventRegistration();
+  const cancellation = useCancelRegistration();
+  const participation = getParticipation(event);
+  const error =
+    (registration.errorEventId === event.id && registration.errorMessage) ||
+    (cancellation.errorEventId === event.id && cancellation.errorMessage) ||
+    undefined;
+  const participate = () => {
+    cancellation.resetError();
+    registration.register(event.id);
+  };
+
+  return (
+    <EventPageLayout
+      back={{ to: ROUTES.events, label: "Все мероприятия" }}
+      eyebrow={`Мероприятия / ${event.category.name}`}
+      article={<EventArticle event={event} />}
+      aside={
+        <>
+          <div className={styles.card}>
+            <RegistrationPanel
+              className={styles.panelInCard}
+              event={event}
+              participation={participation}
+              pending={registration.pendingEventId === event.id}
+              onParticipate={participate}
+              onCancel={() => {
+                registration.resetError();
+                cancellation.cancel(event.id);
+              }}
+              cancelling={cancellation.pendingEventId === event.id}
+              error={error}
+            />
+          </div>
+          {event.points > 0 && <PointsReward points={event.points} />}
+        </>
+      }
+      footer={
+        <MobileRegisterBar
+          event={event}
+          participation={participation}
+          pending={registration.pendingEventId === event.id}
+          onParticipate={participate}
+        />
+      }
+    />
+  );
+}

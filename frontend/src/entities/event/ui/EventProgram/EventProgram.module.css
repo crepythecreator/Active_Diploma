@@ -29,6 +29,39 @@
   line-height: 20px;
 }
 
+/* Организатор: ручка перетаскивания справа */
+.item.sortable {
+  grid-template-columns: 102px minmax(0, 1fr) auto;
+  column-gap: 12px;
+}
+
+.dragging {
+  border-radius: 8px;
+  background: var(--color-primary-soft, #e8ecfc);
+}
+
+.handle {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: #a3a69e;
+  cursor: grab;
+  touch-action: none;
+}
+
+.handle:hover {
+  color: var(--color-text, #20231f);
+}
+
+.handle:focus-visible {
+  outline: 2px solid var(--color-primary, #2854e8);
+}
+
 .description {
   margin: 4px 0 0;
   font-size: 13px;
@@ -37,6 +70,15 @@
 }
 
 @container event-details (width < 720px) {
+  .item.sortable {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .sortable .handle {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+
   .item {
     grid-template-columns: minmax(0, 1fr);
     gap: 6px;

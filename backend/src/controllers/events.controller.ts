@@ -41,3 +41,13 @@ export async function deleteEvent(req: Request, res: Response) {
   await eventsService.deleteEvent(parseEventId(req.params.id), currentUser(req).id);
   res.status(204).end();
 }
+
+/** POST /events/:id/registration/close — ORGANIZER: закрыть запись досрочно */
+export async function closeRegistration(req: Request, res: Response) {
+  res.json(await eventsService.closeRegistration(parseEventId(req.params.id), currentUser(req).id));
+}
+
+/** POST /events/:id/registration/open — ORGANIZER: открыть запись снова (до начала) */
+export async function reopenRegistration(req: Request, res: Response) {
+  res.json(await eventsService.reopenRegistration(parseEventId(req.params.id), currentUser(req).id));
+}

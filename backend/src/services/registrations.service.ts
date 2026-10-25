@@ -4,6 +4,7 @@ import { HttpError } from "../middleware/error";
 import { Event, EventStatus } from "../models/Event";
 import { EventRegistration, RegistrationStatus } from "../models/EventRegistration";
 import { Notification, NotificationType } from "../models/Notification";
+import { StudentProfile } from "../models/StudentProfile";
 import { User } from "../models/User";
 
 /** Запись студента в его истории (RegistrationDto на фронте) */
@@ -128,5 +129,102 @@ export async function cancel(eventId: string, userId: string): Promise<void> {
 
     existing.status = RegistrationStatus.CANCELED;
     await manager.save(existing);
+  });
+}
+
+// ---------- Организатор: участники своего мероприятия ----------
+
+/** Участник в списке организатора (EventParticipantDto на фронте) */
+export interface ParticipantDto {
+  userId: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  course: number | null;
+  groupName: string | null;
+  status: RegistrationStatus;
+  registeredAt: Date;
+}
+
+/** За сколько до начала открывается отметка посещения */
+export const ATTENDANCE_OPENS_BEFORE_MS = 10 * 60 * 1000;
+
+const toParticipant = (r: EventRegistration): ParticipantDto => ({
+  userId: r.user.id,
+  firstName: r.user.firstName,
+  lastName: r.user.lastName,
+  email: r.user.email,
+  course: r.user.studentProfile?.course ?? null,
+  groupName: r.user.studentProfile?.groupName ?? null,
+  status: r.status,
+  registeredAt: r.createdAt,
+});
+
+/** Своё мероприятие организатора; чужое и несуществующее — «не найдено» */
+async function ownEvent(manager: EntityManager, eventId: string, organizerId: string): Promise<Event> {
+  const event = await manager.findOne(Event, { where: { id: eventId, organizer: { id: organizerId } } });
+  if (!event) throw new HttpError(404, "Мероприятие не найдено");
+  return event;
+}
+
+/** Записавшиеся и посетившие (без отменивших), по фамилии */
+export async function listParticipants(eventId: string, organizerId: string): Promise<ParticipantDto[]> {
+  await ownEvent(AppDataSource.manager, eventId, organizerId);
+  const rows = await AppDataSource.getRepository(EventRegistration).find({
+    where: { event: { id: eventId }, status: In(OCCUPYING) },
+    relations: { user: { studentProfile: true } },
+    order: { user: { lastName: "ASC", firstName: "ASC" } },
+  });
+  return rows.map(toParticipant);
+}
+
+/**
+ * Отметка посещения: REGISTERED → ATTENDED начисляет студенту Event.points, обратно — снимает
+ * (исправление ошибки организатора). Открыта за 10 минут до начала и позже; повторная отметка ничего не меняет.
+ */
+export async function setAttendance(
+  eventId: string,
+  userId: string,
+  organizerId: string,
+  status: RegistrationStatus.ATTENDED | RegistrationStatus.REGISTERED,
+): Promise<ParticipantDto> {
+  return AppDataSource.transaction(async (manager) => {
+    const event = await ownEvent(manager, eventId, organizerId);
+    if (event.status === EventStatus.DRAFT || !event.startsAt) throw new HttpError(409, "Мероприятие ещё не опубликовано");
+    if (Date.now() < event.startsAt.getTime() - ATTENDANCE_OPENS_BEFORE_MS) {
+      throw new HttpError(409, "Отметка откроется за 10 минут до начала");
+    }
+
+    // Блокируем запись: два одновременных нажатия не начислят баллы дважды
+    const registration = await manager
+      .createQueryBuilder(EventRegistration, "r")
+      .where('r."eventId" = :eventId AND r."userId" = :userId', { eventId, userId })
+      .setLock("pessimistic_write")
+      .getOne();
+    if (!registration || registration.status === RegistrationStatus.CANCELED) {
+      throw new HttpError(404, "Студент не записан на это мероприятие");
+    }
+
+    if (registration.status !== status) {
+      const delta = status === RegistrationStatus.ATTENDED ? event.points : -event.points;
+      if (delta !== 0) {
+        // Баллы не уходят в минус, даже если их уже меняли вручную
+        await manager
+          .createQueryBuilder()
+          .update(StudentProfile)
+          .set({ points: () => `GREATEST(0, "points" + :delta)` })
+          .where('"userId" = :userId', { userId })
+          .setParameter("delta", delta)
+          .execute();
+      }
+      registration.status = status;
+      await manager.save(registration);
+    }
+
+    const updated = await manager.findOneOrFail(EventRegistration, {
+      where: { id: registration.id },
+      relations: { user: { studentProfile: true } },
+    });
+    return toParticipant(updated);
   });
 }
