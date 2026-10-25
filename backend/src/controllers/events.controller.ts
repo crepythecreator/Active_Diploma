@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import { currentUser } from "../middleware/auth";
 import { parseOrThrow } from "../middleware/validate";
 import * as eventsService from "../services/events.service";
-import { eventsQuerySchema, parseEventId } from "../validators/events.schema";
+import { eventsQuerySchema, myEventsQuerySchema, parseEventId } from "../validators/events.schema";
 
 /** GET /events — доска */
 export async function listEvents(req: Request, res: Response) {
@@ -13,4 +13,31 @@ export async function listEvents(req: Request, res: Response) {
 /** GET /events/:id */
 export async function getEvent(req: Request, res: Response) {
   res.json(await eventsService.getEvent(parseEventId(req.params.id), currentUser(req).id));
+}
+
+/** GET /events/mine — ORGANIZER */
+export async function listMine(req: Request, res: Response) {
+  const query = parseOrThrow(myEventsQuerySchema, req.query);
+  res.json(await eventsService.listMine(query, currentUser(req).id));
+}
+
+/** POST /events — ORGANIZER, новый черновик */
+export async function createEvent(req: Request, res: Response) {
+  res.status(201).json(await eventsService.createEvent(req.body, currentUser(req).id));
+}
+
+/** PATCH /events/:id — ORGANIZER, своё */
+export async function updateEvent(req: Request, res: Response) {
+  res.json(await eventsService.updateEvent(parseEventId(req.params.id), req.body, currentUser(req).id));
+}
+
+/** POST /events/:id/publish — ORGANIZER, свой черновик */
+export async function publishEvent(req: Request, res: Response) {
+  res.json(await eventsService.publishEvent(parseEventId(req.params.id), currentUser(req).id));
+}
+
+/** DELETE /events/:id — ORGANIZER, свой черновик */
+export async function deleteEvent(req: Request, res: Response) {
+  await eventsService.deleteEvent(parseEventId(req.params.id), currentUser(req).id);
+  res.status(204).end();
 }

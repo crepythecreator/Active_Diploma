@@ -1,0 +1,106 @@
+import type { ComponentType } from "react";
+import type { OrganizerEventDto } from "@/entities/event";
+import {
+  BasicsStep,
+  DesignStep,
+  ParticipationStep,
+  ScheduleStep,
+  WhenStep,
+  useEventEditor,
+  type EditorStepProps,
+  type EventEditorStepKey,
+} from "@/features/event-editor";
+import { Alert, Button, StepProgress, Stepper } from "@/shared/ui";
+import { EditorFooter } from "./EditorFooter";
+import { EditorHeader } from "./EditorHeader";
+import styles from "./EventEditor.module.css";
+
+/** Поля каждого шага (features/event-editor) */
+const STEP_FIELDS: Record<EventEditorStepKey, ComponentType<EditorStepProps>> = {
+  basics: BasicsStep,
+  when: WhenStep,
+  schedule: ScheduleStep,
+  participation: ParticipationStep,
+  design: DesignStep,
+};
+
+export interface EventEditorProps {
+  /** Сохранённое мероприятие (черновик или опубликованное); нет — создаём новое */
+  event?: OrganizerEventDto;
+}
+
+/**
+ * Мастер создания и правки мероприятия: шапка со статусом, этапы (ПК — список слева, телефон — полоски сверху),
+ * карточка текущего шага с кнопками. Логика — в features/event-editor (useEventEditor).
+ * Раскладка — по ширине самого виджета (container query, 960px).
+ */
+export function EventEditor({ event }: EventEditorProps) {
+  const editor = useEventEditor(event);
+  const { steps, step, status } = editor;
+  const current = steps[step];
+  const Fields = STEP_FIELDS[current.key];
+  const published = status !== "DRAFT";
+  const isLast = step === steps.length - 1;
+  // «Далее» на шагах, на последнем — «Опубликовать» (у опубликованного — «Сохранить изменения»)
+  const submit = () => (!isLast ? editor.next() : published ? editor.saveDraft() : editor.publish());
+  const stepsNav = { steps, current: step, isAvailable: editor.isAvailable, isDone: editor.isDone, onSelect: editor.goTo };
+
+  return (
+    <div className={styles.root}>
+      <div className={styles.layout}>
+        <EditorHeader status={status} isNew={editor.isNew} savedAt={editor.savedAt} />
+
+        <StepProgress className={styles.progress} {...stepsNav} />
+
+        <aside className={styles.aside}>
+          <Stepper label="Этапы создания" {...stepsNav} />
+          <div className={styles.asideFooter}>
+            <Button variant="text" onClick={editor.saveDraft} disabled={editor.pending !== null}>
+              {editor.pending === "draft" ? "Сохраняем…" : published ? "Сохранить изменения" : "Сохранить черновик"}
+            </Button>
+          </div>
+        </aside>
+
+        <section className={styles.card} aria-labelledby="event-editor-step">
+          <p className={styles.stepEyebrow}>
+            {String(step + 1).padStart(2, "0")} / {current.title}
+          </p>
+          <h2 id="event-editor-step" className={styles.stepTitle}>
+            {current.heading}
+          </h2>
+          <p className={styles.stepLead}>{current.lead}</p>
+
+          <form
+            className={styles.form}
+            noValidate
+            onSubmit={(e) => {
+              e.preventDefault();
+              void submit();
+            }}
+          >
+            <Fields
+              form={editor.form}
+              errors={editor.errors}
+              setField={editor.setField}
+              goToStep={editor.goTo}
+              published={published}
+            />
+
+            {editor.saveError && <Alert className={styles.saveError}>{editor.saveError}</Alert>}
+
+            <EditorFooter
+              step={step}
+              total={steps.length}
+              prevTitle={steps[step - 1]?.title}
+              nextTitle={steps[step + 1]?.title}
+              published={published}
+              pending={editor.pending}
+              onBack={editor.back}
+              onSave={editor.saveDraft}
+            />
+          </form>
+        </section>
+      </div>
+    </div>
+  );
+}

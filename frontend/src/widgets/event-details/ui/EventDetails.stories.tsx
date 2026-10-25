@@ -21,6 +21,7 @@ const EVENT: EventDto = {
     "Ты пройдёшь путь от идеи до мини-проекта в команде. Лучшие решения получат поддержку университета, а авторы смогут присоединиться к их реализации.",
   location: "Коворкинг «Точка», корпус Б",
   locationDetails: "2-й этаж · вход со стороны парка",
+  kind: "WORKSHOP",
   format: "OFFLINE",
   onlineUrl: null,
   coverUrl: cover,
@@ -30,6 +31,9 @@ const EVENT: EventDto = {
   capacity: 100,
   registeredCount: 72,
   status: "ACTIVE",
+  registrationDeadline: null,
+  price: 0,
+  updatedAt: inDays(-1, 12),
   category: { id: "c1", name: "Сообщество" },
   organizer: {
     id: "o1",

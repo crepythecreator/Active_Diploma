@@ -23,3 +23,8 @@ export { SlidersIcon } from "./SlidersIcon";
 export { FlagIcon } from "./FlagIcon";
 export { HeartHandIcon } from "./HeartHandIcon";
 export { FlameIcon } from "./FlameIcon";
+export { ArrowLeftIcon } from "./ArrowLeftIcon";
+export { ArrowRightIcon } from "./ArrowRightIcon";
+export { PlusIcon } from "./PlusIcon";
+export { GripIcon } from "./GripIcon";
+export { ArrowUpIcon } from "./ArrowUpIcon";

@@ -64,3 +64,15 @@
     font-size: 19px;
   }
 }
+
+.price {
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-text-muted, #71756f);
+}
+
+.price strong {
+  font-weight: 600;
+  color: var(--color-text, #20231f);
+}

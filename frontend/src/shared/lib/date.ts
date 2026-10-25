@@ -90,6 +90,27 @@ export function formatDuration(start: Date | string, end: Date | string): string
   return `${hours} ч ${rest} мин`;
 }
 
+/** «16:40» → 1000 минут от полуночи */
+export const toMinutes = (time: string) => {
+  const [h, m] = time.split(":").map(Number);
+  return h * 60 + m;
+};
+
+/** 1000 → «16:40» */
+export const fromMinutes = (minutes: number) =>
+  `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+
+/**
+ * Варианты времени для выпадающего списка: от from до to включительно с шагом step минут.
+ * extra — уже выбранное значение не по сетке (например, 16:42 из старых данных), чтобы оно не пропало.
+ */
+export function timeOptions(from = "00:00", to = "23:55", step = 5, extra?: string): string[] {
+  const times: string[] = [];
+  for (let m = toMinutes(from); m <= toMinutes(to); m += step) times.push(fromMinutes(m));
+  if (extra && !times.includes(extra)) times.push(extra);
+  return times.sort();
+}
+
 const MONTHS_NOMINATIVE = [
   "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
   "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь",

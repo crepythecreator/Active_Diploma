@@ -47,8 +47,9 @@ export async function listMine(userId: string): Promise<MyRegistrationDto[]> {
       id: r.event.id,
       title: r.event.title,
       description: r.event.description,
-      startsAt: r.event.startsAt,
-      endsAt: r.event.endsAt,
+      // Записи бывают только у опубликованных мероприятий, а у них даты есть всегда (CHECK в Event)
+      startsAt: r.event.startsAt!,
+      endsAt: r.event.endsAt!,
       location: r.event.location,
       points: r.event.points,
     },
@@ -84,7 +85,10 @@ export async function register(eventId: string, userId: string): Promise<void> {
   await AppDataSource.transaction(async (manager) => {
     const event = await lockEvent(manager, eventId, userId);
     if (event.status !== EventStatus.ACTIVE) throw new HttpError(409, "Запись на это мероприятие закрыта");
-    if (event.startsAt <= new Date()) throw new HttpError(409, "Запись закрыта: мероприятие уже началось");
+    if (!event.startsAt || event.startsAt <= new Date()) throw new HttpError(409, "Запись закрыта: мероприятие уже началось");
+    if (event.registrationDeadline && event.registrationDeadline <= new Date()) {
+      throw new HttpError(409, "Запись закрыта: срок записи прошёл");
+    }
 
     const existing = await findOwn(manager, eventId, userId);
     if (existing && existing.status !== RegistrationStatus.CANCELED) throw new HttpError(409, "Вы уже записаны");
@@ -120,7 +124,7 @@ export async function cancel(eventId: string, userId: string): Promise<void> {
     const existing = await findOwn(manager, eventId, userId);
     if (!existing || existing.status === RegistrationStatus.CANCELED) throw new HttpError(409, "Вы не записаны на это мероприятие");
     if (existing.status === RegistrationStatus.ATTENDED) throw new HttpError(409, "Посещение уже отмечено — отменить нельзя");
-    if (event.startsAt <= new Date()) throw new HttpError(409, "Мероприятие уже началось — отменить запись нельзя");
+    if (!event.startsAt || event.startsAt <= new Date()) throw new HttpError(409, "Мероприятие уже началось — отменить запись нельзя");
 
     existing.status = RegistrationStatus.CANCELED;
     await manager.save(existing);

@@ -11,7 +11,13 @@ export const ROUTES = {
   settings: "/settings",
   about: "/about",
   notifications: "/notifications",
+  /** Организатор: свои мероприятия и создание нового */
+  organizerEvents: "/organizer/events",
+  eventNew: "/organizer/events/new",
 } as const;
+
+/** Редактор сохранённого мероприятия (черновика или опубликованного): «/organizer/events/e1/edit» */
+export const eventEditPath = (id: string) => `${ROUTES.organizerEvents}/${id}/edit`;
 
 /** Страница события: «/events/e1» */
 export const eventPath = (id: string) => `${ROUTES.events}/${id}`;

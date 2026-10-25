@@ -4,6 +4,7 @@ import cors from "cors";
 import express from "express";
 import helmet from "helmet";
 import { z } from "zod";
+import path from "node:path";
 import { env } from "./config/env";
 import { errorHandler, notFound } from "./middleware/error";
 import { apiRouter } from "./routes";
@@ -26,6 +27,9 @@ export function createApp() {
   app.use(cors({ origin: env.CORS_ORIGIN, credentials: true }));
   app.use(express.json({ limit: "100kb" }));
   app.use(cookieParser());
+
+  // Загруженные обложки: имена случайные и не меняются — кэшируем надолго (nginx проксирует /uploads сюда)
+  app.use("/uploads", express.static(path.resolve(env.UPLOAD_DIR), { maxAge: "30d", immutable: true, index: false }));
 
   app.use("/api", apiRouter);
   app.use("/api", notFound);

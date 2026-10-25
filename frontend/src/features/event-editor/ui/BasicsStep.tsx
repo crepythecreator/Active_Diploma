@@ -1,0 +1,62 @@
+import { useGetCategoriesQuery } from "@/entities/category";
+import { EVENT_KIND_LABEL, type EventKind } from "@/entities/event";
+import { Input, Select, Textarea } from "@/shared/ui";
+import { TITLE_MAX } from "../model/validate";
+import type { EditorStepProps } from "./EditorStepProps";
+import styles from "./EditorStep.module.css";
+
+
+const KIND_OPTIONS = Object.entries(EVENT_KIND_LABEL).map(([value, label]) => ({ value, label }));
+
+/** Шаг 1 «Основное»: название, описание, категория-направление и тип встречи */
+export function BasicsStep({ form, errors, setField }: EditorStepProps) {
+  const categories = useGetCategoriesQuery();
+  const categoryOptions = (categories.data ?? []).map((c) => ({ value: c.id, label: c.name }));
+
+  return (
+    <div className={styles.fields}>
+      <Input
+        id="event-title"
+        label="Название события"
+        required
+        maxLength={TITLE_MAX}
+        placeholder="Например, «Лаборатория идей»"
+        hint={`Коротко и понятно — до ${TITLE_MAX} символов`}
+        error={errors.title}
+        value={form.title}
+        onChange={(e) => setField("title", e.target.value)}
+      />
+      <Textarea
+        id="event-description"
+        label="Описание"
+        required
+        rows={5}
+        placeholder="Что будет на встрече и кому она пригодится"
+        error={errors.description}
+        value={form.description}
+        onChange={(e) => setField("description", e.target.value)}
+      />
+      <div className={styles.row}>
+        <Select
+          id="event-category"
+          label="Категория"
+          required
+          placeholder={categories.isLoading ? "Загружаем…" : "Выберите категорию"}
+          options={categoryOptions}
+          error={errors.categoryId ?? (categories.isError ? "Не удалось загрузить категории" : undefined)}
+          value={form.categoryId}
+          onChange={(e) => setField("categoryId", e.target.value)}
+        />
+        <Select
+          id="event-kind"
+          label="Формат"
+          placeholder="Не выбран"
+          options={KIND_OPTIONS}
+          error={errors.kind}
+          value={form.kind}
+          onChange={(e) => setField("kind", e.target.value as EventKind | "")}
+        />
+      </div>
+    </div>
+  );
+}

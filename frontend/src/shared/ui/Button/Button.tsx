@@ -3,11 +3,13 @@ import { Link, type LinkProps } from "react-router-dom";
 import styles from "./Button.module.css";
 
 // primary — синяя заливка, outline — прозрачная с обводкой,
-// white — белая заливка с обводкой, ghost — полностью прозрачная
-export type ButtonVariant = "primary" | "outline" | "white" | "ghost";
+// white — белая заливка с обводкой, ghost — полностью прозрачная, text — синий текст без полей («Сохранить черновик»)
+export type ButtonVariant = "primary" | "outline" | "white" | "ghost" | "text";
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
+  /** Иконка слева от текста: «← Назад», «+ Добавить» */
+  leftIcon?: ReactNode;
   /** Иконка справа от текста, например <ArrowUpRightIcon /> */
   rightIcon?: ReactNode;
   /** Растянуть на всю ширину контейнера */
@@ -16,6 +18,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 export function Button({
   variant = "primary",
+  leftIcon,
   rightIcon,
   fullWidth = false,
   className,
@@ -29,6 +32,7 @@ export function Button({
 
   return (
     <button type={type} className={classes} {...rest}>
+      {leftIcon && <span className={styles.icon}>{leftIcon}</span>}
       <span>{children}</span>
       {rightIcon && <span className={styles.icon}>{rightIcon}</span>}
     </button>

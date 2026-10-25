@@ -53,7 +53,11 @@ async function attendanceStats(userId: string): Promise<{ eventsCount: number; h
     relations: { event: true },
     select: { id: true, event: { id: true, startsAt: true, endsAt: true } },
   });
-  const hours = attended.reduce((sum, r) => sum + participationHours(r.event.startsAt, r.event.endsAt), 0);
+  // Записаться можно только на опубликованное — у него даты есть всегда; проверка — для типов
+  const hours = attended.reduce(
+    (sum, r) => sum + (r.event.startsAt && r.event.endsAt ? participationHours(r.event.startsAt, r.event.endsAt) : 0),
+    0,
+  );
   return { eventsCount: attended.length, helpHours: Math.round(hours * 10) / 10 };
 }
 

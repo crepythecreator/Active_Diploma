@@ -1,0 +1,221 @@
+.step {
+  container-type: inline-size;
+}
+
+/* Узкий: обложка, под ней сводка; от 760px — обложка слева (350px), сводка справа */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+@container (min-width: 760px) {
+  .columns {
+    grid-template-columns: 350px minmax(0, 1fr);
+    gap: 32px;
+  }
+}
+
+/* ---------- Обложка ---------- */
+.coverColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.preview {
+  aspect-ratio: 350 / 220;
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+.uploader {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.uploadHint,
+.uploadError {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-text-muted, #71756f);
+}
+
+.uploadError {
+  color: var(--color-danger, #c2412d);
+}
+
+.removeCover {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-primary, #2854e8);
+  cursor: pointer;
+}
+
+.removeCover:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Сводка ---------- */
+.summaryColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.summaryTitle {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.checklist {
+  margin: 0;
+  padding: 0;
+  background: #fff;
+  overflow: hidden;
+  border: 1px solid var(--color-border, #dedfd8);
+  border-radius: 10px;
+  list-style: none;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+.check + .check {
+  border-top: 1px solid var(--color-border, #dedfd8);
+}
+
+.checkIcon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-primary, #2854e8);
+}
+
+.checkInvalid .checkIcon {
+  border-radius: 50%;
+  background: var(--color-danger, #c2412d);
+  color: #fff;
+}
+
+.checkBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.checkTitle {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.checkSummary {
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-text-muted, #71756f);
+}
+
+.checkInvalid .checkSummary {
+  color: var(--color-danger, #c2412d);
+}
+
+.checkEdit {
+  flex-shrink: 0;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-primary, #2854e8);
+  cursor: pointer;
+}
+
+.checkEdit:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Организатор ---------- */
+/* Узкий (телефон, шаг без карточки на бежевом фоне) — белая с рамкой; в карточке ПК — бежевая, как в макете */
+.organizer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 20px;
+  border: 1px solid var(--color-border, #dedfd8);
+  border-radius: 10px;
+  background: #fff;
+}
+
+@container (min-width: 760px) {
+  .organizer {
+    border-color: transparent;
+    background: var(--color-page, #f4f3ef);
+  }
+}
+
+.organizerLabel {
+  margin: 0;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted, #71756f);
+}
+
+.organizerName {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.organizerPerson {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-text-muted, #71756f);
+}
+
+.organizerEmail {
+  font-size: 13px;
+  line-height: 18px;
+  text-decoration: none;
+  color: var(--color-primary, #2854e8);
+}
+
+.organizerEmail:hover {
+  text-decoration: underline;
+}
+
+.afterNote {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-text-muted, #71756f);
+}

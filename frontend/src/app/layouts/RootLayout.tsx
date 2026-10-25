@@ -15,13 +15,14 @@ import styles from "./RootLayout.module.css";
 const ROLE_LABEL = { STUDENT: "Студент", ORGANIZER: "Организатор", ADMIN: "Администратор" } as const;
 
 /**
- * Вкладки шапки по ролям: доска — всем, «Мои записи» — студентам.
- * Вкладки организатора и админа добавляются вместе с их страницами (см. группы RoleRoute в router).
+ * Вкладки шапки по ролям: доска — всем, «Мои записи» — студентам, «Мои события» — организаторам.
+ * Вкладки админа добавляются вместе с его страницами (см. группы RoleRoute в router).
  * Пропуск и итоги — в профиле (меню у аватара).
  */
 function navTabs(roles: Role[]): HeaderTab[] {
   const tabs: HeaderTab[] = [{ to: ROUTES.events, label: "Мероприятия" }];
   if (roles.includes("STUDENT")) tabs.push({ to: ROUTES.registrations, label: "Мои записи" });
+  if (roles.includes("ORGANIZER")) tabs.push({ to: ROUTES.organizerEvents, label: "Мои события" });
   return tabs;
 }
 

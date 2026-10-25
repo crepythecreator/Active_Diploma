@@ -17,6 +17,7 @@ export function EventProgram({ items }: EventProgramProps) {
           <div>
             <h4 className={styles.title}>{item.title}</h4>
             {item.description && <p className={styles.description}>{item.description}</p>}
+            {item.host && <p className={styles.description}>Ведущий: {item.host}</p>}
           </div>
         </li>
       ))}

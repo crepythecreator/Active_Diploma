@@ -25,6 +25,22 @@ export interface EventProgramItem {
   end: string;
   title: string;
   description?: string | null;
+  /** Ведущий: «Елена Волкова» */
+  host?: string | null;
+}
+
+/** Тип встречи — для подписи на обложке («Практикум · 3 часа»); необязателен */
+export enum EventKind {
+  LECTURE = "LECTURE",
+  WORKSHOP = "WORKSHOP",
+  PRACTICUM = "PRACTICUM",
+  MASTERCLASS = "MASTERCLASS",
+  MEETING = "MEETING",
+  COMPETITION = "COMPETITION",
+  HACKATHON = "HACKATHON",
+  EXCURSION = "EXCURSION",
+  CAMPAIGN = "CAMPAIGN",
+  FESTIVAL = "FESTIVAL",
 }
 
 export enum EventFormat {
@@ -38,7 +54,11 @@ export enum EventFormat {
 @Index(["status", "endsAt"]) // планировщик: ACTIVE с прошедшим endsAt
 @Check(`"endsAt" > "startsAt"`)
 @Check(`"points" >= 0`)
+@Check(`"price" >= 0`)
+@Check(`"registrationDeadline" IS NULL OR "registrationDeadline" <= "startsAt"`)
 @Check(`"capacity" IS NULL OR "capacity" > 0`)
+// Черновик можно сохранить без дат; опубликованное мероприятие — только с датами (проверяет и publish)
+@Check(`"status" = 'DRAFT' OR ("startsAt" IS NOT NULL AND "endsAt" IS NOT NULL)`)
 export class Event {
   @PrimaryGeneratedColumn("uuid")
   id!: string;
@@ -68,12 +88,24 @@ export class Event {
   @Column({ type: "text", nullable: true })
   requirements!: string | null;
 
-  @Column({ type: "timestamptz" })
-  startsAt!: Date;
+  // У черновика может не быть дат; у ACTIVE и COMPLETED — всегда есть (CHECK выше)
+  @Column({ type: "timestamptz", nullable: true })
+  startsAt!: Date | null;
 
-  // Обязательно: по нему мероприятие автоматически переходит в COMPLETED
-  @Column({ type: "timestamptz" })
-  endsAt!: Date;
+  // Обязательно для публикации: по нему мероприятие автоматически переходит в COMPLETED
+  @Column({ type: "timestamptz", nullable: true })
+  endsAt!: Date | null;
+
+  // До какого момента открыта запись; null — до начала (startsAt)
+  @Column({ type: "timestamptz", nullable: true })
+  registrationDeadline!: Date | null;
+
+  // Стоимость участия в рублях; 0 — бесплатно
+  @Column({ type: "int", default: 0 })
+  price!: number;
+
+  @Column({ type: "enum", enum: EventKind, nullable: true })
+  kind!: EventKind | null;
 
   @Column({ type: "enum", enum: EventFormat, default: EventFormat.OFFLINE })
   format!: EventFormat;

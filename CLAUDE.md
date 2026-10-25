@@ -54,13 +54,14 @@ frontend/                   React + Vite + Feature-Sliced Design
                             organizer-events, event-editor, organizer-stats,
                             admin-users, admin-stats-groups, admin-stats-students
     widgets/                header (Header = логотип + NavTabs + HeaderActions = NotificationsBell + UserMenu), footer, sidebar, profile-student, profile-organizer,
+                            event-editor (мастер создания/правки: шапка со статусом, этапы, карточка шага, кнопки),
                             events-board, events-filters (EventsCatalogHeader), event-details (EventDetails), my-registrations, participation-history,
                             activity-summary (итоги активности), my-registrations («Ты в списке» с отменой), achievements,
                             participation-history (ParticipationHistory, ParticipationOverview, PortfolioNote),
                             organizer-events-tabs,
                             stats-charts, admin-users-table
     features/               auth-login, auth-register, auth-logout, events-search,
-                            event-create, event-edit, event-publish, event-complete,
+                            event-editor (форма, шаги, проверки, useEventEditor; поля шагов), event-publish, event-complete,
                             event-register, event-cancel-registration, event-mark-attendance,
                             notification-read, user-roles-manage
     entities/               user, event, category, registration, notification, session, achievement
@@ -94,8 +95,30 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 - Алиасы: `@/pages/*`, `@/widgets/*`, `@/features/*`, `@/entities/*`, `@/shared/*`.
 - Роуты настраиваются в `src/app/router` (`createBrowserRouter`, страницы через `lazy`); адреса — `ROUTES`
   из `@/shared/config`. `/` → `/events`; старый `/pass` → `/profile`.
-- Вкладки шапки — по ролям (`navTabs` в `RootLayout`): всем «Мероприятия», студенту «Мои записи» (`/registrations`).
-  Пропуск — в профиле (меню у аватара). Вкладки организатора и админа добавлять вместе с их страницами.
+- Вкладки шапки — по ролям (`navTabs` в `RootLayout`): всем «Мероприятия», студенту «Мои записи» (`/registrations`),
+  организатору «Мои события» (`/organizer/events`). Пропуск — в профиле (меню у аватара). Вкладки админа — вместе с его страницами.
+- Редактор мероприятия (`pages/event-editor` → `widgets/event-editor` → `features/event-editor`): `/organizer/events/new`
+  и `/organizer/events/:id/edit` — одна страница; шаг в адресе (`?step=2`, replace). 5 шагов: Основное, Когда и где,
+  Расписание, Участие, Оформление (`EVENT_EDITOR_STEPS`, у шага `fields` — ключи ошибок как в API). «Далее» проверяет шаг
+  и сохраняет: первое сохранение — POST (черновик), ответ кладётся в кэш `getEditableEvent`, адрес меняется на `/:id/edit`;
+  дальше PATCH всей формы. Вперёд — только на пройденные шаги. «Сохранить черновик» — нужны название и категория;
+  у опубликованного — «Сохранить изменения», только полностью заполненное. Последний шаг — «Опубликовать» (проверка всех
+  шагов → сохранение → `POST /publish` → «Мои события»). Ошибки сервера по полям открывают шаг с первой ошибкой.
+  Несохранённое: уход по ссылке (`useBlocker`) и закрытие вкладки спрашивают подтверждение.
+  Поля шагов — `STEP_FIELDS` в виджете (Basics, When, Schedule, Participation, Design из features/event-editor).
+  «Формат» в макете — тип встречи (`kind`: Лекция, Практикум…), а очно/онлайн (`format`) — чипами на шаге «Когда и где».
+  Шаг 2: дата (`DateInput` — «7 ноября 2026, суббота», внутри системный календарь), начало и окончание в один день
+  (списки с шагом 15 мин; при смене начала длительность сохраняется), место (подсказки — места прошлых событий
+  организатора) и «Как найти», для онлайна — ссылка. Шаг 3 (необязательный): пункты программы `{ start, end, title, host }`
+  должны уложиться во время события (`eventWindow`, списки с шагом 5 мин); порядок — перетаскиванием за ручку
+  (`useDragReorder` из shared/lib: pointer events на window + стрелки с клавиатуры); у пунктов в форме клиентский `id`.
+  Форма пункта — не `<form>` (вложена в форму шага): Enter в её поле добавляет пункт, а не отправляет шаг.
+  Шаг 4: вместимость (обязательна), «Запись до» (до начала или за 1/2/3/7 дней в 23:59; перенос начала раньше срока
+  сбрасывает его), стоимость (бесплатно/платно + сумма), баллы, условия участия (обязательны), пояснение про автозапись.
+  Шаг 5: превью — `EventTicketCover` (entities/event: «билет» с названием, датой, типом и временем или своя обложка),
+  загрузка обложки (`useUploadCoverMutation`, JPG/PNG/WebP до 10 МБ), сводка шагов 1–4 со ссылками «Изменить»
+  (незаполненный — красный с причиной), карточка организатора (из `GET /profile`), «Опубликовать событие».
+  В каталоге (`EventCard`) событие без своей обложки показывается тем же «билетом».
 - Событие `/events/:id` (`app/router/EventsRoutes.tsx`): «Подробнее» на доске ведёт туда со state `OPEN_AS_MODAL` —
   модалка поверх доски (доска не перемонтируется, закрытие — `navigate(-1)`); по прямой ссылке state нет —
   отдельная страница. Обе — `pages/event-details`, содержимое — виджет `event-details`. Модалки — `Modal`
@@ -151,10 +174,13 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 - `User` (email, login, passwordHash, firstName, lastName, roles[], isBlocked)
 - `StudentProfile` 1:1 User (course 1–6, groupName, points ≥ 0)
 - `OrganizerProfile` 1:1 User (department)
-- `Event` (title, description, location, format, onlineUrl, coverUrl, startsAt, endsAt, points,
-  capacity, status, organizer, category)
+- `Event` (title, description, location, kind, format, onlineUrl, coverUrl, startsAt, endsAt, points,
+  capacity, registrationDeadline, price, status, organizer, category). `registrationDeadline` — до какого момента запись
+  (null — до начала, не позже `startsAt`), `price` — рубли, 0 — бесплатно. `kind` — тип встречи (LECTURE, WORKSHOP, PRACTICUM, MASTERCLASS, MEETING,
+  COMPETITION, HACKATHON, EXCURSION, CAMPAIGN, FESTIVAL), необязателен, на обложке вместо формата.
+  Черновик (DRAFT) сохраняется по шагам: `startsAt`/`endsAt` могут быть null; у ACTIVE/COMPLETED даты есть всегда (CHECK).
 - У `Event` для подробной страницы: `tagline` (заголовок описания), `locationDetails` (этаж, вход),
-  `program` (jsonb: `{ start, end, title, description }[]`), `requirements` («Что нужно знать»);
+  `program` (jsonb: `{ start, end, title, description?, host? }[]`, host — ведущий), `requirements` («Что нужно знать»);
   в ответе API у организатора — `department` и `email`. Запись открыта до `startsAt`.
 - `Category` 1:N Event — направление мероприятия, у мероприятия ровно одна категория (обязательна)
 
@@ -193,17 +219,25 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
   (REGISTERED + ATTENDED) и `myRegistrationStatus` текущего пользователя.
 - `GET /events/:id` — с подробностями (tagline, locationDetails, program, requirements, организатор с department
   и email); ACTIVE и COMPLETED видны всем вошедшим, DRAFT — только своему организатору (остальным 404).
-- `GET /events/mine?status=` — ORGANIZER
-- `POST /events`, `PATCH /events/:id`, `DELETE /events/:id` — ORGANIZER, только свои
-- `POST /events/:id/publish` — ORGANIZER; `POST /uploads/cover` — загрузка обложки
+- `GET /events/mine?status=` — ORGANIZER: свои, все статусы (черновики без даты первыми)
+- `POST /events` — ORGANIZER: новый черновик, обязательны только `title` (3–80) и `categoryId`; остальное — по шагам.
+  `PATCH /events/:id` — своё: черновик — любые поля (null — очистить); опубликованное — только оставаясь полным
+  (как при публикации) и не меньше мест, чем записано; завершённое — 409. `DELETE /events/:id` — только свой черновик.
+  Чужое — 404.
+- `POST /events/:id/publish` — ORGANIZER, свой черновик → ACTIVE; не хватает данных — 400 с `errors` по полям
+  (`publishProblems`: описание от 20 символов, даты, начало в будущем, место для офлайна, ссылка для онлайна,
+  вместимость, условия участия, срок записи в будущем).
+- `POST /uploads/cover` — ORGANIZER, multipart, поле `file` (JPG/PNG/WebP до 10 МБ) → `{ url: "/uploads/covers/<uuid>.jpg" }`.
+  Файлы — в `UPLOAD_DIR/covers` (в git не попадают), раздаются backend по `/uploads` (nginx и dev-прокси Vite
+  проксируют `/uploads`). `coverUrl` мероприятия принимается только такого вида.
 - `POST /events/:id/register`, `DELETE /events/:id/register` — STUDENT; в ответе обновлённое мероприятие.
-  Запись: только ACTIVE и до `startsAt`, есть место, не своё мероприятие; строка мероприятия блокируется
+  Запись: только ACTIVE, до `registrationDeadline` (если задан) и до `startsAt`, есть место, не своё мероприятие; строка мероприятия блокируется
   (`FOR UPDATE`) — последнее место не займут двое. Повторная запись после отмены — та же строка обратно
   в REGISTERED. Создаёт уведомление REGISTRATION_CONFIRMED. Отмена — только REGISTERED и до начала
   (→ CANCELED). Ошибки — 409 с текстом для пользователя («Мест нет», «Вы уже записаны»…).
 - `GET /registrations/mine` — STUDENT: история участия (REGISTERED и ATTENDED, без отменённых), новые сверху
 - `PATCH /events/:id/registrations/:userId` — ORGANIZER, отметка посещения
-- `GET /categories`
+- `GET /categories` — справочник направлений по алфавиту
 - `GET /notifications`, `PATCH /notifications/:id/read`, `POST /notifications/read-all`
 - `GET /stats/organizer` — ORGANIZER, по своим мероприятиям
 - `GET /admin/users`, `PATCH /admin/users/:id` (роли, блокировка) — ADMIN
@@ -256,11 +290,14 @@ Frontend работает: store, роутер с защитой по ролям
 доска `/events` (один запрос на месяц, фильтры на клиенте, «Обновить», запись с показом ошибок) и событие
 `/events/:id` (модалка с доски / страница по ссылке, запись и отмена); профиль `/profile` (пропуск, итоги, история
 участия, достижения — пока «Достижений ещё нет», портфолио — кнопка неактивна); «Мои записи» `/registrations`
-(предстоящие с отменой, история по семестрам). Заглушки: настройки, уведомления (страница), страницы организатора и админа.
+(предстоящие с отменой, история по семестрам); организатор — «Мои события» (временный список до макета) и мастер
+создания события (все 5 шагов по макетам, публикация, загрузка обложки). Заглушки: настройки, уведомления (страница), статистика организатора, админ.
 
-Backend работает: миграция `Init`, auth, профиль (уровень и часы), `GET /events`, `GET /events/:id`,
-запись и отмена, `GET /registrations/mine`. Заглушки: создание и правка мероприятий, отметка посещения и баллы,
-API уведомлений, автозавершение, статистика, админка.
+Backend работает: миграции `Init`, `EventDrafts`, auth, профиль (уровень и часы), `GET /events`, `GET /events/:id`,
+запись и отмена, `GET /registrations/mine`, `GET /categories`, мероприятия организатора (mine, создание, правка,
+публикация, удаление черновика), загрузка обложек. Миграции: `Init`, `EventDrafts`, `EventRegistrationTerms`.
+Заглушки: отметка посещения и баллы, API уведомлений,
+автозавершение, статистика, админка.
 
-Дальше: создание мероприятий организатором → отметка посещения и баллы → уведомления и автозавершение →
-статистика → админка.
+Дальше: «Мои события» по макету → отметка посещения и баллы →
+уведомления и автозавершение → статистика → админка.

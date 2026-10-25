@@ -1,5 +1,17 @@
 export type EventStatus = "DRAFT" | "ACTIVE" | "COMPLETED";
 export type EventFormat = "OFFLINE" | "ONLINE" | "HYBRID";
+/** Тип встречи — подпись на обложке («Практикум · 3 часа»); необязателен */
+export type EventKind =
+  | "LECTURE"
+  | "WORKSHOP"
+  | "PRACTICUM"
+  | "MASTERCLASS"
+  | "MEETING"
+  | "COMPETITION"
+  | "HACKATHON"
+  | "EXCURSION"
+  | "CAMPAIGN"
+  | "FESTIVAL";
 
 /** Мероприятие в ответах API */
 export interface EventDto {
@@ -7,6 +19,7 @@ export interface EventDto {
   title: string;
   description: string;
   location: string | null;
+  kind: EventKind | null;
   format: EventFormat;
   onlineUrl: string | null;
   coverUrl: string | null;
@@ -16,7 +29,13 @@ export interface EventDto {
   points: number;
   /** null — без лимита мест */
   capacity: number | null;
+  /** ISO; до какого момента запись, null — до начала */
+  registrationDeadline: string | null;
+  /** Стоимость участия в рублях; 0 — бесплатно */
+  price: number;
   status: EventStatus;
+  /** ISO — когда организатор последний раз сохранял */
+  updatedAt: string;
   category: { id: string; name: string };
   /** department — подразделение организатора (показывается вместо имени), email — для связи */
   organizer: { id: string; firstName: string; lastName: string; department?: string | null; email?: string };
@@ -41,6 +60,8 @@ export interface EventProgramItem {
   end: string;
   title: string;
   description?: string | null;
+  /** Ведущий: «Елена Волкова», «Команда студсовета» */
+  host?: string | null;
 }
 
 /** Фильтры доски (GET /events) */
@@ -56,20 +77,36 @@ export interface EventsQuery {
 
 export type EventsSort = "date_asc" | "date_desc";
 
+/**
+ * Мероприятие глазами организатора (GET /events/mine, редактор): у черновика может не быть дат.
+ * У опубликованных (ACTIVE, COMPLETED) даты есть всегда — там используется EventDto.
+ */
+export type OrganizerEventDto = Omit<EventDto, "startsAt" | "endsAt"> & {
+  startsAt: string | null;
+  endsAt: string | null;
+};
+
+/**
+ * Поля мероприятия для POST /events (нужны title и categoryId) и PATCH /events/:id (любые).
+ * Черновик сохраняется по шагам: незаполненное — null; полноту проверяет публикация.
+ */
 export interface EventInput {
   title: string;
-  description: string;
+  categoryId: string;
+  description?: string;
+  kind?: EventKind | null;
+  format?: EventFormat;
+  startsAt?: string | null;
+  endsAt?: string | null;
   location?: string | null;
-  format: EventFormat;
+  locationDetails?: string | null;
   onlineUrl?: string | null;
   coverUrl?: string | null;
-  startsAt: string;
-  endsAt: string;
-  points: number;
-  capacity: number | null;
-  categoryId: string;
   tagline?: string | null;
-  locationDetails?: string | null;
   program?: EventProgramItem[];
   requirements?: string | null;
+  points?: number;
+  capacity?: number | null;
+  registrationDeadline?: string | null;
+  price?: number;
 }

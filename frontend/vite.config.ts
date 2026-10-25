@@ -18,8 +18,8 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       port: 3000,
-      // в dev запросы /api идут на бэкенд, в проде это делает nginx
-      proxy: { "/api": apiTarget },
+      // в dev запросы /api и загруженные обложки (/uploads) идут на бэкенд, в проде это делает nginx
+      proxy: { "/api": apiTarget, "/uploads": apiTarget },
     },
   };
 });

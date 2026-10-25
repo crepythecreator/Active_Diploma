@@ -3,6 +3,7 @@ import { ArrowUpRightIcon, Button, ButtonLink, CalendarIcon, CheckIcon, MapPinIc
 import { getParticipation, PARTICIPATION_LABEL } from "../../model/participation";
 import type { EventDto } from "../../model/types";
 import { CapacityMeter } from "../CapacityMeter";
+import { EventTicketCover } from "../EventTicketCover";
 import styles from "./EventCard.module.css";
 
 export type EventCardData = Pick<
@@ -15,6 +16,9 @@ export type EventCardData = Pick<
   | "endsAt"
   | "location"
   | "capacity"
+  | "registrationDeadline"
+  | "kind"
+  | "format"
   | "registeredCount"
   | "category"
   | "myRegistrationStatus"
@@ -58,12 +62,17 @@ export function EventCard({
       <div className={styles.card}>
         <div className={styles.cover}>
           {event.coverUrl ? (
-            // Обложка проявляется после загрузки, а не прорисовывается кусками
-            <img src={event.coverUrl} alt="" loading="lazy" onLoad={(e) => e.currentTarget.classList.add(styles.loaded)} />
-          ) : <div className={styles.coverEmpty} />}
-          <time className={styles.ticket} dateTime={event.startsAt}>
-            {formatDayMonthLong(event.startsAt)}
-          </time>
+            <>
+              {/* Обложка проявляется после загрузки, а не прорисовывается кусками */}
+              <img src={event.coverUrl} alt="" loading="lazy" onLoad={(e) => e.currentTarget.classList.add(styles.loaded)} />
+              <time className={styles.ticket} dateTime={event.startsAt}>
+                {formatDayMonthLong(event.startsAt)}
+              </time>
+            </>
+          ) : (
+            // Без своей обложки — «билет» с названием, датой и временем (как в превью редактора)
+            <EventTicketCover event={event} />
+          )}
         </div>
 
         <div className={styles.body}>

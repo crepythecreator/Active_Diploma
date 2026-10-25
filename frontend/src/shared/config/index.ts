@@ -1,3 +1,3 @@
 export { API_URL } from "./env";
 export { ORGANIZATION_NAME, ORGANIZATION_UNIT, SUPPORT_URL } from "./app";
-export { eventPath, getRedirectFrom, isOpenedAsModal, OPEN_AS_MODAL, ROUTES } from "./routes";
+export { eventEditPath, eventPath, getRedirectFrom, isOpenedAsModal, OPEN_AS_MODAL, ROUTES } from "./routes";

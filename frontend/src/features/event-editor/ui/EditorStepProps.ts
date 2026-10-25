@@ -1,0 +1,13 @@
+import type { EventForm } from "../model/form";
+import type { EventFormErrors } from "../model/validate";
+
+/** Что получает компонент полей шага от редактора */
+export interface EditorStepProps {
+  form: EventForm;
+  errors: EventFormErrors;
+  setField: <K extends keyof EventForm>(key: K, value: EventForm[K]) => void;
+  /** Перейти на другой шаг (например, «укажите время на шаге 2») */
+  goToStep?: (index: number) => void;
+  /** Событие уже опубликовано: другие подсказки на последнем шаге */
+  published?: boolean;
+}

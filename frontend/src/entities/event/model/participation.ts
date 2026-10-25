@@ -1,19 +1,27 @@
 import { plural } from "@/shared/lib";
-import type { EventDto, EventFormat } from "./types";
+import type { EventDto, EventFormat, EventKind } from "./types";
 
 /** Что пользователь может сделать с событием прямо сейчас */
 export type Participation = "available" | "registered" | "attended" | "full" | "closed";
 
 export function getParticipation(
-  event: Pick<EventDto, "myRegistrationStatus" | "startsAt" | "capacity" | "registeredCount">,
+  event: Pick<EventDto, "myRegistrationStatus" | "startsAt" | "capacity" | "registeredCount" | "registrationDeadline">,
   now = new Date(),
 ): Participation {
   if (event.myRegistrationStatus === "ATTENDED") return "attended";
   if (event.myRegistrationStatus === "REGISTERED") return "registered";
-  if (new Date(event.startsAt) <= now) return "closed";
+  if (new Date(registrationClosesAt(event)) <= now) return "closed";
   if (event.capacity !== null && event.registeredCount >= event.capacity) return "full";
   return "available";
 }
+
+/** Когда закрывается запись: срок записи или начало мероприятия */
+export const registrationClosesAt = (event: Pick<EventDto, "startsAt" | "registrationDeadline">): string =>
+  event.registrationDeadline ?? event.startsAt;
+
+/** «Бесплатно», «500 ₽» */
+export const formatPrice = (price: number): string =>
+  price > 0 ? `${price.toLocaleString("ru-RU")} ₽` : "Бесплатно";
 
 /** Подпись кнопки участия */
 export const PARTICIPATION_LABEL: Record<Participation, string> = {
@@ -35,4 +43,17 @@ export const EVENT_FORMAT_LABEL: Record<EventFormat, string> = {
   OFFLINE: "Офлайн",
   ONLINE: "Онлайн",
   HYBRID: "Гибрид",
+};
+
+export const EVENT_KIND_LABEL: Record<EventKind, string> = {
+  LECTURE: "Лекция",
+  WORKSHOP: "Воркшоп",
+  PRACTICUM: "Практикум",
+  MASTERCLASS: "Мастер-класс",
+  MEETING: "Встреча",
+  COMPETITION: "Конкурс",
+  HACKATHON: "Хакатон",
+  EXCURSION: "Экскурсия",
+  CAMPAIGN: "Акция",
+  FESTIVAL: "Фестиваль",
 };

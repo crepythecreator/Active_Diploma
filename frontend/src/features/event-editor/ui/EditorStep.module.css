@@ -1,0 +1,76 @@
+/* Поля шага; два поля в ряд — от 560px ширины формы */
+.fields {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+}
+
+@container (min-width: 560px) {
+  .row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+/* Шаг 2: дата шире, начало и окончание — по трети; на узком — дата во всю ширину, время парой */
+.rowWhen {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 12px;
+}
+
+.rowWhen > :first-child {
+  grid-column: 1 / -1;
+}
+
+@container (min-width: 560px) {
+  .rowWhen {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .rowWhen > :first-child {
+    grid-column: auto;
+  }
+}
+
+/* Подпись над группой чипов — как у полей */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.groupLabel {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+/* Колонка из нескольких полей внутри ряда (стоимость + сумма) */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+}
+
+/* Пояснение в синей плашке: заголовок и текст */
+.noticeTitle {
+  display: block;
+  font-weight: 600;
+}
+
+.noticeText {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 18px;
+}

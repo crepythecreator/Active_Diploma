@@ -8,7 +8,7 @@ const meta = {
   tags: ["autodocs"],
   args: { children: "Опубликовать событие", variant: "primary", disabled: false, fullWidth: false },
   argTypes: {
-    variant: { control: "inline-radio", options: ["primary", "outline", "white", "ghost"] },
+    variant: { control: "inline-radio", options: ["primary", "outline", "white", "ghost", "text"] },
     rightIcon: { control: false },
   },
 } satisfies Meta<typeof Button>;
@@ -39,6 +39,11 @@ export const White: Story = {
 /** Полностью прозрачная */
 export const Ghost: Story = {
   args: { variant: "ghost", children: "Отмена" },
+};
+
+/** Текстовая — второстепенное действие рядом с основной кнопкой */
+export const Text: Story = {
+  args: { variant: "text", children: "Сохранить черновик" },
 };
 
 /** С иконкой справа */

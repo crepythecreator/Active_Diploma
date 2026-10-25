@@ -1,15 +1,15 @@
-import { EVENT_FORMAT_LABEL, type EventDto } from "@/entities/event";
+import { EVENT_FORMAT_LABEL, EVENT_KIND_LABEL, type EventDto } from "@/entities/event";
 import { formatDuration } from "@/shared/lib";
 import { CloseIcon, Tag } from "@/shared/ui";
 import styles from "./EventCover.module.css";
 
 export interface EventCoverProps {
-  event: Pick<EventDto, "coverUrl" | "category" | "format" | "startsAt" | "endsAt">;
+  event: Pick<EventDto, "coverUrl" | "category" | "kind" | "format" | "startsAt" | "endsAt">;
   /** Кнопка-крестик в углу; без обработчика не показывается */
   onClose?: () => void;
 }
 
-/** Обложка события: фото, категория и «формат · длительность», крестик закрытия */
+/** Обложка события: фото, категория и «тип (или формат) · длительность», крестик закрытия */
 export function EventCover({ event, onClose }: EventCoverProps) {
   return (
     <div className={styles.cover}>
@@ -24,7 +24,7 @@ export function EventCover({ event, onClose }: EventCoverProps) {
       <div className={styles.tags}>
         <Tag>{event.category.name}</Tag>
         <Tag variant="light">
-          {EVENT_FORMAT_LABEL[event.format]} · {formatDuration(event.startsAt, event.endsAt)}
+          {event.kind ? EVENT_KIND_LABEL[event.kind] : EVENT_FORMAT_LABEL[event.format]} · {formatDuration(event.startsAt, event.endsAt)}
         </Tag>
       </div>
       {onClose && (

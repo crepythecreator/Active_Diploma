@@ -61,8 +61,25 @@ export const router = createBrowserRouter([
                 ],
               },
 
-              // Организаторы: свои мероприятия, редактор, статистика (organizer-events, event-editor, organizer-stats)
-              { element: <RoleRoute roles={["ORGANIZER"]} />, children: [] },
+              // Организаторы: свои мероприятия и редактор (новое и сохранённое — одна страница,
+              // после первого сохранения адрес меняется, редактор остаётся); дальше — organizer-stats
+              {
+                element: <RoleRoute roles={["ORGANIZER"]} />,
+                children: [
+                  {
+                    path: ROUTES.organizerEvents,
+                    lazy: () => import("@/pages/organizer-events").then((m) => ({ Component: m.OrganizerEventsPage })),
+                  },
+                  {
+                    path: ROUTES.eventNew,
+                    lazy: () => import("@/pages/event-editor").then((m) => ({ Component: m.EventEditorPage })),
+                  },
+                  {
+                    path: `${ROUTES.organizerEvents}/:id/edit`,
+                    lazy: () => import("@/pages/event-editor").then((m) => ({ Component: m.EventEditorPage })),
+                  },
+                ],
+              },
 
               // Администратор: пользователи и роли, статистика (admin-users, admin-stats-*)
               { element: <RoleRoute roles={["ADMIN"]} />, children: [] },

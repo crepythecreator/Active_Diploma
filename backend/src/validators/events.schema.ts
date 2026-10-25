@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { HttpError } from "../middleware/error";
-import { EventFormat } from "../models/Event";
+import { EventFormat, EventKind, EventStatus } from "../models/Event";
 
 /** GET /events — фильтры доски; всё необязательно, пустые строки считаются отсутствием фильтра */
 export const eventsQuerySchema = z.object({
@@ -21,4 +21,67 @@ export function parseEventId(value: unknown): string {
   return id.data;
 }
 
+/** GET /events/mine — без status все свои */
+export const myEventsQuerySchema = z.object({
+  status: z.enum(EventStatus).optional(),
+});
+
+/** Необязательная строка: пустая или из пробелов — null («очистить поле») */
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max, `Не длиннее ${max} символов`)
+    .nullish()
+    .transform((v) => v || null);
+
+/** Время пункта программы: «09:30» */
+const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Время в формате ЧЧ:ММ");
+
+const programItem = z
+  .strictObject({
+    start: time,
+    end: time,
+    title: z.string().trim().min(1, "Назовите пункт программы").max(200),
+    description: optionalText(500),
+    // Ведущий: «Елена Волкова», «Команда студсовета»
+    host: optionalText(100),
+  })
+  .refine((item) => item.end > item.start, { message: "Конец позже начала", path: ["end"] });
+
+/**
+ * Поля мероприятия. Черновик сохраняется по шагам, поэтому кроме названия и категории всё необязательно;
+ * полноту для публикации проверяет сервис (publishProblems). null — очистить поле.
+ */
+const eventFields = {
+  title: z.string().trim().min(3, "Название — от 3 символов").max(80, "Название — до 80 символов"),
+  categoryId: z.uuid("Выберите категорию"),
+  description: z.string().trim().max(5000, "Описание — до 5000 символов"),
+  kind: z.enum(EventKind).nullable(),
+  format: z.enum(EventFormat),
+  startsAt: z.coerce.date({ error: "Некорректная дата" }).nullable(),
+  endsAt: z.coerce.date({ error: "Некорректная дата" }).nullable(),
+  location: optionalText(255),
+  locationDetails: optionalText(255),
+  onlineUrl: z.url({ error: "Ссылка вида https://…" }).max(500).nullish().or(z.literal("").transform(() => null)),
+  // Только загруженная через POST /uploads/cover
+  coverUrl: optionalText(500).refine((v) => v === null || /^\/uploads\/covers\/[\w.-]+$/.test(v), "Загрузите обложку заново"),
+  tagline: optionalText(200),
+  requirements: optionalText(3000),
+  program: z.array(programItem).max(30, "Не больше 30 пунктов"),
+  points: z.number().int("Целое число").min(0, "Не меньше 0").max(1000, "Не больше 1000"),
+  capacity: z.number().int("Целое число").min(1, "Хотя бы одно место").max(100000).nullable(),
+  registrationDeadline: z.coerce.date({ error: "Некорректная дата" }).nullable(),
+  price: z.number().int("Целое число").min(0, "Не меньше 0").max(100000, "Не больше 100 000 ₽"),
+};
+
+/** POST /events — новый черновик: нужны только название и категория */
+export const createEventSchema = z.strictObject(eventFields).partial().required({ title: true, categoryId: true });
+
+/** PATCH /events/:id — любые из полей */
+export const updateEventSchema = z.strictObject(eventFields).partial();
+
 export type EventsQuery = z.infer<typeof eventsQuerySchema>;
+export type MyEventsQuery = z.infer<typeof myEventsQuerySchema>;
+export type CreateEventInput = z.infer<typeof createEventSchema>;
+export type UpdateEventInput = z.infer<typeof updateEventSchema>;

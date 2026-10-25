@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 import { SearchIcon } from "../icons";
+import { DateInput } from "./DateInput";
 import { Input, PasswordInput, Select, Textarea } from "./Field";
 
 const meta = {
@@ -87,4 +89,16 @@ export const Password: Story = {
       <PasswordInput label="Пароль" required defaultValue="campus2026" hint="Не меньше 8 символов" autoComplete="new-password" />
     </div>
   ),
+};
+
+/** Дата как выпадающий список: «7 ноября 2026, суббота», по нажатию — календарь */
+export const DateField: Story = {
+  render: () => {
+    const [value, setValue] = useState("2026-11-07");
+    return (
+      <div style={{ maxWidth: 320 }}>
+        <DateInput label="Дата события" required value={value} onChange={setValue} />
+      </div>
+    );
+  },
 };

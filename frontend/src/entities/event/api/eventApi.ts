@@ -1,6 +1,6 @@
 import { defaultSerializeQueryArgs } from "@reduxjs/toolkit/query/react";
 import { baseApi } from "@/shared/api";
-import type { EventDto, EventInput, EventStatus, EventsQuery } from "../model/types";
+import type { EventDto, EventInput, EventStatus, EventsQuery, OrganizerEventDto } from "../model/types";
 
 const LIST = { type: "Event" as const, id: "LIST" };
 const MINE = { type: "Event" as const, id: "MINE" };
@@ -23,16 +23,22 @@ export const eventApi = baseApi.injectEndpoints({
       providesTags: (_r, _e, id) => [{ type: "Event", id }],
     }),
     /** Мероприятия организатора (черновики / активные / завершённые) */
-    getMyEvents: build.query<EventDto[], EventStatus | void>({
+    getMyEvents: build.query<OrganizerEventDto[], EventStatus | void>({
       query: (status) => ({ url: "/events/mine", params: status ? { status } : undefined }),
       providesTags: (result) => [MINE, ...(result ?? []).map((e) => ({ type: "Event" as const, id: e.id }))],
     }),
+    /** То же GET /events/:id, но для редактора: у черновика даты могут быть пустыми */
+    getEditableEvent: build.query<OrganizerEventDto, string>({
+      query: (id) => `/events/${id}`,
+      providesTags: (_r, _e, id) => [{ type: "Event", id }],
+    }),
 
-    createEvent: build.mutation<EventDto, EventInput>({
+    /** Новый черновик; ответ редактор сам кладёт в кэш getEditableEvent перед переходом на адрес черновика */
+    createEvent: build.mutation<OrganizerEventDto, EventInput>({
       query: (data) => ({ url: "/events", method: "POST", data }),
       invalidatesTags: [MINE],
     }),
-    updateEvent: build.mutation<EventDto, { id: string } & Partial<EventInput>>({
+    updateEvent: build.mutation<OrganizerEventDto, { id: string } & Partial<EventInput>>({
       query: ({ id, ...data }) => ({ url: `/events/${id}`, method: "PATCH", data }),
       invalidatesTags: (_r, _e, { id }) => [{ type: "Event", id }, LIST, MINE],
     }),
@@ -40,7 +46,15 @@ export const eventApi = baseApi.injectEndpoints({
       query: (id) => ({ url: `/events/${id}`, method: "DELETE" }),
       invalidatesTags: (_r, _e, id) => [{ type: "Event", id }, LIST, MINE],
     }),
-    publishEvent: build.mutation<EventDto, string>({
+    /** Обложка: файл → адрес «/uploads/covers/…» для coverUrl. Content-Type с границей частей поставит браузер */
+    uploadCover: build.mutation<{ url: string }, File>({
+      query: (file) => {
+        const data = new FormData();
+        data.append("file", file);
+        return { url: "/uploads/cover", method: "POST", data, headers: { "Content-Type": "multipart/form-data" } };
+      },
+    }),
+    publishEvent: build.mutation<OrganizerEventDto, string>({
       query: (id) => ({ url: `/events/${id}/publish`, method: "POST" }),
       invalidatesTags: (_r, _e, id) => [{ type: "Event", id }, LIST, MINE],
     }),
@@ -51,6 +65,8 @@ export const {
   useGetEventsQuery,
   useGetEventQuery,
   useGetMyEventsQuery,
+  useGetEditableEventQuery,
+  useUploadCoverMutation,
   useCreateEventMutation,
   useUpdateEventMutation,
   useDeleteEventMutation,

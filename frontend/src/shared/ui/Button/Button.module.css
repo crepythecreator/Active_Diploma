@@ -74,6 +74,20 @@
   background: rgb(40 84 232 / 6%);
 }
 
+/* Текстовая: синяя подпись без фона и полей, подчёркивание при наведении */
+.text {
+  height: auto;
+  padding: 4px 0;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--btn-primary);
+}
+.text:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
 /* ButtonLink: ссылка без подчёркивания */
 .link {
   text-decoration: none;

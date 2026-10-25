@@ -1,9 +1,10 @@
 import { In } from "typeorm";
 import { AppDataSource } from "../config/data-source";
 import { HttpError } from "../middleware/error";
-import { Event, EventStatus, type EventProgramItem } from "../models/Event";
+import { Category } from "../models/Category";
+import { Event, EventFormat, EventStatus, type EventKind, type EventProgramItem } from "../models/Event";
 import { EventRegistration, RegistrationStatus } from "../models/EventRegistration";
-import type { EventsQuery } from "../validators/events.schema";
+import type { CreateEventInput, EventsQuery, MyEventsQuery, UpdateEventInput } from "../validators/events.schema";
 
 /** Мероприятие в ответах API (EventDto на фронте) */
 export interface EventDto {
@@ -11,14 +12,21 @@ export interface EventDto {
   title: string;
   description: string;
   location: string | null;
+  kind: EventKind | null;
   format: Event["format"];
   onlineUrl: string | null;
   coverUrl: string | null;
-  startsAt: Date;
-  endsAt: Date;
+  /** null — только у черновика, у опубликованных даты есть всегда */
+  startsAt: Date | null;
+  endsAt: Date | null;
   points: number;
   capacity: number | null;
+  /** До какого момента запись; null — до начала */
+  registrationDeadline: Date | null;
+  /** Рубли; 0 — бесплатно */
+  price: number;
   status: EventStatus;
+  updatedAt: Date;
   category: { id: string; name: string };
   organizer: { id: string; firstName: string; lastName: string; department?: string | null; email?: string };
   /** Заняли место: REGISTERED + ATTENDED (отменившие не считаются) */
@@ -79,6 +87,7 @@ function toEventDto(
     title: event.title,
     description: event.description,
     location: event.location,
+    kind: event.kind,
     format: event.format,
     onlineUrl: event.onlineUrl,
     coverUrl: event.coverUrl,
@@ -86,7 +95,10 @@ function toEventDto(
     endsAt: event.endsAt,
     points: event.points,
     capacity: event.capacity,
+    registrationDeadline: event.registrationDeadline,
+    price: event.price,
     status: event.status,
+    updatedAt: event.updatedAt,
     category: { id: event.category.id, name: event.category.name },
     organizer: { id: event.organizer.id, firstName: event.organizer.firstName, lastName: event.organizer.lastName },
     registeredCount: info.counts.get(event.id) ?? 0,
@@ -146,4 +158,133 @@ export async function getEvent(id: string, userId: string): Promise<EventDto> {
     throw new HttpError(404, "Мероприятие не найдено");
   }
   return toEventDto(event, await registrationInfo([event.id], userId), true);
+}
+
+// ---------- Организатор: свои мероприятия ----------
+
+/** Свои мероприятия (все статусы): черновики без даты — первыми, дальше поздние сверху */
+export async function listMine(query: MyEventsQuery, userId: string): Promise<EventDto[]> {
+  const qb = events()
+    .createQueryBuilder("e")
+    .innerJoinAndSelect("e.category", "c")
+    .innerJoin("e.organizer", "o")
+    .addSelect(["o.id", "o.firstName", "o.lastName"])
+    .where("o.id = :userId", { userId });
+  if (query.status) qb.andWhere("e.status = :status", { status: query.status });
+
+  const list = await qb
+    .orderBy("e.startsAt", "DESC", "NULLS FIRST")
+    .addOrderBy("e.updatedAt", "DESC")
+    .limit(LIST_LIMIT)
+    .getMany();
+  const info = await registrationInfo(list.map((e) => e.id), userId);
+  return list.map((e) => toEventDto(e, info, false));
+}
+
+/** Своё мероприятие; чужое — «не найдено», как и несуществующее */
+async function findOwn(id: string, userId: string): Promise<Event> {
+  const event = await events().findOne({ where: { id }, relations: { organizer: true, category: true } });
+  if (!event || event.organizer.id !== userId) throw new HttpError(404, "Мероприятие не найдено");
+  return event;
+}
+
+async function findCategory(id: string): Promise<Category> {
+  const category = await AppDataSource.getRepository(Category).findOneBy({ id });
+  if (!category) throw new HttpError(400, "Проверьте данные формы", { categoryId: "Выберите категорию из списка" });
+  return category;
+}
+
+/** Поля из запроса → поля модели (categoryId — отдельно, через findCategory) */
+function assignFields(event: Event, { categoryId: _categoryId, ...fields }: UpdateEventInput) {
+  Object.assign(event, Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined)));
+}
+
+function checkDates(event: Event) {
+  if (event.startsAt && event.endsAt && event.endsAt <= event.startsAt) {
+    throw new HttpError(400, "Проверьте данные формы", { endsAt: "Окончание должно быть позже начала" });
+  }
+  if (event.registrationDeadline && event.startsAt && event.registrationDeadline > event.startsAt) {
+    throw new HttpError(400, "Проверьте данные формы", { registrationDeadline: "Запись должна закончиться до начала" });
+  }
+}
+
+/**
+ * Чего не хватает для публикации: { поле: что сделать }. Ключи — поля API, по ним фронт открывает нужный шаг.
+ * requireFuture — начало в будущем: при публикации да, при правке уже идущего мероприятия — нет.
+ */
+export function publishProblems(event: Event, requireFuture: boolean): Record<string, string> {
+  const problems: Record<string, string> = {};
+  if (event.description.trim().length < 20) problems.description = "Добавьте описание — хотя бы пару предложений";
+  if (!event.startsAt) problems.startsAt = "Укажите дату и время начала";
+  else if (requireFuture && event.startsAt <= new Date()) problems.startsAt = "Начало должно быть в будущем";
+  if (!event.endsAt) problems.endsAt = "Укажите время окончания";
+  if (event.format !== EventFormat.ONLINE && !event.location) problems.location = "Укажите место проведения";
+  if (event.format !== EventFormat.OFFLINE && !event.onlineUrl) problems.onlineUrl = "Добавьте ссылку для подключения";
+  if (event.capacity === null) problems.capacity = "Укажите вместимость";
+  if (!event.requirements) problems.requirements = "Опишите условия участия";
+  if (requireFuture && event.registrationDeadline && event.registrationDeadline <= new Date()) {
+    problems.registrationDeadline = "Срок записи уже прошёл";
+  }
+  return problems;
+}
+
+/** Новый черновик: виден только организатору, пока его не опубликуют */
+export async function createEvent(input: CreateEventInput, userId: string): Promise<EventDto> {
+  const event = events().create({
+    description: "",
+    program: [],
+    status: EventStatus.DRAFT,
+    organizer: { id: userId },
+    category: await findCategory(input.categoryId),
+  });
+  assignFields(event, input);
+  checkDates(event);
+  const saved = await events().save(event);
+  return getEvent(saved.id, userId);
+}
+
+/**
+ * Правка своего мероприятия. Черновик — любые поля по частям. Опубликованное должно остаться полным
+ * (те же проверки, что при публикации) и вмещать уже записавшихся. Завершённое не меняется.
+ */
+export async function updateEvent(id: string, input: UpdateEventInput, userId: string): Promise<EventDto> {
+  const event = await findOwn(id, userId);
+  if (event.status === EventStatus.COMPLETED) throw new HttpError(409, "Завершённое мероприятие изменить нельзя");
+
+  const startsBefore = event.startsAt?.getTime();
+  if (input.categoryId) event.category = await findCategory(input.categoryId);
+  assignFields(event, input);
+  checkDates(event);
+
+  if (event.status === EventStatus.ACTIVE) {
+    // Перенести начало можно только в будущее; не трогали дату — уже начавшееся править можно
+    const problems = publishProblems(event, event.startsAt?.getTime() !== startsBefore);
+    if (Object.keys(problems).length > 0) throw new HttpError(400, "Опубликованное мероприятие должно быть заполнено", problems);
+    const { counts } = await registrationInfo([event.id], userId);
+    const taken = counts.get(event.id) ?? 0;
+    if (event.capacity !== null && event.capacity < taken) {
+      throw new HttpError(400, "Проверьте данные формы", { capacity: `Уже записались ${taken} — мест не может быть меньше` });
+    }
+  }
+
+  await events().save(event);
+  return getEvent(event.id, userId);
+}
+
+/** Черновик → на доску (ACTIVE); не хватает данных — 400 с ошибками по полям */
+export async function publishEvent(id: string, userId: string): Promise<EventDto> {
+  const event = await findOwn(id, userId);
+  if (event.status !== EventStatus.DRAFT) throw new HttpError(409, "Мероприятие уже опубликовано");
+  const problems = publishProblems(event, true);
+  if (Object.keys(problems).length > 0) throw new HttpError(400, "Чтобы опубликовать, заполните все шаги", problems);
+  event.status = EventStatus.ACTIVE;
+  await events().save(event);
+  return getEvent(event.id, userId);
+}
+
+/** Удалить можно только черновик: на опубликованное могли записаться */
+export async function deleteEvent(id: string, userId: string): Promise<void> {
+  const event = await findOwn(id, userId);
+  if (event.status !== EventStatus.DRAFT) throw new HttpError(409, "Удалить можно только черновик");
+  await events().remove(event);
 }
