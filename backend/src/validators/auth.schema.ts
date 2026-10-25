@@ -4,7 +4,7 @@ import { z } from "zod";
 const LOGIN_PATTERN = /^[a-zA-Z0-9._-]{3,64}$/;
 
 // bcrypt учитывает только первые 72 байта пароля — длиннее не принимаем
-const password = z
+export const password = z
   .string()
   .min(8, "Не меньше 8 символов")
   .refine((value) => Buffer.byteLength(value, "utf8") <= 72, "Слишком длинный пароль");
@@ -16,7 +16,7 @@ export const registerSchema = z.object({
   email: z.string().trim().toLowerCase().max(255).pipe(z.email("Проверьте email")),
   login: z.string().trim().regex(LOGIN_PATTERN, "От 3 до 64 символов: латиница, цифры, точка, дефис, подчёркивание"),
   password,
-  course: z.number().int().min(1).max(6),
+  course: z.number().int().min(1, "Курс — от 1 до 6").max(6, "Курс — от 1 до 6"),
   groupName: z.string().trim().min(1, "Введите группу").max(50),
 });
 

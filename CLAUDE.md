@@ -172,7 +172,9 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
   Правила полей — `validators/auth.schema.ts`, на фронте те же в `features/auth-register/model/validateRegister.ts`.
 - Ошибки: `{ message, errors?: { поле: текст } }`; 400 — валидация, 409 — конфликт (email/логин заняты, в `errors`),
   401 — неверный логин или пароль, 403 — заблокирован. На фронте — `getErrorMessage` / `getFieldErrors` из `@/shared/api`.
-- `GET/PATCH /profile` — свой профиль
+- `GET/PATCH /profile` — свой профиль (имя, фамилия; курс и группа — студенту; подразделение — организатору;
+  email, логин и баллы не меняются), `POST /profile/password` (`currentPassword`, `newPassword`)
+- `GET /health` — проверка, что API живо
 - `GET /events` (доска, ACTIVE; фильтры: q, category, format, dateFrom/dateTo; sort: date_asc | date_desc), `GET /events/:id`
 - `GET /events/mine?status=` — ORGANIZER
 - `POST /events`, `PATCH /events/:id`, `DELETE /events/:id` — ORGANIZER, только свои
@@ -197,7 +199,18 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
   без явного типа TypeORM падает с `ColumnTypeUndefinedError`.
 - Обязательные связи — `nullable: false` (по умолчанию в TypeORM ManyToOne допускает NULL).
 - Даты — только `timestamptz`.
-- Миграции: `npm run migration:generate --name=Init` (из `backend/`), `npm run migration:run`.
+- Миграции: `npm run migration:generate --name=<Имя>` (из `backend/`), `npm run migration:run`. Первая — `Init`.
+- UUID — `gen_random_uuid()` (`uuidExtension: "pgcrypto"`, `installExtensions: false`): расширения PostgreSQL
+  не нужны, схема работает под обычным пользователем БД.
+- Авторизация: в JWT только id пользователя (`sub`), cookie `rgup_session` (httpOnly, sameSite=lax, Secure — по
+  `COOKIE_SECURE`, по умолчанию в production). `requireAuth` на каждом запросе читает роли и `isBlocked` из БД —
+  выдача прав и блокировка действуют сразу. Текущий пользователь в контроллере — `currentUser(req)`.
+- Ошибки — `throw new HttpError(status, message, errors?)` из `middleware/error`; Express 5 сам ловит ошибки
+  async-обработчиков. Валидация — `validate(schema)`, сообщения zod по-русски (`z.locales.ru()` в app.ts).
+- Вход: не подсказываем, что неверно (логин или пароль), время ответа одинаковое; не больше 10 попыток
+  за 15 минут на «IP + логин» (`middleware/rateLimit`, в памяти процесса). Логин сравнивается без учёта регистра,
+  email хранится в нижнем регистре. Пароль: от 8 символов, не длиннее 72 байт (bcrypt).
+- В production без `JWT_SECRET` от 32 символов (и с `change-me`) backend не запустится (`config/env.ts`).
 
 ## Локальная разработка
 - БД: `docker compose -f docker-compose.dev.yml up -d`; затем `backend/.env` из `.env.example`.
@@ -217,6 +230,7 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 Frontend: store, роутер, шапка, подвал, главная (пропуск + история участия) и доска мероприятий
 (`/events`: один запрос на месяц, фильтры и сортировка на клиенте, «Обновить», запись через features/event-register)
 и событие `/events/:id` (модалка с доски / страница по ссылке), вход `/login` и регистрация `/register` работают;
-остальные страницы — заглушки. Backend: модели TypeORM описаны, остальное — заглушки.
-Дальше: первая миграция → app.ts/server.ts → auth → профили → мероприятия → записи и баллы →
+остальные страницы — заглушки. Backend: миграция `Init`, app/server, auth (регистрация, вход, выход, me) и профиль
+(просмотр, правка, смена пароля) работают; мероприятия, записи, уведомления, статистика, админка — заглушки.
+Дальше: мероприятия → записи и баллы →
 уведомления и автозавершение → статистика → админка.
