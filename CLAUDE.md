@@ -54,13 +54,15 @@ frontend/                   React + Vite + Feature-Sliced Design
                             admin-users, admin-stats-groups, admin-stats-students
     widgets/                header (Header = логотип + NavTabs + HeaderActions = NotificationsBell + UserMenu), footer, sidebar, profile-student, profile-organizer,
                             events-board, events-filters (EventsCatalogHeader), event-details (EventDetails), my-registrations, participation-history,
+                            activity-summary (итоги активности), upcoming-event («Ты в списке»), achievements,
+                            participation-history (ParticipationHistory, ParticipationOverview, PortfolioNote),
                             organizer-events-tabs,
                             stats-charts, admin-users-table
     features/               auth-login, auth-register, auth-logout, events-search,
                             event-create, event-edit, event-publish, event-complete,
                             event-register, event-cancel-registration, event-mark-attendance,
                             notification-read, user-roles-manage
-    entities/               user, event, category, registration, notification, session
+    entities/               user, event, category, registration, notification, session, achievement
     shared/                 api (клиент), config, lib, ui, assets (картинки для историй Storybook)
 backend/                    Express, MVC
   Dockerfile, .env.example
@@ -159,6 +161,10 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 - `Notification` (user, type, title, body, event?/eventId, isRead)
 
 Посещённые = регистрации ATTENDED; будущие записи = REGISTERED на мероприятия с датой в будущем.
+Уровни активиста — по баллам, задаются на сервере (`backend/src/config/levels.ts`): Новичок 0, Участник 100,
+Активист 300, Лидер 600, Наставник 1000, Легенда университета 1500. `GET /profile` отдаёт в `studentProfile`
+`level`, `nextLevel` (null — максимальный), `eventsCount` (ATTENDED) и `helpHours` — сумму длительностей
+посещённых мероприятий, не больше 8 ч на каждые начатые сутки (двухдневный хакатон = 16 ч, а не 32).
 Баллы: при отметке ATTENDED `Event.points` прибавляется к `StudentProfile.points`
 (в одной транзакции; повторная отметка не начисляет повторно).
 
@@ -175,12 +181,16 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 - `GET/PATCH /profile` — свой профиль (имя, фамилия; курс и группа — студенту; подразделение — организатору;
   email, логин и баллы не меняются), `POST /profile/password` (`currentPassword`, `newPassword`)
 - `GET /health` — проверка, что API живо
-- `GET /events` (доска, ACTIVE; фильтры: q, category, format, dateFrom/dateTo; sort: date_asc | date_desc), `GET /events/:id`
+- `GET /events` — доска: только ACTIVE; фильтры q (название/описание/место), categoryId, format, dateFrom/dateTo
+  (по `startsAt`, [from, to)); sort: date_asc | date_desc; до 500 штук. В каждом — `registeredCount`
+  (REGISTERED + ATTENDED) и `myRegistrationStatus` текущего пользователя.
+- `GET /events/:id` — с подробностями (tagline, locationDetails, program, requirements, организатор с department
+  и email); ACTIVE и COMPLETED видны всем вошедшим, DRAFT — только своему организатору (остальным 404).
 - `GET /events/mine?status=` — ORGANIZER
 - `POST /events`, `PATCH /events/:id`, `DELETE /events/:id` — ORGANIZER, только свои
 - `POST /events/:id/publish` — ORGANIZER; `POST /uploads/cover` — загрузка обложки
 - `POST /events/:id/register`, `DELETE /events/:id/register` — STUDENT
-- `GET /registrations/mine` — STUDENT (записи и посещённые)
+- `GET /registrations/mine` — STUDENT: история участия (REGISTERED и ATTENDED, без отменённых), новые сверху
 - `PATCH /events/:id/registrations/:userId` — ORGANIZER, отметка посещения
 - `GET /categories`
 - `GET /notifications`, `PATCH /notifications/:id/read`, `POST /notifications/read-all`
@@ -189,6 +199,8 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 - `GET /admin/stats/groups`, `GET /admin/stats/students/:id` — ADMIN
 
 ## Соглашения
+- Тексты интерфейса: «университет», а не «кампус» — даже если в макете стоит «кампус» («в университете»,
+  «частью университета»).
 - Поток запроса: `routes` → `middleware` → `controller` → `service` → `model`; бизнес-логика только в service, контроллер лишь разбирает req/res.
 - Проверка прав — middleware `roles`, не внутри контроллеров.
 - Все входные данные валидируются zod до контроллера.
@@ -221,16 +233,20 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
   Правила внутри `@container` действуют только на потомков: элемент с `container-type` сам не
   перестраивается (ни его стили, ни CSS-переменные). Раскладку и переменные задавать на внутренней обёртке.
   Исключение — шапка и всплывающие панели (`Popover`): они зависят от экрана (`@media`, хук `useMediaQuery`).
-  Шапка: >1024px — одна строка; ≤1024px — две строки (вкладки на всю ширину); ≤640px — без имени у аватара.
+  Шапка: >1140px — одна строка; ≤1140px — две строки (вкладки на всю ширину); ≤640px — без имени у аватара;
+  длинное имя обрезается многоточием.
   На телефоне (≤640px) `Popover` становится шторкой снизу. Подвал: ПК 92px в одну строку, ≤640px — 133px в три строки.
 - Ширина страницы ограничена `--page-max-width: 1440px` (шапка, контент, подвал); фоны тянутся на всю ширину.
+- Боковые отступы — `--page-gutter` (globals.css): 64px, на телефоне (≤640px) 20px; одни для шапки, контента и подвала.
 - Прод: `.env` в корне (из `.env.example`) → `docker compose up -d --build`.
 
 ## Статус
 Frontend: store, роутер, шапка, подвал, главная (пропуск + история участия) и доска мероприятий
 (`/events`: один запрос на месяц, фильтры и сортировка на клиенте, «Обновить», запись через features/event-register)
 и событие `/events/:id` (модалка с доски / страница по ссылке), вход `/login` и регистрация `/register` работают;
-остальные страницы — заглушки. Backend: миграция `Init`, app/server, auth (регистрация, вход, выход, me) и профиль
-(просмотр, правка, смена пароля) работают; мероприятия, записи, уведомления, статистика, админка — заглушки.
+страница пропуска собрана по макету (заголовок, пропуск, итоги, «Ты в списке», история по семестрам, портфолио,
+достижения — пока всегда «Достижений ещё нет»); остальные страницы — заглушки. Backend: миграция `Init`, app/server, auth (регистрация, вход, выход, me), профиль
+(просмотр, правка, смена пароля, уровень и часы), список и карточка мероприятия (`GET /events`, `GET /events/:id`),
+история участия (`GET /registrations/mine`) работают; создание мероприятий, запись, уведомления, статистика, админка — заглушки.
 Дальше: мероприятия → записи и баллы →
 уведомления и автозавершение → статистика → админка.

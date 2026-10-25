@@ -1,6 +1,8 @@
 import { Router } from "express";
 import { authRoutes } from "./auth.routes";
+import { eventsRoutes } from "./events.routes";
 import { profileRoutes } from "./profile.routes";
+import { registrationsRoutes } from "./registrations.routes";
 
 /** Все маршруты API (префикс /api задаётся в app.ts) */
 export const apiRouter = Router()
@@ -8,4 +10,6 @@ export const apiRouter = Router()
     res.json({ status: "ok" });
   })
   .use("/auth", authRoutes)
-  .use("/profile", profileRoutes);
+  .use("/events", eventsRoutes)
+  .use("/profile", profileRoutes)
+  .use("/registrations", registrationsRoutes);

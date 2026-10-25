@@ -129,6 +129,25 @@ export function seasonOf(d: Date = new Date()): { name: string; year: number } {
   return { name: SEASONS[d.getMonth()], year: d.getFullYear() };
 }
 
+export interface Semester {
+  season: "autumn" | "spring";
+  /** Год начала семестра: осенний семестр 2026 длится до конца января 2027 */
+  year: number;
+  /** «Осенний семестр» */
+  label: string;
+}
+
+/** Семестр по дате: осенний — сентябрь–январь, весенний — февраль–август */
+export function semesterOf(value: Date | string = new Date()): Semester {
+  const d = toDate(value);
+  const month = d.getMonth();
+  if (month >= 8) return { season: "autumn", year: d.getFullYear(), label: "Осенний семестр" };
+  if (month === 0) return { season: "autumn", year: d.getFullYear() - 1, label: "Осенний семестр" };
+  return { season: "spring", year: d.getFullYear(), label: "Весенний семестр" };
+}
+
+export const isSameSemester = (a: Semester, b: Semester) => a.season === b.season && a.year === b.year;
+
 /** «2026-10» → «октября» (для «Это все события октября») */
 export function formatMonthGenitive(key: string): string {
   const month = Number(key.split("-")[1]);

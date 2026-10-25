@@ -1,0 +1,37 @@
+.item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--font-sans, system-ui, sans-serif);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--color-primary-soft, #e8ecfc);
+  color: var(--color-primary, #2854e8);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--color-text, #20231f);
+}
+
+.description {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-text-muted, #71756f);
+}

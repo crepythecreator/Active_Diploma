@@ -84,7 +84,7 @@ export function EventsCatalogHeader({
             <h1 id="events-catalog-title" className={styles.title}>
               Мероприятия
             </h1>
-            <p className={styles.lead}>Найди своих. Попробуй новое. Стань частью кампуса.</p>
+            <p className={styles.lead}>Найди своих. Попробуй новое. Стань частью университета.</p>
           </div>
 
           <div className={styles.promo} aria-hidden="true">
@@ -130,7 +130,7 @@ export function EventsCatalogHeader({
 
         <div className={styles.results}>
           <div className={styles.resultsHead}>
-            <h2 className={styles.resultsTitle}>Скоро в кампусе</h2>
+            <h2 className={styles.resultsTitle}>Скоро в университете</h2>
             <span className={styles.count} aria-live="polite">
               {resultsCount} {plural(resultsCount, ["событие", "события", "событий"])}
             </span>

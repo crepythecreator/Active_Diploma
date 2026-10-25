@@ -16,6 +16,8 @@ export interface ParticipationHistoryProps {
   defaultExpanded?: boolean;
   /** Максимальная высота развёрнутого списка, px; дальше — прокрутка внутри карточки */
   maxListHeight?: number;
+  /** Текст, когда записей нет */
+  emptyText?: string;
   className?: string;
 }
 
@@ -30,6 +32,7 @@ export function ParticipationHistory({
   onExpand,
   defaultExpanded = false,
   maxListHeight = 720,
+  emptyText = "Здесь появятся мероприятия, в которых ты участвуешь",
   className,
 }: ParticipationHistoryProps) {
   const [expanded, setExpanded] = useState(defaultExpanded);
@@ -103,7 +106,7 @@ export function ParticipationHistory({
       </div>
 
       {items.length === 0 ? (
-        <div className={styles.empty}>Вы пока не участвовали в мероприятиях</div>
+        <div className={styles.empty}>{emptyText}</div>
       ) : (
         <div className={[styles.frame, scrollable && !atEnd && styles.fade].filter(Boolean).join(" ")}>
           <div

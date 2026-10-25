@@ -19,3 +19,7 @@ export { CloseIcon } from "./CloseIcon";
 export { SparkleIcon } from "./SparkleIcon";
 export { EyeIcon } from "./EyeIcon";
 export { EyeOffIcon } from "./EyeOffIcon";
+export { SlidersIcon } from "./SlidersIcon";
+export { FlagIcon } from "./FlagIcon";
+export { HeartHandIcon } from "./HeartHandIcon";
+export { FlameIcon } from "./FlameIcon";

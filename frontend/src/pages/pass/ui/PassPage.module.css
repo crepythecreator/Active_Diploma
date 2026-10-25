@@ -1,20 +1,151 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: 40px;
+  gap: 24px;
 }
 
-.section {
-  display: flex;
-  flex-direction: column;
+/* «Настройки профиля»: на ПК — белая кнопка с обводкой, на телефоне — синяя ссылка с иконкой */
+.settings {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 19px;
+  border: 1px solid var(--color-border, #dedfd8);
+  border-radius: 8px;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--color-text, #20231f);
+}
+
+.settings svg {
+  display: none;
+}
+
+.settings:hover {
+  border-color: #c9cac2;
+}
+
+.settings:focus-visible {
+  outline: 2px solid var(--color-primary, #2854e8);
+  outline-offset: 2px;
+}
+
+/* Телефон и планшет: одна колонка в порядке макета для телефона */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "pass"
+    "summary"
+    "next"
+    "history"
+    "portfolio"
+    "achievements"
+    "support";
   gap: 16px;
 }
 
-.title {
+.pass {
+  grid-area: pass;
+}
+
+.summary {
+  grid-area: summary;
+}
+
+.next {
+  grid-area: next;
+}
+
+.history {
+  grid-area: history;
+  margin-top: 12px;
+}
+
+.portfolio {
+  grid-area: portfolio;
+  margin-top: 12px;
+}
+
+.achievements {
+  grid-area: achievements;
+  margin-top: 8px;
+}
+
+.support {
+  grid-area: support;
   margin: 0;
-  font-size: 24px;
-  font-weight: 600;
-  line-height: 30px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-text-muted, #71756f);
+}
+
+.support a {
+  color: var(--color-primary, #2854e8);
+  text-decoration: none;
+}
+
+.support a:hover {
+  text-decoration: underline;
+}
+
+/*
+ * ПК: пропуску нужно от 640px (иначе он в телефонном виде): 640 + 24 + 464 + 2 × 64 ≈ 1280.
+ * Слева — пропуск, история, портфолио; справа — итоги, «Ты в списке», достижения, подсказка.
+ * Пустая строка 1fr забирает лишнюю высоту, если история выше правой колонки, — правые блоки не растягиваются.
+ */
+@media (min-width: 1281px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr) 464px;
+    grid-template-rows: auto auto auto auto 1fr auto;
+    grid-template-areas:
+      "pass      summary"
+      "history   next"
+      "history   achievements"
+      "history   support"
+      "history   ."
+      "portfolio .";
+    gap: 24px;
+  }
+
+  .history,
+  .next {
+    align-self: start;
+    margin-top: 16px;
+  }
+
+  .achievements {
+    margin-top: 0;
+  }
+
+  .portfolio {
+    margin-top: 4px;
+  }
+
+  .support {
+    margin-top: 2px;
+  }
+}
+
+@media (max-width: 640px) {
+  .page {
+    gap: 20px;
+  }
+
+  .settings {
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-primary, #2854e8);
+  }
+
+  .settings svg {
+    display: block;
+  }
 }
 
 .state {

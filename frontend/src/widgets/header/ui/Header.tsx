@@ -30,7 +30,7 @@ const DEFAULT_TABS: HeaderTab[] = [
 
 /**
  * Шапка приложения. ПК: логотип | вкладки по центру | колокольчик, профиль.
- * Планшет и телефон (≤1024px): логотип и действия в первой строке, вкладки на всю ширину во второй.
+ * Планшет и телефон (≤1140px): логотип и действия в первой строке, вкладки на всю ширину во второй.
  * Телефон (≤640px): дополнительно скрываются имя и стрелка (см. HeaderActions).
  */
 export function Header({
@@ -40,7 +40,7 @@ export function Header({
   notifications,
   loginHref = "/login",
 }: HeaderProps) {
-  const compact = useMediaQuery("(max-width: 1024px)");
+  const compact = useMediaQuery("(max-width: 1140px)");
 
   return (
     <header className={styles.header}>

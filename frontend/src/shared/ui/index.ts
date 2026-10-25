@@ -29,3 +29,5 @@ export { FormCard } from "./FormCard";
 export type { FormCardProps } from "./FormCard";
 export { PageLoader } from "./PageLoader";
 export type { PageLoaderProps } from "./PageLoader";
+export { PageTitle } from "./PageTitle";
+export type { PageTitleProps } from "./PageTitle";

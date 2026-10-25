@@ -211,7 +211,7 @@
   color: #fff;
 }
 
-/* ---------- ПК ---------- */
+/* ---------- ПК: высота карточки 386px (верх 264 + низ 122) ---------- */
 @container (min-width: 640px) {
   /* переменные — на .card: @container не меняет стили самого контейнера (.root) */
   .card {
@@ -226,11 +226,11 @@
       "avatar  name    stats"
       "avatar  details stats";
     column-gap: 32px;
-    padding-bottom: 36px;
+    padding: 32px var(--pass-pad);
   }
 
   .org {
-    margin-bottom: 26px;
+    margin-bottom: 20px;
     font-size: 15px;
     line-height: 20px;
   }
@@ -243,11 +243,11 @@
   }
 
   .avatar {
-    width: 164px;
+    width: 128px;
   }
 
   .initials {
-    font-size: 44px;
+    font-size: 36px;
   }
 
   .name {
@@ -271,7 +271,7 @@
 
   .bottom {
     align-items: center;
-    padding: 56px var(--pass-pad) 56px;
+    padding: 30px var(--pass-pad);
   }
 
   .passValue {

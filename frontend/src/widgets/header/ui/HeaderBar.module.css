@@ -1,6 +1,5 @@
 .header {
   --header-height: 88px;
-  --header-pad: clamp(16px, 5vw, 88px);
 
   position: sticky;
   top: 0;
@@ -20,7 +19,7 @@
   grid-template-areas: "logo nav actions";
   align-items: center;
   height: var(--header-height);
-  padding: 0 var(--header-pad);
+  padding: 0 var(--page-gutter, 64px);
 }
 
 .logo {
@@ -55,9 +54,12 @@
   margin-bottom: -1px;
 }
 
+/* Может сужаться: при нехватке места сокращается имя пользователя (см. Header.module.css) */
 .actions {
   grid-area: actions;
   justify-self: end;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .login {
@@ -79,9 +81,10 @@
 }
 
 /* Планшет и телефон: две строки, вкладки на всю ширину */
-@media (max-width: 1024px) {
+/* 1140px: при отступах 64px уже не помещаются логотип, вкладки по центру и имя целиком */
+@media (max-width: 1140px) {
   .inner {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: auto minmax(0, 1fr);
     grid-template-rows: 80px auto;
     grid-template-areas:
       "logo actions"

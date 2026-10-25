@@ -14,7 +14,7 @@ const inDays = (days: number, hours: number) => {
 
 const EVENT: EventCardData = {
   id: "e1",
-  title: "Кампус, который мы создаём",
+  title: "Университет, который мы создаём",
   description: "Воркшоп о том, как сделать университет удобнее. Соберём идеи и превратим лучшие в реальные проекты.",
   coverUrl: cover,
   startsAt: inDays(10, 16),

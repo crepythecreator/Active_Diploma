@@ -1,0 +1,107 @@
+.card {
+  position: relative;
+  container-type: inline-size;
+  box-sizing: border-box;
+  padding: 24px;
+  border-radius: 16px;
+  background: var(--color-primary-soft, #e8ecfc);
+  font-family: var(--font-sans, system-ui, sans-serif);
+  color: var(--color-text, #20231f);
+  transition: box-shadow 0.15s;
+}
+
+.card:has(.link:hover) {
+  box-shadow: 0 0 0 1px var(--color-primary, #2854e8);
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 14px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--color-primary, #2854e8);
+}
+
+.arrow {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  color: var(--color-primary, #2854e8);
+}
+
+.title {
+  margin: 28px 0 0;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 35px;
+}
+
+.link {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Вся карточка кликабельна */
+.link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.link:focus-visible {
+  outline: none;
+}
+
+.card:has(.link:focus-visible) {
+  outline: 2px solid var(--color-primary, #2854e8);
+  outline-offset: 2px;
+}
+
+.when {
+  margin: 14px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.where {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-text-muted, #71756f);
+}
+
+.note {
+  display: -webkit-box;
+  margin: 18px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid rgb(40 84 232 / 15%);
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-primary, #2854e8);
+}
+
+.note a {
+  color: inherit;
+  font-weight: 600;
+}
+
+.emptyTitle {
+  margin: 14px 0 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+}
+
+@container (width < 400px) {
+  .title {
+    margin-top: 22px;
+    font-size: 24px;
+    line-height: 31px;
+  }
+}

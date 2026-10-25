@@ -11,10 +11,13 @@ export {
   formatMonthKey,
   formatRelative,
   formatTimeRange,
+  isSameSemester,
+  semesterOf,
   monthOptions,
   monthRange,
   seasonOf,
   toMonthKey,
 } from "./date";
+export type { Semester } from "./date";
 export { useMediaQuery } from "./useMediaQuery";
 export { useAppDispatch, useAppSelector } from "./store";

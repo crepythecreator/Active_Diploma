@@ -1,0 +1,89 @@
+.root {
+  container-type: inline-size;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  color: var(--color-text, #20231f);
+}
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.title {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 32px;
+}
+
+.total {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-text-muted, #71756f);
+}
+
+.periods {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+/* Выбранный период — голубая метка, остальные — просто текст */
+.period {
+  height: 25px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--color-text-muted, #71756f);
+  cursor: pointer;
+}
+
+.period:hover:not(.periodActive) {
+  color: var(--color-text, #20231f);
+}
+
+.periodActive {
+  background: var(--color-primary-soft, #e8ecfc);
+  font-weight: 600;
+  color: var(--color-primary, #2854e8);
+  cursor: default;
+}
+
+.period:focus-visible {
+  outline: 2px solid var(--color-primary, #2854e8);
+  outline-offset: 2px;
+}
+
+@container (min-width: 560px) {
+  .layout {
+    gap: 18px;
+  }
+
+  .header {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .title {
+    font-size: 30px;
+    line-height: 36px;
+  }
+
+  .periods {
+    margin-bottom: 10px;
+  }
+}

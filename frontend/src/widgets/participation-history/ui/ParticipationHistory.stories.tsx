@@ -5,7 +5,7 @@ import { ParticipationHistory } from "./ParticipationHistory";
 
 const ITEMS: ParticipationItem[] = [
   { id: "1", date: "2026-10-14", title: "День донора", role: "Волонтёр", place: "Медицинский центр", status: "ATTENDED", points: 60 },
-  { id: "2", date: "2026-10-09", title: "Медиалаб: рассказываем о кампусе", role: "Участник", place: "Медиацентр", status: "ATTENDED", points: 30 },
+  { id: "2", date: "2026-10-09", title: "Медиалаб: рассказываем об университете", role: "Участник", place: "Медиацентр", status: "ATTENDED", points: 30 },
   { id: "3", date: "2026-10-03", title: "Осенний субботник", role: "Волонтёр", place: "Университетский парк", status: "ATTENDED", points: 50 },
   { id: "4", date: "2026-09-25", title: "Посвящение в студенты", role: "Организатор", place: "Большой зал", status: "ATTENDED", points: 100 },
   { id: "5", date: "2026-09-18", title: "Ярмарка студенческих объединений", role: "Участник", place: "Главный корпус", status: "ATTENDED", points: 30 },

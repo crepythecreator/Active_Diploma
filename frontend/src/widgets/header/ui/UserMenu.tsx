@@ -37,6 +37,7 @@ export function UserMenu({ firstName, lastName, photoUrl, subtitle, onLogout }: 
       onOpenChange={setOpen}
       label="Меню профиля"
       kind="menu"
+      className={styles.userPopover}
       width={260}
       trigger={(props) => (
         <button type="button" className={styles.userButton} aria-label={`Меню профиля: ${fullName}`} {...props}>

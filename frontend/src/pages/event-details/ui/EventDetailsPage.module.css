@@ -9,7 +9,7 @@
 
 @media (max-width: 640px) {
   .page {
-    margin: -24px calc(-1 * clamp(16px, 5vw, 88px)) 0;
+    margin: -24px calc(-1 * var(--page-gutter, 20px)) 0;
     border: 0;
     border-radius: 0;
   }

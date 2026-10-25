@@ -17,6 +17,15 @@
   --color-page: #f4f3ef;
   --color-navy: #1c2865;
   --color-primary-soft: #e8ecfc;
+
+  /* Боковые отступы страницы: шапка, контент, подвал */
+  --page-gutter: 64px;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --page-gutter: 20px;
+  }
 }
 
 body {

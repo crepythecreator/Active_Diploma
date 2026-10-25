@@ -23,7 +23,9 @@ export interface RegistrationDto {
   event: {
     id: string;
     title: string;
+    description: string;
     startsAt: string;
+    endsAt: string;
     location: string | null;
     points: number;
   };

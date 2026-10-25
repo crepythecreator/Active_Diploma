@@ -1,0 +1,76 @@
+.root {
+  container-type: inline-size;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  color: var(--color-text, #20231f);
+}
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted, #71756f);
+}
+
+.title {
+  margin: 0;
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.description {
+  margin: 0;
+  font-size: 15px;
+  line-height: 21px;
+  color: var(--color-text-muted, #71756f);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@container (min-width: 720px) {
+  .layout {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+  }
+
+  .text {
+    gap: 0;
+  }
+
+  .title {
+    margin-top: 12px;
+    font-size: 56px;
+  }
+
+  .description {
+    margin-top: 12px;
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  .actions {
+    flex-shrink: 0;
+  }
+}

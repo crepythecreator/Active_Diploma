@@ -12,7 +12,7 @@
   width: 100%;
   max-width: var(--page-max-width, 1440px);
   margin: 0 auto;
-  padding: 40px clamp(16px, 5vw, 88px) 64px;
+  padding: 40px var(--page-gutter, 64px) 64px;
 }
 
 @media (max-width: 640px) {

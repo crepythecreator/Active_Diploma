@@ -1,2 +1,2 @@
 export { profileApi, useGetProfileQuery, useUpdateProfileMutation } from "./api/profileApi";
-export type { Profile, ProfileUpdate, StudentProfile, OrganizerProfile } from "./model/types";
+export type { ActivistLevel, Profile, ProfileUpdate, StudentProfile, OrganizerProfile } from "./model/types";

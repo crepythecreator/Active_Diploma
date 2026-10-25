@@ -1,4 +1,6 @@
 import { AppDataSource } from "../config/data-source";
+import { ACTIVIST_LEVELS, levelOf, type ActivistLevel } from "../config/levels";
+import { EventRegistration, RegistrationStatus } from "../models/EventRegistration";
 import { HttpError } from "../middleware/error";
 import { OrganizerProfile } from "../models/OrganizerProfile";
 import { StudentProfile } from "../models/StudentProfile";
@@ -14,20 +16,73 @@ export interface ProfileDto {
   firstName: string;
   lastName: string;
   roles: Role[];
-  studentProfile: { course: number; groupName: string; points: number } | null;
+  studentProfile: StudentProfileDto | null;
   organizerProfile: { department: string } | null;
 }
 
-const toProfile = (user: User): ProfileDto => ({
+/** number — порядковый номер уровня с 1 («Активист · уровень 3») */
+type LevelDto = Pick<ActivistLevel, "name" | "minPoints"> & { number: number };
+
+export interface StudentProfileDto {
+  course: number;
+  groupName: string;
+  points: number;
+  /** Посещённые мероприятия (ATTENDED) */
+  eventsCount: number;
+  /** Часы участия по посещённым мероприятиям, с точностью до 0,1 */
+  helpHours: number;
+  level: LevelDto;
+  /** null — максимальный уровень */
+  nextLevel: LevelDto | null;
+}
+
+const HOUR_MS = 60 * 60 * 1000;
+// Многодневное мероприятие не считаем сутками напролёт: не больше 8 часов на каждый день
+const MAX_HOURS_PER_DAY = 8;
+
+/** Часы одного мероприятия: длительность, но не больше 8 ч на каждые начатые сутки */
+function participationHours(startsAt: Date, endsAt: Date): number {
+  const hours = Math.max(0, endsAt.getTime() - startsAt.getTime()) / HOUR_MS;
+  return Math.min(hours, Math.ceil(hours / 24) * MAX_HOURS_PER_DAY);
+}
+
+/** Сколько мероприятий посещено и сколько часов это заняло */
+async function attendanceStats(userId: string): Promise<{ eventsCount: number; helpHours: number }> {
+  const attended = await AppDataSource.getRepository(EventRegistration).find({
+    where: { user: { id: userId }, status: RegistrationStatus.ATTENDED },
+    relations: { event: true },
+    select: { id: true, event: { id: true, startsAt: true, endsAt: true } },
+  });
+  const hours = attended.reduce((sum, r) => sum + participationHours(r.event.startsAt, r.event.endsAt), 0);
+  return { eventsCount: attended.length, helpHours: Math.round(hours * 10) / 10 };
+}
+
+const pickLevel = (level: ActivistLevel): LevelDto => ({
+  name: level.name,
+  minPoints: level.minPoints,
+  number: ACTIVIST_LEVELS.indexOf(level) + 1,
+});
+
+async function toStudentProfile(userId: string, profile: StudentProfile): Promise<StudentProfileDto> {
+  const { level, nextLevel } = levelOf(profile.points);
+  return {
+    course: profile.course,
+    groupName: profile.groupName,
+    points: profile.points,
+    ...(await attendanceStats(userId)),
+    level: pickLevel(level),
+    nextLevel: nextLevel && pickLevel(nextLevel),
+  };
+}
+
+const toProfile = async (user: User): Promise<ProfileDto> => ({
   id: user.id,
   email: user.email,
   login: user.login,
   firstName: user.firstName,
   lastName: user.lastName,
   roles: user.roles,
-  studentProfile: user.studentProfile
-    ? { course: user.studentProfile.course, groupName: user.studentProfile.groupName, points: user.studentProfile.points }
-    : null,
+  studentProfile: user.studentProfile ? await toStudentProfile(user.id, user.studentProfile) : null,
   organizerProfile: user.organizerProfile ? { department: user.organizerProfile.department } : null,
 });
 

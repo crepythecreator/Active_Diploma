@@ -4,6 +4,7 @@
   display: flex;
   align-items: center;
   gap: 16px;
+  min-width: 0;
   font-family: var(--font-sans, system-ui, sans-serif);
 }
 
@@ -111,10 +112,17 @@
 }
 
 /* ---------- Пользователь ---------- */
+/* Обёртка-Popover кнопки профиля: даёт имени сжаться */
+.userPopover {
+  min-width: 0;
+}
+
 .userButton {
   display: inline-flex;
   align-items: center;
   gap: 14px;
+  min-width: 0;
+  max-width: 100%;
   padding: 4px 8px 4px 4px;
   border: 0;
   border-radius: 999px;
@@ -135,11 +143,21 @@
   outline-offset: 2px;
 }
 
+/* Не хватает места (длинное имя, узкий экран) — многоточие; полное имя есть в aria-label и в меню */
 .userName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 18px;
   font-weight: 600;
   line-height: 24px;
   white-space: nowrap;
+}
+
+.avatar,
+.chevron,
+.separator {
+  flex-shrink: 0;
 }
 
 .chevron {

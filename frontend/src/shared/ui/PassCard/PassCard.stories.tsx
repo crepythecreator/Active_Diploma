@@ -37,7 +37,7 @@ const organizer = {
   firstName: "Елена",
   lastName: "Волкова",
   badge: "Организатор событий",
-  details: ["Студсовет × Центр развития кампуса", "campus@severuni.ru"],
+  details: ["Студсовет × Центр развития университета", "campus@severuni.ru"],
   stats: [
     { label: "Роль", value: "Координатор" },
     { label: "Сезон", value: "Осень 2026" },

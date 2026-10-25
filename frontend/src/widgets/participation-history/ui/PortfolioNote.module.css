@@ -1,0 +1,95 @@
+.root {
+  container-type: inline-size;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  color: var(--color-text, #20231f);
+}
+
+/* Узкий: текст, под ним кнопка во всю ширину; иконки нет */
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.icon {
+  display: none;
+}
+
+.title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.description {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-text-muted, #71756f);
+}
+
+.download {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 48px;
+  border: 1px solid var(--color-border, #dedfd8);
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-primary, #2854e8);
+  cursor: pointer;
+}
+
+.download svg {
+  width: 14px;
+  height: 14px;
+}
+
+.download:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.download:focus-visible {
+  outline: 2px solid var(--color-primary, #2854e8);
+  outline-offset: 2px;
+}
+
+/* Широкий: иконка | текст | ссылка справа */
+@container (min-width: 560px) {
+  .layout {
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .icon {
+    display: block;
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    color: var(--color-primary, #2854e8);
+  }
+
+  .text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .title {
+    font-size: 14px;
+  }
+
+  .download {
+    height: auto;
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    font-size: 13px;
+  }
+}
