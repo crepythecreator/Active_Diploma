@@ -1,5 +1,6 @@
 import { plural } from "@/shared/lib";
 import { ProgressBar } from "@/shared/ui";
+import { formatSeatsLeft } from "../../model/participation";
 import styles from "./CapacityMeter.module.css";
 
 export interface CapacityMeterProps {
@@ -28,11 +29,7 @@ export function CapacityMeter({ registered, capacity, className }: CapacityMeter
   }
 
   const percent = capacity > 0 ? Math.min(100, Math.round((registered / capacity) * 100)) : 100;
-  const left = Math.max(0, capacity - registered);
-  const caption =
-    left === 0
-      ? "Мест нет"
-      : `Осталось ${left} ${plural(left, ["место", "места", "мест"])}`;
+  const caption = formatSeatsLeft(registered, capacity);
 
   return (
     <div className={classes}>

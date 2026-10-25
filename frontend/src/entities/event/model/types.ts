@@ -18,11 +18,29 @@ export interface EventDto {
   capacity: number | null;
   status: EventStatus;
   category: { id: string; name: string };
-  organizer: { id: string; firstName: string; lastName: string };
+  /** department — подразделение организатора (показывается вместо имени), email — для связи */
+  organizer: { id: string; firstName: string; lastName: string; department?: string | null; email?: string };
   /** Сколько записано (REGISTERED + ATTENDED) — для CapacityMeter */
   registeredCount: number;
   /** Статус записи текущего пользователя; null — не записан */
   myRegistrationStatus: "REGISTERED" | "ATTENDED" | "CANCELED" | null;
+
+  // Подробности — приходят в GET /events/:id (в списке доски их может не быть)
+  /** Заголовок блока описания: «Университет начинается с нас» */
+  tagline?: string | null;
+  /** Уточнение места: «2-й этаж · вход со стороны парка» */
+  locationDetails?: string | null;
+  program?: EventProgramItem[];
+  /** «Что нужно знать»: что взять с собой, условия участия; абзацы через пустую строку */
+  requirements?: string | null;
+}
+
+/** Пункт программы; время — «16:00» */
+export interface EventProgramItem {
+  start: string;
+  end: string;
+  title: string;
+  description?: string | null;
 }
 
 /** Фильтры доски (GET /events) */
@@ -50,4 +68,8 @@ export interface EventInput {
   points: number;
   capacity: number | null;
   categoryId: string;
+  tagline?: string | null;
+  locationDetails?: string | null;
+  program?: EventProgramItem[];
+  requirements?: string | null;
 }

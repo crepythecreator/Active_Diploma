@@ -1,0 +1,35 @@
+.label {
+  margin: 0 0 8px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 14px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted, #71756f);
+}
+
+.name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 21px;
+}
+
+.email {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-primary, #2854e8);
+  text-decoration: none;
+}
+
+.email:hover {
+  text-decoration: underline;
+}
+
+@container event-details (width < 720px) {
+  .name {
+    font-size: 17px;
+  }
+}

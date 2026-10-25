@@ -1,0 +1,33 @@
+.panel {
+  padding: 18px;
+  border-radius: 14px;
+  background: var(--color-page, #f4f3ef);
+}
+
+.title {
+  margin: 0 0 18px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.button {
+  margin-top: 20px;
+}
+
+.note {
+  margin: 14px 0 0;
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--color-text-muted, #71756f);
+}
+
+@container event-details (width < 720px) {
+  .panel {
+    padding: 16px;
+  }
+
+  .title {
+    font-size: 19px;
+  }
+}

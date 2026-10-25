@@ -1,5 +1,6 @@
 import { formatDayMonthLong, formatEventDateTime } from "@/shared/lib";
 import { ArrowUpRightIcon, Button, ButtonLink, CalendarIcon, CheckIcon, MapPinIcon, Tag } from "@/shared/ui";
+import { getParticipation, PARTICIPATION_LABEL } from "../../model/participation";
 import type { EventDto } from "../../model/types";
 import { CapacityMeter } from "../CapacityMeter";
 import styles from "./EventCard.module.css";
@@ -23,6 +24,8 @@ export interface EventCardProps {
   event: EventCardData;
   /** Страница/модалка события */
   detailsHref: string;
+  /** state ссылки «Подробнее» — например, открыть событие модалкой поверх доски */
+  detailsState?: unknown;
   /** Нажатие «Участвовать» (запись — фича event-register) */
   onParticipate?: (eventId: string) => void;
   /** Запрос записи выполняется */
@@ -30,28 +33,11 @@ export interface EventCardProps {
   className?: string;
 }
 
-type Participation = "available" | "registered" | "full" | "closed";
-
-/** Что можно сделать с событием прямо сейчас */
-function getParticipation(event: EventCardData, now = new Date()): Participation {
-  if (event.myRegistrationStatus === "REGISTERED" || event.myRegistrationStatus === "ATTENDED") return "registered";
-  if (new Date(event.startsAt) <= now) return "closed";
-  if (event.capacity !== null && event.registeredCount >= event.capacity) return "full";
-  return "available";
-}
-
-const LABEL: Record<Participation, string> = {
-  available: "Участвовать",
-  registered: "Вы записаны",
-  full: "Мест нет",
-  closed: "Запись закрыта",
-};
-
 /**
  * Карточка события на доске. Раскладка — по ширине самой карточки (container query, 720px):
  * широкая — обложка | описание | места и действия (высота 234px), узкая — вертикальная (570px).
  */
-export function EventCard({ event, detailsHref, onParticipate, participating = false, className }: EventCardProps) {
+export function EventCard({ event, detailsHref, detailsState, onParticipate, participating = false, className }: EventCardProps) {
   const participation = getParticipation(event);
 
   return (
@@ -88,15 +74,16 @@ export function EventCard({ event, detailsHref, onParticipate, participating = f
             <Button
               className={styles.participate}
               variant={participation === "available" ? "primary" : "outline"}
-              rightIcon={participation === "registered" ? <CheckIcon width={16} height={16} /> : undefined}
+              rightIcon={participation === "registered" || participation === "attended" ? <CheckIcon width={16} height={16} /> : undefined}
               disabled={participation !== "available" || participating}
               onClick={() => onParticipate?.(event.id)}
             >
-              {participating ? "Записываем…" : LABEL[participation]}
+              {participating ? "Записываем…" : PARTICIPATION_LABEL[participation]}
             </Button>
             <ButtonLink
               className={styles.details_link}
               to={detailsHref}
+              state={detailsState}
               variant="outline"
               rightIcon={<ArrowUpRightIcon />}
               aria-label={`Подробнее: ${event.title}`}

@@ -15,3 +15,5 @@ export { CalendarIcon } from "./CalendarIcon";
 export { MapPinIcon } from "./MapPinIcon";
 export { SortIcon } from "./SortIcon";
 export { RefreshIcon } from "./RefreshIcon";
+export { CloseIcon } from "./CloseIcon";
+export { SparkleIcon } from "./SparkleIcon";

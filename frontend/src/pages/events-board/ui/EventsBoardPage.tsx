@@ -2,7 +2,7 @@ import { EventCard, useGetEventsQuery } from "@/entities/event";
 import { useEventRegistration } from "@/features/event-register";
 import { categoriesOf, filterEvents, filtersChanged, selectEventsFilters } from "@/features/events-search";
 import { ALL_CATEGORIES, EventsCatalogHeader } from "@/widgets/events-filters";
-import { ROUTES } from "@/shared/config";
+import { eventPath, OPEN_AS_MODAL } from "@/shared/config";
 import {
   formatMonthGenitive,
   monthOptions,
@@ -86,7 +86,8 @@ export function EventsBoardPage() {
               <li key={event.id}>
                 <EventCard
                   event={event}
-                  detailsHref={`${ROUTES.events}/${event.id}`}
+                  detailsHref={eventPath(event.id)}
+                  detailsState={OPEN_AS_MODAL}
                   onParticipate={register}
                   participating={pendingEventId === event.id}
                 />

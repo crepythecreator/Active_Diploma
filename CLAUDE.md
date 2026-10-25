@@ -52,7 +52,7 @@ frontend/                   React + Vite + Feature-Sliced Design
                             organizer-events, event-editor, organizer-stats,
                             admin-users, admin-stats-groups, admin-stats-students
     widgets/                header (Header = логотип + NavTabs + HeaderActions = NotificationsBell + UserMenu), footer, sidebar, profile-student, profile-organizer,
-                            events-board, events-filters (EventsCatalogHeader), my-registrations, participation-history,
+                            events-board, events-filters (EventsCatalogHeader), event-details (EventDetails), my-registrations, participation-history,
                             organizer-events-tabs,
                             stats-charts, admin-users-table
     features/               auth-login, auth-register, auth-logout, events-search,
@@ -60,7 +60,7 @@ frontend/                   React + Vite + Feature-Sliced Design
                             event-register, event-cancel-registration, event-mark-attendance,
                             notification-read, user-roles-manage
     entities/               user, event, category, registration, notification, session
-    shared/                 api (клиент), config, lib, ui
+    shared/                 api (клиент), config, lib, ui, assets (картинки для историй Storybook)
 backend/                    Express, MVC
   Dockerfile, .env.example
   src/
@@ -89,7 +89,11 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 - Сегменты слайса: `ui/`, `model/`, `api/`; публичный API слайса — только через `index.ts`.
 - Алиасы: `@/pages/*`, `@/widgets/*`, `@/features/*`, `@/entities/*`, `@/shared/*`.
 - Роуты настраиваются в `src/app/router` (`createBrowserRouter`, страницы через `lazy`); адреса — `ROUTES`
-  из `@/shared/config`. `/` → `/pass`. Доступ по ролям — `ProtectedRoute` / `RoleRoute` (пока заглушки).
+  из `@/shared/config`. `/` → `/pass`.
+- Событие `/events/:id` (`app/router/EventsRoutes.tsx`): «Подробнее» на доске ведёт туда со state `OPEN_AS_MODAL` —
+  модалка поверх доски (доска не перемонтируется, закрытие — `navigate(-1)`); по прямой ссылке state нет —
+  отдельная страница. Обе — `pages/event-details`, содержимое — виджет `event-details`. Модалки — `Modal`
+  из shared/ui (нативный `<dialog>`; ≤640px — шторка снизу). Доступ по ролям — `ProtectedRoute` / `RoleRoute` (пока заглушки).
 - `RootLayout` (app/layouts) связывает шапку со store: `useMeQuery`, уведомления с опросом, logout.
 - API-клиент ходит на относительный `/api` (dev — прокси Vite, прод — nginx), CORS не нужен.
 
@@ -130,6 +134,9 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 - `OrganizerProfile` 1:1 User (department)
 - `Event` (title, description, location, format, onlineUrl, coverUrl, startsAt, endsAt, points,
   capacity, status, organizer, category)
+- У `Event` для подробной страницы: `tagline` (заголовок описания), `locationDetails` (этаж, вход),
+  `program` (jsonb: `{ start, end, title, description }[]`), `requirements` («Что нужно знать»);
+  в ответе API у организатора — `department` и `email`. Запись открыта до `startsAt`.
 - `Category` 1:N Event — направление мероприятия, у мероприятия ровно одна категория (обязательна)
 
 Категории — фиксированный справочник направлений (сид `backend/src/seeds/categories.ts`,
@@ -194,7 +201,7 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 
 ## Статус
 Frontend: store, роутер, шапка, подвал, главная (пропуск + история участия) и доска мероприятий
-(`/events`: один запрос на месяц, фильтры и сортировка на клиенте, «Обновить», запись через features/event-register) работают;
-страница/модалка события `/events/:id` и остальные страницы — заглушки. Backend: модели TypeORM описаны, остальное — заглушки.
+(`/events`: один запрос на месяц, фильтры и сортировка на клиенте, «Обновить», запись через features/event-register)
+и событие `/events/:id` (модалка с доски / страница по ссылке) работают; остальные страницы — заглушки. Backend: модели TypeORM описаны, остальное — заглушки.
 Дальше: первая миграция → app.ts/server.ts → auth → профили → мероприятия → записи и баллы →
 уведомления и автозавершение → статистика → админка.

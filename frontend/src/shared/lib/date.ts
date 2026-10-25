@@ -1,3 +1,5 @@
+import { plural } from "./plural";
+
 const MONTHS_SHORT = ["янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
 
 /** «14 окт», «09 окт» — день двумя цифрами и короткий месяц без точки */
@@ -50,6 +52,42 @@ export function formatEventDateTime(start: Date | string, end: Date | string): s
   const head = `${formatDayMonthLong(s)}, ${WEEKDAYS_SHORT[s.getDay()]}`;
   if (s.toDateString() === e.toDateString()) return `${head} · ${hhmm(s)}–${hhmm(e)}`;
   return `${head} · ${hhmm(s)} – ${formatDayMonthLong(e)}, ${hhmm(e)}`;
+}
+
+const WEEKDAYS_LONG = ["воскресенье", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота"];
+
+/** «24 октября 2026, суббота» */
+export function formatFullDate(value: Date | string): string {
+  const d = toDate(value);
+  return `${formatDayMonthLong(d)} ${d.getFullYear()}, ${WEEKDAYS_LONG[d.getDay()]}`;
+}
+
+/** «24 октября, 16:00» */
+export function formatDayMonthTime(value: Date | string): string {
+  const d = toDate(value);
+  return `${formatDayMonthLong(d)}, ${hhmm(d)}`;
+}
+
+/** «16:00–19:00»; если конец в другой день — «10:00 – 28 октября, 18:00» */
+export function formatTimeRange(start: Date | string, end: Date | string): string {
+  const s = toDate(start);
+  const e = toDate(end);
+  if (s.toDateString() === e.toDateString()) return `${hhmm(s)}–${hhmm(e)}`;
+  return `${hhmm(s)} – ${formatDayMonthTime(e)}`;
+}
+
+/** Длительность: «45 мин», «3 часа», «1 ч 30 мин», «2 дня» */
+export function formatDuration(start: Date | string, end: Date | string): string {
+  const minutes = Math.max(0, Math.round((toDate(end).getTime() - toDate(start).getTime()) / 60000));
+  if (minutes >= 24 * 60) {
+    const days = Math.round(minutes / (24 * 60));
+    return `${days} ${plural(days, ["день", "дня", "дней"])}`;
+  }
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) return `${rest} мин`;
+  if (rest === 0) return `${hours} ${plural(hours, ["час", "часа", "часов"])}`;
+  return `${hours} ч ${rest} мин`;
 }
 
 const MONTHS_NOMINATIVE = [

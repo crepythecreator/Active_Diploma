@@ -21,3 +21,5 @@ export type { FieldSize, InputProps, SelectOption, SelectProps, TextareaProps } 
 export { Tag } from "./Tag";
 export { Chip, ChipGroup } from "./Chip";
 export type { ChipGroupProps, ChipProps } from "./Chip";
+export { Modal } from "./Modal";
+export type { ModalProps } from "./Modal";

@@ -19,6 +19,14 @@ export enum EventStatus {
   COMPLETED = "COMPLETED", // завершён автоматически по endsAt (см. services/scheduler)
 }
 
+/** Пункт программы; время — «16:00» */
+export interface EventProgramItem {
+  start: string;
+  end: string;
+  title: string;
+  description?: string | null;
+}
+
 export enum EventFormat {
   OFFLINE = "OFFLINE",
   ONLINE = "ONLINE",
@@ -41,8 +49,24 @@ export class Event {
   @Column({ type: "text" })
   description!: string;
 
+  // Заголовок блока описания на странице события («Университет начинается с нас»)
+  @Column({ type: "varchar", length: 200, nullable: true })
+  tagline!: string | null;
+
   @Column({ type: "varchar", length: 255, nullable: true })
   location!: string | null;
+
+  // Уточнение места: «2-й этаж · вход со стороны парка»
+  @Column({ type: "varchar", length: 255, nullable: true })
+  locationDetails!: string | null;
+
+  // Программа по времени; порядок — как ввёл организатор
+  @Column({ type: "jsonb", default: () => "'[]'" })
+  program!: EventProgramItem[];
+
+  // «Что нужно знать»: что взять с собой, условия участия
+  @Column({ type: "text", nullable: true })
+  requirements!: string | null;
 
   @Column({ type: "timestamptz" })
   startsAt!: Date;

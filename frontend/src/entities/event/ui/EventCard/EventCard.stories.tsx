@@ -1,7 +1,7 @@
 import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { MemoryRouter } from "react-router-dom";
-import cover from "./story-cover.jpg";
+import cover from "@/shared/assets/story-cover.jpg";
 import { EventCard, type EventCardData } from "./EventCard";
 
 // Даты в будущем относительно «сейчас», чтобы запись была открыта
