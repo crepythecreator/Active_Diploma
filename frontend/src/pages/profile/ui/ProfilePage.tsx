@@ -1,15 +1,14 @@
 import { Link } from "react-router-dom";
 import type { Profile } from "@/entities/user";
 import { useGetProfileQuery } from "@/entities/user";
-import { toParticipationItem, useGetMyRegistrationsQuery, type RegistrationDto } from "@/entities/registration";
+import { toParticipationItem, useGetMyRegistrationsQuery } from "@/entities/registration";
 import { AchievementsCard } from "@/widgets/achievements";
 import { ActivitySummary } from "@/widgets/activity-summary";
 import { ParticipationOverview, PortfolioNote } from "@/widgets/participation-history";
-import { UpcomingEventCard, type UpcomingEvent } from "@/widgets/upcoming-event";
-import { ORGANIZATION_NAME, ROUTES, SUPPORT_URL } from "@/shared/config";
+import { ORGANIZATION_NAME, ROUTES } from "@/shared/config";
 import { academicYear, seasonOf } from "@/shared/lib";
 import { Button, PageTitle, PassCard, SlidersIcon, type PassCardProps } from "@/shared/ui";
-import styles from "./PassPage.module.css";
+import styles from "./ProfilePage.module.css";
 
 /** Номер пропуска из id пользователя: «024 081». Временное решение — отдельного поля в модели нет */
 const passNumber = (id: string) => {
@@ -48,28 +47,20 @@ function toPassCard(profile: Profile): PassCardProps {
   };
 }
 
-/** Ближайшее мероприятие, на которое студент записан и которое ещё не началось */
-function nextRegistration(registrations: RegistrationDto[], now: Date): UpcomingEvent | null {
-  const upcoming = registrations
-    .filter((r) => r.status === "REGISTERED" && new Date(r.event.startsAt) > now)
-    .sort((a, b) => a.event.startsAt.localeCompare(b.event.startsAt))[0];
-  return upcoming ? upcoming.event : null;
-}
-
 /**
- * Пропуск активиста. ПК (>1280px): слева пропуск, история и портфолио; справа итоги, ближайшее мероприятие,
- * достижения и подсказка. Уже — одна колонка в порядке макета для телефона.
+ * Профиль: пропуск активиста, итоги активности, история участия, достижения и портфолио.
+ * Предстоящие записи с отменой — на странице «Мои записи» (история есть и там).
+ * ПК (>1280px): пропуск | итоги, ниже история | достижения, под историей портфолио; уже — одна колонка.
  */
-export function PassPage() {
+export function ProfilePage() {
   const profile = useGetProfileQuery();
-  const student = profile.data?.studentProfile;
-  const registrations = useGetMyRegistrationsQuery(undefined, { skip: !student });
+  const registrations = useGetMyRegistrationsQuery(undefined, { skip: !profile.data?.studentProfile });
   const season = seasonOf();
 
   const header = (
     <PageTitle
       eyebrow={`Личный кабинет / ${season.name} ${season.year}`}
-      title="Карта / пропуск активиста"
+      title="Пропуск активиста"
       description="Твой вклад в жизнь университета — в одном месте."
       actions={
         <Link to={ROUTES.settings} className={styles.settings}>
@@ -93,6 +84,7 @@ export function PassPage() {
     );
   }
 
+  const student = profile.data.studentProfile;
   const passCard = <PassCard className={styles.pass} {...toPassCard(profile.data)} />;
 
   // Организатор без профиля студента — только пропуск
@@ -105,10 +97,9 @@ export function PassPage() {
     );
   }
 
+  // История — только начавшиеся мероприятия (будущие записи — в «Моих записях»)
   const now = new Date();
-  const all = registrations.data ?? [];
-  // «Здесь ты уже был» — только начавшиеся; будущие записи — в «Ты в списке»
-  const past = all
+  const past = (registrations.data ?? [])
     .filter((r) => new Date(r.event.startsAt) <= now)
     .map(toParticipationItem)
     .sort((a, b) => b.date.localeCompare(a.date));
@@ -127,22 +118,14 @@ export function PassPage() {
           points={student.points}
           nextLevel={student.nextLevel}
         />
-
         {registrations.isLoading ? (
           <p className={[styles.state, styles.history].join(" ")}>Загрузка истории…</p>
         ) : (
-          <>
-            <UpcomingEventCard className={styles.next} event={nextRegistration(all, now)} />
-            <ParticipationOverview className={styles.history} items={past} now={now} />
-          </>
+          <ParticipationOverview className={styles.history} items={past} now={now} />
         )}
-
-        <PortfolioNote className={styles.portfolio} />
         {/* Логики достижений пока нет — список пуст, карточка показывает «Достижений ещё нет» */}
         <AchievementsCard className={styles.achievements} items={[]} />
-        <p className={styles.support}>
-          Не хватает события в истории? <a href={SUPPORT_URL}>Напиши в студсовет</a> — поможем подтвердить участие.
-        </p>
+        <PortfolioNote className={styles.portfolio} />
       </div>
     </div>
   );

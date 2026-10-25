@@ -39,13 +39,26 @@ export const router = createBrowserRouter([
           {
             Component: RootLayout,
             children: [
-              { index: true, element: <Navigate to={ROUTES.pass} replace /> },
-              { path: ROUTES.pass, lazy: () => import("@/pages/pass").then((m) => ({ Component: m.PassPage })) },
+              // Главная — доска мероприятий; старый адрес пропуска ведёт в профиль
+              { index: true, element: <Navigate to={ROUTES.events} replace /> },
+              { path: ROUTES.pass, element: <Navigate to={ROUTES.profile} replace /> },
+              { path: ROUTES.profile, lazy: () => import("@/pages/profile").then((m) => ({ Component: m.ProfilePage })) },
               // Доска и событие (модалкой поверх доски или отдельной страницей) — см. EventsRoutes
               {
                 path: ROUTES.events,
                 Component: EventsSection,
                 children: [{ path: ":id", Component: EventDetailsRoute }],
+              },
+
+              // Студенты: свои записи и история участия
+              {
+                element: <RoleRoute roles={["STUDENT"]} />,
+                children: [
+                  {
+                    path: ROUTES.registrations,
+                    lazy: () => import("@/pages/my-registrations").then((m) => ({ Component: m.MyRegistrationsPage })),
+                  },
+                ],
               },
 
               // Организаторы: свои мероприятия, редактор, статистика (organizer-events, event-editor, organizer-stats)

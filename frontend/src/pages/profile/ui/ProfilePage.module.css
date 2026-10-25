@@ -33,18 +33,16 @@
   outline-offset: 2px;
 }
 
-/* Телефон и планшет: одна колонка в порядке макета для телефона */
+/* Телефон и планшет: одна колонка */
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
     "pass"
     "summary"
-    "next"
     "history"
     "portfolio"
-    "achievements"
-    "support";
+    "achievements";
   gap: 16px;
 }
 
@@ -54,10 +52,6 @@
 
 .summary {
   grid-area: summary;
-}
-
-.next {
-  grid-area: next;
 }
 
 .history {
@@ -75,58 +69,31 @@
   margin-top: 8px;
 }
 
-.support {
-  grid-area: support;
-  margin: 0;
-  font-size: 13px;
-  line-height: 18px;
-  color: var(--color-text-muted, #71756f);
-}
-
-.support a {
-  color: var(--color-primary, #2854e8);
-  text-decoration: none;
-}
-
-.support a:hover {
-  text-decoration: underline;
-}
-
 /*
  * ПК: пропуску нужно от 640px (иначе он в телефонном виде): 640 + 24 + 464 + 2 × 64 ≈ 1280.
- * Слева — пропуск, история, портфолио; справа — итоги, «Ты в списке», достижения, подсказка.
- * Пустая строка 1fr забирает лишнюю высоту, если история выше правой колонки, — правые блоки не растягиваются.
+ * Слева пропуск, история и портфолио; справа итоги и достижения.
+ * Пустая строка 1fr забирает лишнюю высоту, если история выше правой колонки.
  */
 @media (min-width: 1281px) {
   .grid {
     grid-template-columns: minmax(0, 1fr) 464px;
-    grid-template-rows: auto auto auto auto 1fr auto;
+    grid-template-rows: auto auto 1fr auto;
     grid-template-areas:
       "pass      summary"
-      "history   next"
       "history   achievements"
-      "history   support"
       "history   ."
       "portfolio .";
     gap: 24px;
   }
 
   .history,
-  .next {
+  .achievements {
     align-self: start;
     margin-top: 16px;
   }
 
-  .achievements {
-    margin-top: 0;
-  }
-
   .portfolio {
     margin-top: 4px;
-  }
-
-  .support {
-    margin-top: 2px;
   }
 }
 

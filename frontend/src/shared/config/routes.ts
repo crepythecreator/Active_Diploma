@@ -1,8 +1,10 @@
 /** Адреса страниц приложения — использовать вместо строк в коде */
 export const ROUTES = {
   home: "/",
+  /** Старый адрес пропуска — перенаправляет в профиль */
   pass: "/pass",
   events: "/events",
+  registrations: "/registrations",
   login: "/login",
   register: "/register",
   profile: "/profile",

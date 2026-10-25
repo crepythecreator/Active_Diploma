@@ -6,13 +6,13 @@ import { PageLoader } from "@/shared/ui";
 
 /**
  * Вход и регистрация — только для гостей. Вошедшего (в том числе сразу после входа)
- * отправляет туда, откуда его привёл ProtectedRoute, иначе — на пропуск.
+ * отправляет туда, откуда его привёл ProtectedRoute, иначе — на главную.
  */
 export function GuestRoute() {
   const status = useAppSelector(selectSessionStatus);
   const location = useLocation();
 
   if (status === "unknown") return <PageLoader label="Проверяем вход" fullPage />;
-  if (status === "authenticated") return <Navigate to={getRedirectFrom(location.state) ?? ROUTES.pass} replace />;
+  if (status === "authenticated") return <Navigate to={getRedirectFrom(location.state) ?? ROUTES.home} replace />;
   return <Outlet />;
 }

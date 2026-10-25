@@ -17,15 +17,15 @@ export interface HeaderProps {
   notifications: NotificationsBellProps;
   /** Куда ведёт кнопка «Войти» */
   loginHref?: string;
-  /** Пункты навигации; по умолчанию — «Пропуск активиста» и «Мероприятия» */
+  /** Пункты навигации; по умолчанию — «Мероприятия» и «Мои записи» (набор по ролям задаёт RootLayout) */
   tabs?: HeaderTab[];
   /** Куда ведёт логотип */
   homeHref?: string;
 }
 
 const DEFAULT_TABS: HeaderTab[] = [
-  { to: "/pass", label: "Пропуск активиста" },
   { to: "/events", label: "Мероприятия" },
+  { to: "/registrations", label: "Мои записи" },
 ];
 
 /**

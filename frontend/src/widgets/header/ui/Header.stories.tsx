@@ -20,7 +20,7 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <MemoryRouter initialEntries={["/pass"]}>
+      <MemoryRouter initialEntries={["/events"]}>
         <div style={{ minHeight: 600, background: "var(--color-page, #f4f3ef)" }}>
           <Story />
         </div>
@@ -39,8 +39,8 @@ export const Organizer: Story = {
   args: {
     user: { firstName: "Елена", lastName: "Волкова", subtitle: "Организатор", onLogout: () => {} },
     tabs: [
-      { to: "/pass", label: "Пропуск активиста" },
       { to: "/events", label: "Мероприятия" },
+      { to: "/registrations", label: "Мои записи" },
       { to: "/organizer/events", label: "Мои события" },
     ],
     notifications: { notifications: [] },

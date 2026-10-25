@@ -5,14 +5,25 @@ import {
   useMarkAllNotificationsReadMutation,
   useMarkNotificationReadMutation,
 } from "@/entities/notification";
-import { selectSessionStatus, selectSessionUser, useLogoutMutation } from "@/entities/session";
+import { selectSessionStatus, selectSessionUser, useLogoutMutation, type Role } from "@/entities/session";
 import { Footer } from "@/widgets/footer";
-import { Header } from "@/widgets/header";
+import { Header, type HeaderTab } from "@/widgets/header";
 import { ROUTES } from "@/shared/config";
 import { useAppSelector } from "@/shared/lib";
 import styles from "./RootLayout.module.css";
 
 const ROLE_LABEL = { STUDENT: "Студент", ORGANIZER: "Организатор", ADMIN: "Администратор" } as const;
+
+/**
+ * Вкладки шапки по ролям: доска — всем, «Мои записи» — студентам.
+ * Вкладки организатора и админа добавляются вместе с их страницами (см. группы RoleRoute в router).
+ * Пропуск и итоги — в профиле (меню у аватара).
+ */
+function navTabs(roles: Role[]): HeaderTab[] {
+  const tabs: HeaderTab[] = [{ to: ROUTES.events, label: "Мероприятия" }];
+  if (roles.includes("STUDENT")) tabs.push({ to: ROUTES.registrations, label: "Мои записи" });
+  return tabs;
+}
 
 /**
  * Каркас приложения для вошедших (стоит внутри ProtectedRoute): шапка (данные из store),
@@ -37,6 +48,7 @@ export function RootLayout() {
       <Header
         homeHref={ROUTES.home}
         loginHref={ROUTES.login}
+        tabs={navTabs(user?.roles ?? [])}
         user={
           user
             ? {

@@ -1,0 +1,79 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+/* Телефон и планшет: записи, история, подсказка */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "upcoming"
+    "history"
+    "support";
+  gap: 32px;
+}
+
+.upcoming {
+  grid-area: upcoming;
+}
+
+.history {
+  grid-area: history;
+}
+
+.support {
+  grid-area: support;
+  margin: -12px 0 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-text-muted, #71756f);
+}
+
+.support a {
+  color: var(--color-primary, #2854e8);
+  text-decoration: none;
+}
+
+.support a:hover {
+  text-decoration: underline;
+}
+
+/* ПК: история слева, «Ты в списке» справа (как колонка итогов в профиле — 464px) */
+@media (min-width: 1281px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr) 464px;
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "history upcoming"
+      "support upcoming";
+    gap: 24px 24px;
+    align-items: start;
+  }
+
+  .support {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .page,
+  .grid {
+    gap: 24px;
+  }
+}
+
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  margin: 0;
+  font-size: 15px;
+  color: var(--color-text-muted, #71756f);
+}
+
+.state p {
+  margin: 0;
+}
