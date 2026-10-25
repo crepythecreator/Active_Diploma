@@ -4,6 +4,7 @@ export const ROUTES = {
   pass: "/pass",
   events: "/events",
   login: "/login",
+  register: "/register",
   profile: "/profile",
   settings: "/settings",
   about: "/about",
@@ -21,3 +22,12 @@ export const OPEN_AS_MODAL = { modal: true } as const;
 
 export const isOpenedAsModal = (state: unknown): boolean =>
   typeof state === "object" && state !== null && (state as { modal?: unknown }).modal === true;
+
+/**
+ * Куда вернуть после входа: ProtectedRoute кладёт в state { from: "/profile" }.
+ * Принимаем только внутренние пути — не «//evil.example».
+ */
+export function getRedirectFrom(state: unknown): string | undefined {
+  const from = typeof state === "object" && state !== null ? (state as { from?: unknown }).from : undefined;
+  return typeof from === "string" && from.startsWith("/") && !from.startsWith("//") ? from : undefined;
+}

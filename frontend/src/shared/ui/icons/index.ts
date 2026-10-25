@@ -17,3 +17,5 @@ export { SortIcon } from "./SortIcon";
 export { RefreshIcon } from "./RefreshIcon";
 export { CloseIcon } from "./CloseIcon";
 export { SparkleIcon } from "./SparkleIcon";
+export { EyeIcon } from "./EyeIcon";
+export { EyeOffIcon } from "./EyeOffIcon";

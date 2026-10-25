@@ -94,6 +94,8 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
   модалка поверх доски (доска не перемонтируется, закрытие — `navigate(-1)`); по прямой ссылке state нет —
   отдельная страница. Обе — `pages/event-details`, содержимое — виджет `event-details`. Модалки — `Modal`
   из shared/ui (нативный `<dialog>`; ≤640px — шторка снизу). Доступ по ролям — `ProtectedRoute` / `RoleRoute` (пока заглушки).
+- `/login`, `/register`: вошедшего сразу уводят на `state.from` (`getRedirectFrom`, только внутренние пути) или `/pass`;
+  ProtectedRoute должен класть туда `{ from: pathname }`.
 - `RootLayout` (app/layouts) связывает шапку со store: `useMeQuery`, уведомления с опросом, logout.
 - API-клиент ходит на относительный `/api` (dev — прокси Vite, прод — nginx), CORS не нужен.
 
@@ -157,7 +159,11 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 до `startsAt`; COMPLETED ставится автоматически после `endsAt`).
 
 ## API (префикс `/api`)
-- `POST /auth/register`, `POST /auth/login` (email или login), `POST /auth/logout`, `GET /auth/me`
+- `POST /auth/register` (студент: имя, фамилия, email, логин, пароль, курс, группа; сразу входит — ставит cookie
+  и возвращает пользователя), `POST /auth/login` (`identifier` — email или логин), `POST /auth/logout`, `GET /auth/me`.
+  Правила полей — `validators/auth.schema.ts`, на фронте те же в `features/auth-register/model/validateRegister.ts`.
+- Ошибки: `{ message, errors?: { поле: текст } }`; 400 — валидация, 409 — конфликт (email/логин заняты, в `errors`),
+  401 — неверный логин или пароль, 403 — заблокирован. На фронте — `getErrorMessage` / `getFieldErrors` из `@/shared/api`.
 - `GET/PATCH /profile` — свой профиль
 - `GET /events` (доска, ACTIVE; фильтры: q, category, format, dateFrom/dateTo; sort: date_asc | date_desc), `GET /events/:id`
 - `GET /events/mine?status=` — ORGANIZER
@@ -202,6 +208,7 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 ## Статус
 Frontend: store, роутер, шапка, подвал, главная (пропуск + история участия) и доска мероприятий
 (`/events`: один запрос на месяц, фильтры и сортировка на клиенте, «Обновить», запись через features/event-register)
-и событие `/events/:id` (модалка с доски / страница по ссылке) работают; остальные страницы — заглушки. Backend: модели TypeORM описаны, остальное — заглушки.
+и событие `/events/:id` (модалка с доски / страница по ссылке), вход `/login` и регистрация `/register` работают;
+остальные страницы — заглушки. Backend: модели TypeORM описаны, остальное — заглушки.
 Дальше: первая миграция → app.ts/server.ts → auth → профили → мероприятия → записи и баллы →
 уведомления и автозавершение → статистика → админка.

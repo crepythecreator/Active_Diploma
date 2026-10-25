@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SearchIcon } from "../icons";
-import { Input, Select, Textarea } from "./Field";
+import { Input, PasswordInput, Select, Textarea } from "./Field";
 
 const meta = {
   title: "Shared/Field",
@@ -76,6 +76,15 @@ export const SelectWithPlaceholder: Story = {
           { value: "volunteer", label: "Волонтерство" },
         ]}
       />
+    </div>
+  ),
+};
+
+/** Пароль: кнопка справа показывает и скрывает ввод */
+export const Password: Story = {
+  render: () => (
+    <div style={{ maxWidth: 480 }}>
+      <PasswordInput label="Пароль" required defaultValue="campus2026" hint="Не меньше 8 символов" autoComplete="new-password" />
     </div>
   ),
 };

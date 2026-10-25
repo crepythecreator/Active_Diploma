@@ -64,7 +64,8 @@
   box-shadow: 0 0 0 3px rgb(194 65 45 / 15%);
 }
 
-.control:has(:disabled) {
+/* Только само поле: у Select пустой вариант «Выберите» — <option disabled>, он не должен выключать поле */
+.control:has(> .input:disabled) {
   background: var(--color-surface-muted, #eeeee9);
   cursor: not-allowed;
 }
@@ -105,6 +106,39 @@
 
 .withIcon .input {
   padding-left: 10px;
+}
+
+/* Элемент справа: кнопка «показать пароль» */
+.withSuffix .input {
+  padding-right: 4px;
+}
+
+.suffix {
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-right: 4px;
+}
+
+.reveal {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-muted, #71756f);
+  cursor: pointer;
+}
+
+.reveal:hover:not(:disabled) {
+  color: var(--color-text, #20231f);
+}
+
+.reveal:focus-visible {
+  outline: 2px solid var(--color-primary, #2854e8);
+  outline-offset: -2px;
 }
 
 /* Select: своя стрелка вместо системной */

@@ -1,5 +1,5 @@
 import { baseApi } from "@/shared/api";
-import type { LoginRequest, SessionUser } from "../model/types";
+import type { LoginRequest, RegisterRequest, SessionUser } from "../model/types";
 
 export const sessionApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
@@ -10,6 +10,14 @@ export const sessionApi = baseApi.injectEndpoints({
     login: build.mutation<SessionUser, LoginRequest>({
       query: (data) => ({ url: "/auth/login", method: "POST", data }),
       // Новый пользователь — кэш предыдущего не должен остаться
+      async onQueryStarted(_, { dispatch, queryFulfilled }) {
+        await queryFulfilled;
+        dispatch(baseApi.util.invalidateTags(["Profile", "Registration", "Notification", "Event"]));
+      },
+    }),
+    /** Создаёт студента и сразу входит (сервер ставит cookie, как при входе) */
+    register: build.mutation<SessionUser, RegisterRequest>({
+      query: (data) => ({ url: "/auth/register", method: "POST", data }),
       async onQueryStarted(_, { dispatch, queryFulfilled }) {
         await queryFulfilled;
         dispatch(baseApi.util.invalidateTags(["Profile", "Registration", "Notification", "Event"]));
@@ -26,4 +34,4 @@ export const sessionApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useMeQuery, useLoginMutation, useLogoutMutation } = sessionApi;
+export const { useMeQuery, useLoginMutation, useRegisterMutation, useLogoutMutation } = sessionApi;

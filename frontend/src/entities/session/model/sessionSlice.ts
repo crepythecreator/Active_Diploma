@@ -30,7 +30,10 @@ export const sessionSlice = createSlice({
         state.status = "guest";
       })
       .addMatcher(
-        (action) => sessionApi.endpoints.me.matchFulfilled(action) || sessionApi.endpoints.login.matchFulfilled(action),
+        (action) =>
+          sessionApi.endpoints.me.matchFulfilled(action) ||
+          sessionApi.endpoints.login.matchFulfilled(action) ||
+          sessionApi.endpoints.register.matchFulfilled(action),
         (state, action) => {
           state.user = action.payload;
           state.status = "authenticated";

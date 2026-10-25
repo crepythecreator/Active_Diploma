@@ -16,6 +16,8 @@ export const router = createBrowserRouter([
         Component: EventsSection,
         children: [{ path: ":id", Component: EventDetailsRoute }],
       },
+      { path: ROUTES.login, lazy: () => import("@/pages/login").then((m) => ({ Component: m.LoginPage })) },
+      { path: ROUTES.register, lazy: () => import("@/pages/register").then((m) => ({ Component: m.RegisterPage })) },
       { path: "*", lazy: () => import("@/pages/not-found").then((m) => ({ Component: m.NotFoundPage })) },
     ],
   },

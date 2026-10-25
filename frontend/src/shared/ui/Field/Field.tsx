@@ -1,10 +1,11 @@
 import {
   useId,
+  useState,
   type ComponentProps,
   type ReactElement,
   type ReactNode,
 } from "react";
-import { ChevronDownIcon } from "../icons";
+import { ChevronDownIcon, EyeIcon, EyeOffIcon } from "../icons";
 import styles from "./Field.module.css";
 
 interface FieldOwnProps {
@@ -76,19 +77,51 @@ export type FieldSize = "md" | "lg";
 export interface InputProps extends FieldOwnProps, Omit<ComponentProps<"input">, "className" | "size"> {
   /** Иконка слева внутри поля (например, поиск) */
   icon?: ReactNode;
+  /** Элемент справа внутри поля (например, кнопка «показать пароль») */
+  suffix?: ReactNode;
   size?: FieldSize;
 }
 
 /** Однострочное поле, высота 48px: текст, число, email, пароль, дата */
-export function Input({ label, required, hint, error, className, icon, size = "md", id, ...rest }: InputProps) {
+export function Input({ label, required, hint, error, className, icon, suffix, size = "md", id, ...rest }: InputProps) {
   const { fieldId, aria } = useFieldIds(id, hint, error);
+  const controlClasses = [styles.control, styles[size], error && styles.invalid, icon && styles.withIcon, suffix && styles.withSuffix];
   return (
     <Field id={fieldId} label={label} required={required} hint={hint} error={error} className={className}>
-      <div className={[styles.control, styles[size], error && styles.invalid, icon && styles.withIcon].filter(Boolean).join(" ")}>
+      <div className={controlClasses.filter(Boolean).join(" ")}>
         {icon && <span className={styles.icon}>{icon}</span>}
         <input id={fieldId} required={required} className={styles.input} {...aria} {...rest} />
+        {suffix && <span className={styles.suffix}>{suffix}</span>}
       </div>
     </Field>
+  );
+}
+
+// ---------- PasswordInput ----------
+
+export type PasswordInputProps = Omit<InputProps, "type" | "suffix">;
+
+/** Поле пароля с кнопкой «показать / скрыть» справа */
+export function PasswordInput({ disabled, ...rest }: PasswordInputProps) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <Input
+      {...rest}
+      disabled={disabled}
+      type={visible ? "text" : "password"}
+      suffix={
+        <button
+          type="button"
+          className={styles.reveal}
+          onClick={() => setVisible((v) => !v)}
+          disabled={disabled}
+          aria-label={visible ? "Скрыть пароль" : "Показать пароль"}
+          aria-pressed={visible}
+        >
+          {visible ? <EyeOffIcon /> : <EyeIcon />}
+        </button>
+      }
+    />
   );
 }
 

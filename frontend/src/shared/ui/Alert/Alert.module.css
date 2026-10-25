@@ -1,0 +1,25 @@
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.icon {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.error {
+  background: #fbece9;
+  color: var(--color-danger, #c2412d);
+}
+
+.info {
+  background: var(--color-primary-soft, #e8ecfc);
+  color: var(--color-primary, #2854e8);
+}

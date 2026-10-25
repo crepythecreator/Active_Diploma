@@ -15,3 +15,15 @@ export interface LoginRequest {
   identifier: string;
   password: string;
 }
+
+/** Регистрация студента; роль STUDENT ставит сервер, остальные выдаёт админ */
+export interface RegisterRequest {
+  firstName: string;
+  lastName: string;
+  email: string;
+  login: string;
+  password: string;
+  /** 1–6 */
+  course: number;
+  groupName: string;
+}
