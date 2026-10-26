@@ -96,6 +96,22 @@
   color: var(--color-text-muted, #71756f);
 }
 
+.discard {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--color-danger, #c2412d);
+  cursor: pointer;
+}
+
+.discard:hover {
+  text-decoration: underline;
+}
+
 .lead {
   grid-area: lead;
   margin: 14px 0 0;

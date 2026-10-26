@@ -4,6 +4,7 @@ import { HttpError } from "../middleware/error";
 import { Category } from "../models/Category";
 import { Event, EventFormat, EventStatus, type EventKind, type EventProgramItem } from "../models/Event";
 import { EventRegistration, RegistrationStatus } from "../models/EventRegistration";
+import { Notification, NotificationType } from "../models/Notification";
 import type { CreateEventInput, EventsQuery, MyEventsQuery, UpdateEventInput } from "../validators/events.schema";
 
 /** Мероприятие в ответах API (EventDto на фронте) */
@@ -33,6 +34,10 @@ export interface EventDto {
   registeredCount: number;
   /** Запись текущего пользователя; null — не записан */
   myRegistrationStatus: RegistrationStatus | null;
+  /** Неопубликованные правки — только своему организатору в GET /events/:id */
+  pendingChanges?: Record<string, unknown> | null;
+  /** Скольким записавшимся ушло уведомление об изменениях — только в ответе PATCH /events/:id */
+  notifiedCount?: number;
   // Подробности — только в GET /events/:id
   tagline?: string | null;
   locationDetails?: string | null;
@@ -157,7 +162,8 @@ export async function getEvent(id: string, userId: string): Promise<EventDto> {
   if (!event || (event.status === EventStatus.DRAFT && event.organizer.id !== userId)) {
     throw new HttpError(404, "Мероприятие не найдено");
   }
-  return toEventDto(event, await registrationInfo([event.id], userId), true);
+  const dto = toEventDto(event, await registrationInfo([event.id], userId), true);
+  return event.organizer.id === userId ? { ...dto, pendingChanges: event.pendingChanges } : dto;
 }
 
 // ---------- Организатор: свои мероприятия ----------
@@ -243,20 +249,69 @@ export async function createEvent(input: CreateEventInput, userId: string): Prom
   return getEvent(saved.id, userId);
 }
 
+/** Что из изменённого важно записавшимся — для текста уведомления (вместимость, срок записи, обложка — нет) */
+const NOTIFY_FIELDS: { label: string; fields: (keyof Event)[] }[] = [
+  { label: "название", fields: ["title"] },
+  { label: "дату и время", fields: ["startsAt", "endsAt"] },
+  { label: "место", fields: ["location", "locationDetails"] },
+  { label: "формат и ссылку для подключения", fields: ["format", "onlineUrl"] },
+  { label: "программу", fields: ["program"] },
+  { label: "описание", fields: ["description", "tagline"] },
+  { label: "условия участия", fields: ["requirements"] },
+  { label: "стоимость", fields: ["price"] },
+  { label: "баллы за участие", fields: ["points"] },
+];
+
+/** Значение для сравнения «до/после»; даты — с точностью до минуты (форма редактора секунд не хранит) */
+const comparable = (value: unknown) =>
+  JSON.stringify(value instanceof Date ? Math.floor(value.getTime() / 60_000) : (value ?? null));
+
+/** Что поменялось для студентов: «дату и время», «место» — по снимку полей до правки */
+function changedForStudents(before: Record<string, string>, event: Event): string[] {
+  return NOTIFY_FIELDS.filter((g) => g.fields.some((f) => before[f] !== comparable(event[f]))).map((g) => g.label);
+}
+
+/** Уведомление записавшимся (REGISTERED и ATTENDED) об изменениях; возвращает, скольким отправлено */
+async function notifyAboutChanges(event: Event, changes: string[]): Promise<number> {
+  if (changes.length === 0) return 0;
+  const participants = await registrations().find({
+    where: { event: { id: event.id }, status: In(OCCUPYING) },
+    relations: { user: true },
+    select: { id: true, user: { id: true } },
+  });
+  if (participants.length === 0) return 0;
+  const list = changes.length > 1 ? `${changes.slice(0, -1).join(", ")} и ${changes.at(-1)}` : changes[0];
+  await AppDataSource.getRepository(Notification).insert(
+    participants.map((r) => ({
+      type: NotificationType.EVENT_UPDATED,
+      title: `Изменения в мероприятии · ${event.title}`.slice(0, 255),
+      body: `Организатор обновил ${list}. Проверьте детали на странице мероприятия.`,
+      eventId: event.id,
+      user: { id: r.user.id },
+    })),
+  );
+  return participants.length;
+}
+
 /**
  * Правка своего мероприятия. Черновик — любые поля по частям. Опубликованное должно остаться полным
- * (те же проверки, что при публикации) и вмещать уже записавшихся. Завершённое не меняется.
+ * (те же проверки, что при публикации) и вмещать уже записавшихся; после сохранения черновик правок
+ * (pendingChanges) очищается, а записавшиеся получают уведомление о важных изменениях. Завершённое не меняется.
  */
 export async function updateEvent(id: string, input: UpdateEventInput, userId: string): Promise<EventDto> {
   const event = await findOwn(id, userId);
   if (event.status === EventStatus.COMPLETED) throw new HttpError(409, "Завершённое мероприятие изменить нельзя");
 
   const startsBefore = event.startsAt?.getTime();
+  const before = Object.fromEntries(
+    NOTIFY_FIELDS.flatMap((g) => g.fields).map((f) => [f, comparable(event[f])]),
+  );
   if (input.categoryId) event.category = await findCategory(input.categoryId);
   assignFields(event, input);
   checkDates(event);
 
-  if (event.status === EventStatus.ACTIVE) {
+  const published = event.status === EventStatus.ACTIVE;
+  if (published) {
     // Перенести начало можно только в будущее; не трогали дату — уже начавшееся править можно
     const problems = publishProblems(event, event.startsAt?.getTime() !== startsBefore);
     if (Object.keys(problems).length > 0) throw new HttpError(400, "Опубликованное мероприятие должно быть заполнено", problems);
@@ -265,8 +320,32 @@ export async function updateEvent(id: string, input: UpdateEventInput, userId: s
     if (event.capacity !== null && event.capacity < taken) {
       throw new HttpError(400, "Проверьте данные формы", { capacity: `Уже записались ${taken} — мест не может быть меньше` });
     }
+    event.pendingChanges = null;
   }
 
+  await events().save(event);
+  const notifiedCount = published ? await notifyAboutChanges(event, changedForStudents(before, event)) : 0;
+  return { ...(await getEvent(event.id, userId)), notifiedCount };
+}
+
+/**
+ * Черновик правок опубликованного мероприятия: редактор сохраняет сюда по шагам, студенты видят прежнюю версию.
+ * Проверяется только формат полей (как в PATCH); полноту проверит «Сохранить изменения» (PATCH).
+ */
+export async function savePendingChanges(id: string, input: UpdateEventInput, userId: string): Promise<EventDto> {
+  const event = await findOwn(id, userId);
+  if (event.status !== EventStatus.ACTIVE) throw new HttpError(409, "Черновик правок — только у опубликованного мероприятия");
+  if (input.categoryId) await findCategory(input.categoryId);
+  // Даты — строками ISO, как придут обратно в редактор
+  event.pendingChanges = JSON.parse(JSON.stringify(input)) as Record<string, unknown>;
+  await events().save(event);
+  return getEvent(event.id, userId);
+}
+
+/** Отменить неопубликованные правки — остаётся опубликованная версия */
+export async function discardPendingChanges(id: string, userId: string): Promise<EventDto> {
+  const event = await findOwn(id, userId);
+  event.pendingChanges = null;
   await events().save(event);
   return getEvent(event.id, userId);
 }

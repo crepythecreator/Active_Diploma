@@ -7,7 +7,7 @@ import { ArrowUpRightIcon, Button, ButtonLink, CheckIcon } from "@/shared/ui";
 import styles from "./EventManagement.module.css";
 
 export interface ManageCardProps {
-  event: Pick<EventDto, "id" | "status">;
+  event: Pick<EventDto, "id" | "status" | "pendingChanges">;
 }
 
 /** «Управление событием»: редактирование, ссылка на событие, страница глазами студента */
@@ -26,10 +26,15 @@ export function ManageCard({ event }: ManageCardProps) {
       <h2 id="manage-title" className={styles.cardTitle}>
         Управление событием
       </h2>
+      {event.pendingChanges && (
+        <p className={styles.pendingNote}>
+          Есть неопубликованные изменения — студенты увидят их после «Сохранить изменения» в редакторе.
+        </p>
+      )}
       <div className={styles.manageActions}>
         {event.status !== "COMPLETED" && (
           <ButtonLink to={eventEditPath(event.id)} fullWidth>
-            {event.status === "DRAFT" ? "Продолжить редактирование" : "Редактировать событие"}
+            {event.status === "DRAFT" || event.pendingChanges ? "Продолжить редактирование" : "Редактировать событие"}
           </ButtonLink>
         )}
         {event.status !== "DRAFT" && (

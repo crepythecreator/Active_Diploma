@@ -4,7 +4,6 @@ import { HttpError } from "../middleware/error";
 import { Event, EventStatus } from "../models/Event";
 import { EventRegistration, RegistrationStatus } from "../models/EventRegistration";
 import { Notification, NotificationType } from "../models/Notification";
-import type { User } from "../models/User";
 
 /** Уведомление в ответах API (AppNotification на фронте) */
 export interface NotificationDto {
@@ -74,7 +73,7 @@ export async function notifyParticipants(eventId: string, organizerId: string, m
       title: `Сообщение организатора · ${event.title}`.slice(0, 255),
       body: message,
       eventId,
-      user: { id: r.user.id } as User,
+      user: { id: r.user.id },
     })),
   );
   return { sent: participants.length };

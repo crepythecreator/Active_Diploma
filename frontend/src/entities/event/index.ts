@@ -13,6 +13,8 @@ export {
   useGetEditableEventQuery,
   useCreateEventMutation,
   useUpdateEventMutation,
+  useSavePendingChangesMutation,
+  useDiscardPendingChangesMutation,
   useDeleteEventMutation,
   usePublishEventMutation,
   useCloseRegistrationMutation,

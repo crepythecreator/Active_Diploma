@@ -51,3 +51,13 @@ export async function closeRegistration(req: Request, res: Response) {
 export async function reopenRegistration(req: Request, res: Response) {
   res.json(await eventsService.reopenRegistration(parseEventId(req.params.id), currentUser(req).id));
 }
+
+/** PUT /events/:id/pending — ORGANIZER: сохранить правки опубликованного в черновик (студенты их не видят) */
+export async function savePendingChanges(req: Request, res: Response) {
+  res.json(await eventsService.savePendingChanges(parseEventId(req.params.id), req.body, currentUser(req).id));
+}
+
+/** DELETE /events/:id/pending — ORGANIZER: отменить неопубликованные правки */
+export async function discardPendingChanges(req: Request, res: Response) {
+  res.json(await eventsService.discardPendingChanges(parseEventId(req.params.id), currentUser(req).id));
+}

@@ -13,6 +13,7 @@ import {
 import { Alert, Button, StepProgress, Stepper } from "@/shared/ui";
 import { EditorFooter } from "./EditorFooter";
 import { EditorHeader } from "./EditorHeader";
+import { SavedDialog } from "./SavedDialog";
 import styles from "./EventEditor.module.css";
 
 /** Поля каждого шага (features/event-editor) */
@@ -48,7 +49,13 @@ export function EventEditor({ event }: EventEditorProps) {
   return (
     <div className={styles.root}>
       <div className={styles.layout}>
-        <EditorHeader status={status} isNew={editor.isNew} savedAt={editor.savedAt} />
+        <EditorHeader
+          status={status}
+          isNew={editor.isNew}
+          savedAt={editor.savedAt}
+          hasUnpublishedChanges={editor.hasUnpublishedChanges}
+          onDiscard={editor.discardChanges}
+        />
 
         <StepProgress className={styles.progress} {...stepsNav} />
 
@@ -101,6 +108,14 @@ export function EventEditor({ event }: EventEditorProps) {
           </form>
         </section>
       </div>
+
+      <SavedDialog
+        open={editor.savedNotice !== null}
+        changed={editor.savedNotice?.changed ?? true}
+        notified={editor.savedNotice?.notified ?? 0}
+        eventId={editor.eventId}
+        onClose={editor.dismissSavedNotice}
+      />
     </div>
   );
 }

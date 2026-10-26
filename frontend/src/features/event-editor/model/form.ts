@@ -88,6 +88,21 @@ export function joinLocal(date: string, time: string): string | null {
   return Number.isNaN(d.getTime()) ? null : d.toISOString();
 }
 
+/**
+ * Опубликованное с неопубликованными правками: правки (pendingChanges) поверх полей события —
+ * так редактор продолжает с того места, где организатор остановился.
+ */
+export function withPendingChanges(event: OrganizerEventDto): OrganizerEventDto {
+  const pending = event.pendingChanges;
+  if (!pending) return event;
+  const { categoryId, ...fields } = pending;
+  return {
+    ...event,
+    ...(fields as Partial<OrganizerEventDto>),
+    category: categoryId ? { id: categoryId, name: event.category.name } : event.category,
+  };
+}
+
 export function formFromEvent(event: OrganizerEventDto): EventForm {
   const start = splitLocal(event.startsAt);
   const end = splitLocal(event.endsAt);

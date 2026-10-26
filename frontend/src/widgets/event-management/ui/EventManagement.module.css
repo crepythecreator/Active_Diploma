@@ -82,6 +82,16 @@
   transform: rotate(180deg);
 }
 
+.pendingNote {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fdf3e2;
+  font-size: 13px;
+  line-height: 18px;
+  color: #8a5a07;
+}
+
 .manageActions {
   display: flex;
   flex-direction: column;
@@ -129,10 +139,10 @@
 }
 
 /* ---------- Участники: шапка с отступами, список — во всю ширину карточки ---------- */
+/* Без overflow: hidden — иначе меню «⋯» у участника обрезается краем карточки */
 .participantsCard {
   gap: 0;
   padding: 0;
-  overflow: hidden;
 }
 
 .participantsHead {

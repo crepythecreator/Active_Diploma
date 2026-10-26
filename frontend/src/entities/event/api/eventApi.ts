@@ -42,6 +42,16 @@ export const eventApi = baseApi.injectEndpoints({
       query: ({ id, ...data }) => ({ url: `/events/${id}`, method: "PATCH", data }),
       invalidatesTags: (_r, _e, { id }) => [{ type: "Event", id }, LIST, MINE],
     }),
+    /** Правки опубликованного — в черновик (студенты видят прежнюю версию до PATCH) */
+    savePendingChanges: build.mutation<OrganizerEventDto, { id: string } & Partial<EventInput>>({
+      query: ({ id, ...data }) => ({ url: `/events/${id}/pending`, method: "PUT", data }),
+      invalidatesTags: (_r, _e, { id }) => [{ type: "Event", id }],
+    }),
+    /** Отменить неопубликованные правки */
+    discardPendingChanges: build.mutation<OrganizerEventDto, string>({
+      query: (id) => ({ url: `/events/${id}/pending`, method: "DELETE" }),
+      invalidatesTags: (_r, _e, id) => [{ type: "Event", id }],
+    }),
     deleteEvent: build.mutation<void, string>({
       query: (id) => ({ url: `/events/${id}`, method: "DELETE" }),
       invalidatesTags: (_r, _e, id) => [{ type: "Event", id }, LIST, MINE],
@@ -78,6 +88,8 @@ export const {
   useUploadCoverMutation,
   useCreateEventMutation,
   useUpdateEventMutation,
+  useSavePendingChangesMutation,
+  useDiscardPendingChangesMutation,
   useDeleteEventMutation,
   usePublishEventMutation,
   useCloseRegistrationMutation,

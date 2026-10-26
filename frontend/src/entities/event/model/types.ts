@@ -44,6 +44,11 @@ export interface EventDto {
   /** Статус записи текущего пользователя; null — не записан */
   myRegistrationStatus: "REGISTERED" | "ATTENDED" | "CANCELED" | null;
 
+  /** Неопубликованные правки (поля как в PATCH) — только своему организатору в GET /events/:id */
+  pendingChanges?: Partial<EventInput> | null;
+  /** Скольким записавшимся ушло уведомление об изменениях — только в ответе PATCH /events/:id */
+  notifiedCount?: number;
+
   // Подробности — приходят в GET /events/:id (в списке доски их может не быть)
   /** Заголовок блока описания: «Университет начинается с нас» */
   tagline?: string | null;

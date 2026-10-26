@@ -133,6 +133,11 @@ export class Event {
   @Column({ type: "enum", enum: EventStatus, default: EventStatus.DRAFT })
   status!: EventStatus;
 
+  // Черновик правок опубликованного мероприятия (поля как в PATCH /events/:id): редактор сохраняет сюда
+  // по шагам, студенты видят прежнюю версию, пока организатор не нажмёт «Сохранить изменения»
+  @Column({ type: "jsonb", nullable: true })
+  pendingChanges!: Record<string, unknown> | null;
+
   @Index()
   @ManyToOne(() => User, (user) => user.organizedEvents, { nullable: false, onDelete: "CASCADE" })
   organizer!: User;

@@ -16,12 +16,16 @@ export interface EditorHeaderProps {
   isNew: boolean;
   /** Когда сохранили в этот раз: «· сохранено в 14:32» */
   savedAt: Date | null;
+  /** Опубликованное: есть правки, которые студенты ещё не видят */
+  hasUnpublishedChanges?: boolean;
+  /** «Отменить изменения» — вернуть опубликованную версию */
+  onDiscard?: () => void;
 }
 
 const timeOf = (d: Date) => d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
 
 /** Шапка редактора: «← Мои события», раздел, заголовок, статус публикации и пояснение */
-export function EditorHeader({ status, isNew, savedAt }: EditorHeaderProps) {
+export function EditorHeader({ status, isNew, savedAt, hasUnpublishedChanges = false, onDiscard }: EditorHeaderProps) {
   const published = status !== "DRAFT";
   return (
     <header className={styles.header}>
@@ -36,13 +40,18 @@ export function EditorHeader({ status, isNew, savedAt }: EditorHeaderProps) {
       <p className={styles.status}>
         <span className={styles.badge}>{STATUS[status].badge}</span>
         <span className={styles.statusNote} aria-live="polite">
-          {STATUS[status].note}
+          {hasUnpublishedChanges ? "Есть неопубликованные изменения" : STATUS[status].note}
           {savedAt && ` · сохранено в ${timeOf(savedAt)}`}
         </span>
+        {hasUnpublishedChanges && onDiscard && (
+          <button type="button" className={styles.discard} onClick={onDiscard}>
+            Отменить изменения
+          </button>
+        )}
       </p>
       <p className={styles.lead}>
         {published
-          ? "Событие уже в каталоге — изменения сразу увидят участники."
+          ? "Событие уже в каталоге. Правки сохраняются в черновик — студенты увидят их после «Сохранить изменения»."
           : "Расскажите о встрече. До публикации событие видит только ваша команда."}
       </p>
       <p className={styles.requiredNote}>* Обязательные поля</p>

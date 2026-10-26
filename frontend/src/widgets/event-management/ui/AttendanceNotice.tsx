@@ -16,7 +16,7 @@ export function AttendanceNotice({ event, attended, total }: AttendanceNoticePro
   const reward =
     event.points > 0
       ? `студентам начислится +${event.points} ${plural(event.points, ["балл", "балла", "баллов"])} актива`
-      : "участие попадёт в историю студентов";
+      : "оно попадёт в историю студентов";
 
   return (
     <section className={styles.notice} aria-label="Посещаемость">
