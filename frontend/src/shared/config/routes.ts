@@ -14,7 +14,17 @@ export const ROUTES = {
   /** Организатор: свои мероприятия и создание нового */
   organizerEvents: "/organizer/events",
   eventNew: "/organizer/events/new",
+  /** Администратор: обзор, группы, пользователи */
+  admin: "/admin",
+  adminGroups: "/admin/groups",
+  adminUsers: "/admin/users",
 } as const;
+
+/** Студенты группы: «/admin/groups/ЮР-101» */
+export const adminGroupPath = (groupName: string) => `${ROUTES.adminGroups}/${encodeURIComponent(groupName)}`;
+
+/** Карточка студента для администратора: «/admin/students/u1» */
+export const adminStudentPath = (id: string) => `${ROUTES.admin}/students/${id}`;
 
 /** Редактор сохранённого мероприятия (черновика или опубликованного): «/organizer/events/e1/edit» */
 export const eventEditPath = (id: string) => `${ROUTES.organizerEvents}/${id}/edit`;

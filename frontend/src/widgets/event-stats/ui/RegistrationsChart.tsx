@@ -125,25 +125,28 @@ export function RegistrationsChart({ days }: { days: DayPoint[] }) {
             </div>
           )}
 
-          <table className="visually-hidden">
-            <caption>Запись по дням</caption>
-            <thead>
-              <tr>
-                <th scope="col">День</th>
-                <th scope="col">Записались</th>
-                <th scope="col">Всего</th>
-              </tr>
-            </thead>
-            <tbody>
-              {days.map((d) => (
-                <tr key={d.date.getTime()}>
-                  <td>{formatDayMonthLong(d.date)}</td>
-                  <td>{d.added}</td>
-                  <td>{d.total}</td>
+          {/* Таблица не сжимается до 1px — прячем обёрткой, иначе она расширяет страницу на телефоне */}
+          <div className="visually-hidden">
+            <table>
+              <caption>Запись по дням</caption>
+              <thead>
+                <tr>
+                  <th scope="col">День</th>
+                  <th scope="col">Записались</th>
+                  <th scope="col">Всего</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {days.map((d) => (
+                  <tr key={d.date.getTime()}>
+                    <td>{formatDayMonthLong(d.date)}</td>
+                    <td>{d.added}</td>
+                    <td>{d.total}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </section>

@@ -1,0 +1,48 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.root > header {
+  align-self: stretch;
+}
+
+/* Сегменты, как вкладки итогов мероприятия */
+.tabs {
+  display: flex;
+  gap: 4px;
+  max-width: 100%;
+  padding: 4px;
+  overflow-x: auto;
+  border-radius: 12px;
+  background: var(--color-surface-muted, #eeeee9);
+  scrollbar-width: none;
+}
+
+.tab {
+  padding: 8px 14px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--color-text-muted, #71756f);
+}
+
+.tab:hover {
+  color: var(--color-text, #20231f);
+}
+
+.tabActive {
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(32 35 31 / 0.1);
+  color: var(--color-text, #20231f);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--color-primary, #2854e8);
+  outline-offset: 2px;
+}

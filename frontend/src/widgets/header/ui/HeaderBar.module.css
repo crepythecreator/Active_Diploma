@@ -106,6 +106,11 @@
     grid-template-rows: 64px auto;
   }
 
+  /* До четырёх вкладок (студент + организатор + админ) в ширину телефона */
+  .nav {
+    font-size: 15px;
+  }
+
   .logo {
     gap: 0.3em;
     font-size: 24px;

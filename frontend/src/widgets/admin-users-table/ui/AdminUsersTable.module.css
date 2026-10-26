@@ -1,0 +1,230 @@
+.root {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  color: var(--color-text, #20231f);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+
+.search {
+  flex: 1 1 320px;
+  max-width: 480px;
+}
+
+.card {
+  border: 1px solid var(--color-border, #dedfd8);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.state {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+}
+
+.empty {
+  margin: 0;
+  padding: 24px 20px;
+  font-size: 14px;
+  color: var(--color-text-muted, #71756f);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.table th {
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--color-border, #dedfd8);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  color: var(--color-text-muted, #71756f);
+}
+
+.table td {
+  padding: 12px 16px;
+  border-top: 1px solid #ebebe6;
+  vertical-align: middle;
+}
+
+.table tbody tr:first-child td {
+  border-top: 0;
+}
+
+.fetching {
+  opacity: 0.6;
+  transition: opacity 0.15s;
+}
+
+.userCell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.userText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.userName {
+  font-weight: 600;
+}
+
+.you {
+  font-weight: 400;
+  color: var(--color-text-muted, #71756f);
+}
+
+.userMeta {
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text-muted, #71756f);
+}
+
+.detailsCell {
+  color: var(--color-text-muted, #71756f);
+}
+
+.rolesCell {
+  white-space: nowrap;
+}
+
+.rolesCell > * + * {
+  margin-left: 6px;
+}
+
+.blocked {
+  display: inline-flex;
+  align-items: center;
+  height: 25px;
+  padding: 0 10px;
+  border-radius: 6px;
+  background: #fbe9e5;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-danger, #c2412d);
+}
+
+.actionCell {
+  width: 1%;
+  text-align: right;
+}
+
+.edit {
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border, #dedfd8);
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-primary, #2854e8);
+  cursor: pointer;
+}
+
+.edit:hover {
+  background: rgb(40 84 232 / 6%);
+}
+
+.edit:focus-visible {
+  outline: 2px solid var(--color-primary, #2854e8);
+  outline-offset: 2px;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--color-border, #dedfd8);
+}
+
+.count {
+  font-size: 13px;
+  color: var(--color-text-muted, #71756f);
+  font-variant-numeric: tabular-nums;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pager button {
+  height: 36px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+/* Узко: строки — карточками, без шапки таблицы */
+@container (width < 760px) {
+  .table thead {
+    display: none;
+  }
+
+  .table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "user action"
+      "details details"
+      "roles roles";
+    gap: 8px 12px;
+    padding: 14px 16px;
+    border-top: 1px solid #ebebe6;
+  }
+
+  .table tbody tr:first-child {
+    border-top: 0;
+  }
+
+  .table td {
+    padding: 0;
+    border: 0;
+  }
+
+  .userCell {
+    grid-area: user;
+  }
+
+  .detailsCell {
+    grid-area: details;
+    padding-left: 48px !important;
+    font-size: 13px;
+  }
+
+  .rolesCell {
+    grid-area: roles;
+    padding-left: 48px !important;
+    white-space: normal;
+  }
+
+  .actionCell {
+    grid-area: action;
+    width: auto;
+  }
+}

@@ -14,6 +14,8 @@ const schema = z.object({
   COOKIE_SECURE: z.enum(["true", "false", ""]).optional(),
   CORS_ORIGIN: z.string().default("http://localhost:3000"),
   UPLOAD_DIR: z.string().default("uploads"),
+  // Часовой пояс университета: по нему статистика делит мероприятия по месяцам (сервер в Docker — в UTC)
+  APP_TIMEZONE: z.string().default("Europe/Moscow"),
 });
 
 const parsed = schema.safeParse(process.env);

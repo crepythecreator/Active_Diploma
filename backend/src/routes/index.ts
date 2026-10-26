@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { adminRoutes } from "./admin.routes";
 import { authRoutes } from "./auth.routes";
 import { categoriesRoutes } from "./categories.routes";
 import { eventsRoutes } from "./events.routes";
@@ -12,6 +13,7 @@ export const apiRouter = Router()
   .get("/health", (_req, res) => {
     res.json({ status: "ok" });
   })
+  .use("/admin", adminRoutes)
   .use("/auth", authRoutes)
   .use("/categories", categoriesRoutes)
   .use("/events", eventsRoutes)

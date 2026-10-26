@@ -89,8 +89,32 @@ export const router = createBrowserRouter([
                 ],
               },
 
-              // Администратор: пользователи и роли, статистика (admin-users, admin-stats-*)
-              { element: <RoleRoute roles={["ADMIN"]} />, children: [] },
+              // Администратор: обзор мероприятий, группы → студенты → карточка студента, пользователи и права
+              {
+                element: <RoleRoute roles={["ADMIN"]} />,
+                children: [
+                  {
+                    path: ROUTES.admin,
+                    lazy: () => import("@/pages/admin-overview").then((m) => ({ Component: m.AdminOverviewPage })),
+                  },
+                  {
+                    path: ROUTES.adminGroups,
+                    lazy: () => import("@/pages/admin-stats-groups").then((m) => ({ Component: m.AdminGroupsPage })),
+                  },
+                  {
+                    path: `${ROUTES.adminGroups}/:group`,
+                    lazy: () => import("@/pages/admin-stats-groups").then((m) => ({ Component: m.AdminGroupPage })),
+                  },
+                  {
+                    path: `${ROUTES.admin}/students/:id`,
+                    lazy: () => import("@/pages/admin-stats-students").then((m) => ({ Component: m.AdminStudentPage })),
+                  },
+                  {
+                    path: ROUTES.adminUsers,
+                    lazy: () => import("@/pages/admin-users").then((m) => ({ Component: m.AdminUsersPage })),
+                  },
+                ],
+              },
 
               { path: "*", lazy: () => import("@/pages/not-found").then((m) => ({ Component: m.NotFoundPage })) },
             ],

@@ -52,8 +52,8 @@ frontend/                   React + Vite + Feature-Sliced Design
                             providers (StoreProvider), store, styles
     pages/                  events-board (главная), profile (пропуск, итоги, история), my-registrations, event-details,
                             not-found, forbidden, login, register, notifications, settings,
-                            organizer-events, event-editor, organizer-stats,
-                            admin-users, admin-stats-groups, admin-stats-students
+                            organizer-events, event-editor,
+                            admin-overview, admin-stats-groups (группы и группа), admin-stats-students (карточка), admin-users
     widgets/                header (Header = логотип + NavTabs + HeaderActions = NotificationsBell + UserMenu), footer, sidebar, profile-student,
                             profile-organizer (OrganizedEvents — «Проведено тобой» в профиле),
                             event-editor (мастер создания/правки: шапка со статусом, этапы, карточка шага, кнопки),
@@ -61,13 +61,15 @@ frontend/                   React + Vite + Feature-Sliced Design
                             activity-summary (итоги активности), my-registrations («Ты в списке» с отменой), achievements,
                             participation-history (ParticipationHistory, ParticipationOverview, PortfolioNote),
                             organizer-events-tabs, event-stats (итоги завершённого: цифры, графики, отметка посещения),
-                            stats-charts, admin-users-table
+                            stats-charts (плитки, по месяцам, по направлениям), admin-users-table,
+                            admin-header (вкладки «Обзор / Группы / Пользователи» и период — useStatsPeriod)
     features/               auth-login, auth-register, auth-logout, events-search,
                             event-editor (форма, шаги, проверки, useEventEditor; поля шагов), event-publish, event-complete,
                             event-register, event-cancel-registration, event-mark-attendance,
                             event-notify-participants, profile-edit, password-change, notification-settings,
                             user-roles-manage
-    entities/               user, event, category, registration, notification, session, achievement
+    entities/               user (+ adminUsersApi), event, category, registration, notification, session, achievement,
+                            stats (статистика админа, периоды)
     shared/                 api (клиент), config, lib, ui, assets (картинки для историй Storybook)
 backend/                    Express, MVC
   Dockerfile, .env.example
@@ -99,7 +101,12 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 - Роуты настраиваются в `src/app/router` (`createBrowserRouter`, страницы через `lazy`); адреса — `ROUTES`
   из `@/shared/config`. `/` → `/events`; старый `/pass` → `/profile`.
 - Вкладки шапки — по ролям (`navTabs` в `RootLayout`): всем «Мероприятия», студенту «Мои записи» (`/registrations`),
-  организатору «Мои события» (`/organizer/events`). Пропуск — в профиле (меню у аватара). Вкладки админа — вместе с его страницами.
+  организатору «Мои события» (`/organizer/events`), администратору «Админ» (`/admin`). Пропуск — в профиле (меню у аватара).
+  На телефоне вкладки шапки — 15px, чтобы помещались все четыре.
+- Администрирование: `/admin` (обзор), `/admin/groups` → `/admin/groups/:group` (студенты) → `/admin/students/:id`
+  (карточка), `/admin/users` (пользователи и права, окно `EditUserDialog` из features/user-roles-manage). Разделы —
+  вкладками `AdminHeader`; период (семестр по умолчанию / учебный год / всё время) — в адресе `?period=`, переносится
+  между разделами. Поиск, роль и страница пользователей — тоже в адресе.
 - Редактор мероприятия (`pages/event-editor` → `widgets/event-editor` → `features/event-editor`): `/organizer/events/new`
   и `/organizer/events/:id/edit` — одна страница; шаг в адресе (`?step=2`, replace). 5 шагов: Основное, Когда и где,
   Расписание, Участие, Оформление (`EVENT_EDITOR_STEPS`, у шага `fields` — ключи ошибок как в API). «Далее» проверяет шаг
@@ -302,9 +309,18 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 - `POST /events/:id/notify` `{ message }` (до 1000 символов) — ORGANIZER, своё опубликованное: уведомление
   `ORGANIZER_MESSAGE` каждому участнику (REGISTERED и ATTENDED); ответ `{ sent }`. На странице события —
   «Написать всем» (features/event-notify-participants: окно с сообщением).
-- `GET /stats/organizer` — ORGANIZER, по своим мероприятиям
-- `GET /admin/users`, `PATCH /admin/users/:id` (роли, блокировка) — ADMIN
-- `GET /admin/stats/groups`, `GET /admin/stats/students/:id` — ADMIN
+- Администратор (`/admin/*`, только ADMIN; `routes/admin.routes.ts` → `admin.controller` → `admin.service`, `stats.service`):
+  - `GET /admin/users?q&role&page` — поиск по имени и фамилии (в любом порядке), логину, почте и группе, фильтр по роли,
+    страницы по 30 → `{ items, total, page, pageSize }`.
+  - `PATCH /admin/users/:id` `{ roles?, isBlocked?, department? }` — себе нельзя снять ADMIN и заблокировать себя (409);
+    роль студента — только при профиле студента (409); подразделение — только организатору. Смена ролей —
+    уведомление ROLE_CHANGED («Выданы права: организатор»).
+  - Статистика за период `?from&to` (по `startsAt`, [from, to); без границ — всё время), только ACTIVE и COMPLETED.
+    «Записались» — все, кроме отменивших; явка — пришли / записались на завершённые (`completedRegistered`).
+    `GET /admin/stats/overview` — итоги, по месяцам (часовой пояс `APP_TIMEZONE`, по умолчанию Europe/Moscow),
+    по направлениям, 5 мероприятий с наибольшей явкой, 5 активных организаторов. `GET /admin/stats/groups` — по группам
+    (студентов, побывали, записи, пришли; баллы — накопленные за всё время). `GET /admin/stats/students?group=` —
+    студенты группы. `GET /admin/stats/students/:id` — профиль (уровень, баллы, часы) и история участия.
 
 ## Соглашения
 - Тексты интерфейса: «университет», а не «кампус» — даже если в макете стоит «кампус» («в университете»,
@@ -370,7 +386,8 @@ Frontend работает: store, роутер с защитой по ролям
 завершённые мероприятия с явкой и кнопкой «Отчёт» → итоги); «Мои записи» `/registrations`
 (предстоящие с отменой, история по семестрам); организатор — «Мои события» (временный список до макета) и мастер
 создания события (все 5 шагов по макетам, публикация, загрузка обложки); страница события — у студента и у организатора
-(управление, регистрация, посещаемость, участники; у завершённого — «Итоги» с графиками и отметкой посещения); «Уведомления» с фильтрами; «Настройки» (данные профиля, пароль, разделы уведомлений). Заглушки: статистика организатора, админ.
+(управление, регистрация, посещаемость, участники; у завершённого — «Итоги» с графиками и отметкой посещения); «Уведомления» с фильтрами; «Настройки» (данные профиля, пароль, разделы уведомлений); администрирование (обзор,
+группы и студенты, пользователи и права).
 
 Backend работает: миграции `Init`, `EventDrafts`, auth, профиль (уровень и часы), `GET /events`, `GET /events/:id`,
 запись и отмена, `GET /registrations/mine`, `GET /categories`, мероприятия организатора (mine, создание, правка,
@@ -378,7 +395,8 @@ Backend работает: миграции `Init`, `EventDrafts`, auth, проф
 `RegistrationMissed`.
 уведомления (свои, прочтение, сообщение организатора участникам, об изменениях события), черновик правок опубликованного.
 автозавершение (планировщик), массовая отметка посещения.
-Заглушки: отмена события (нужен статус), автоматические напоминания, общая статистика организатора, админка.
+админка (пользователи и права, статистика).
+Заглушки: отмена события (нужен статус), автоматические напоминания, общая статистика организатора.
 
 Дальше: «Мои события» по макету → отмена события и автоматические уведомления (посещение отмечено, изменения) →
 автозавершение → статистика → админка.

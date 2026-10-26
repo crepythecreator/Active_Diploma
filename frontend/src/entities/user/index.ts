@@ -1,4 +1,7 @@
 export { profileApi, useChangePasswordMutation, useGetProfileQuery, useUpdateProfileMutation } from "./api/profileApi";
+export { adminUsersApi, useGetAdminUsersQuery, useUpdateAdminUserMutation } from "./api/adminUsersApi";
+export { ROLE_LABEL } from "./model/admin";
+export type { AdminUser, AdminUsersPage, AdminUsersQuery, AdminUserUpdate, Role } from "./model/admin";
 export type {
   ActivistLevel,
   NotificationTopic,
