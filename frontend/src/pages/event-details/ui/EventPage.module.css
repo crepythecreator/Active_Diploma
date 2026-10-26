@@ -168,3 +168,70 @@
     grid-template-columns: minmax(0, 1fr) 380px;
   }
 }
+
+/* Завершённое: заголовок и вкладки «Итоги» / «Страница мероприятия» */
+.resultsIntro {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.resultsTitle {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 36px;
+  letter-spacing: -0.01em;
+}
+
+.resultsMeta {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--color-text-muted, #71756f);
+}
+
+.resultsTabs {
+  display: flex;
+  gap: 4px;
+  align-self: flex-start;
+  max-width: 100%;
+  margin-top: 12px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--color-surface-muted, #eeeee9);
+}
+
+.resultsTab {
+  padding: 8px 14px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--color-text-muted, #71756f);
+}
+
+.resultsTab:hover {
+  color: var(--color-text, #20231f);
+}
+
+.resultsTab[aria-current="page"] {
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(32 35 31 / 0.1);
+  color: var(--color-text, #20231f);
+}
+
+.resultsTab:focus-visible {
+  outline: 2px solid var(--color-primary, #2854e8);
+  outline-offset: 2px;
+}
+
+@container event-details (width >= 1000px) {
+  .resultsTitle {
+    font-size: 40px;
+    line-height: 48px;
+  }
+}

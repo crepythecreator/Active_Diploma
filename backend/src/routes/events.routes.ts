@@ -6,7 +6,7 @@ import { requireAuth } from "../middleware/auth";
 import { requireRole } from "../middleware/roles";
 import { validate } from "../middleware/validate";
 import { Role } from "../models/User";
-import { attendanceSchema, createEventSchema, updateEventSchema } from "../validators/events.schema";
+import { attendanceSchema, bulkAttendanceSchema, createEventSchema, updateEventSchema } from "../validators/events.schema";
 import { notifyParticipantsSchema } from "../validators/notifications.schema";
 
 // Приложение открыто только вошедшим; запись текущего пользователя нужна в каждом ответе
@@ -26,6 +26,7 @@ export const eventsRoutes = Router()
   .post("/:id/registration/open", requireRole(Role.ORGANIZER), events.reopenRegistration)
   .get("/:id/registrations", requireRole(Role.ORGANIZER), registrations.listParticipants)
   .post("/:id/notify", requireRole(Role.ORGANIZER), validate(notifyParticipantsSchema), notifications.notifyParticipants)
+  .patch("/:id/registrations", requireRole(Role.ORGANIZER), validate(bulkAttendanceSchema), registrations.setAttendanceMany)
   .patch("/:id/registrations/:userId", requireRole(Role.ORGANIZER), validate(attendanceSchema), registrations.setAttendance)
   .post("/:id/register", requireRole(Role.STUDENT), registrations.register)
   .delete("/:id/register", requireRole(Role.STUDENT), registrations.cancel);

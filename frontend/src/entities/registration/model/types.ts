@@ -1,4 +1,5 @@
-export type RegistrationStatus = "REGISTERED" | "ATTENDED" | "CANCELED";
+/** REGISTERED — записан (без отметки), ATTENDED — пришёл, MISSED — не пришёл (отметил организатор), CANCELED — отменил */
+export type RegistrationStatus = "REGISTERED" | "ATTENDED" | "MISSED" | "CANCELED";
 
 /** Строка истории участия студента */
 export interface ParticipationItem {
@@ -23,7 +24,7 @@ export interface EventParticipantDto {
   email: string;
   course: number | null;
   groupName: string | null;
-  /** REGISTERED — записан, ATTENDED — посещение отмечено */
+  /** REGISTERED — без отметки, ATTENDED — пришёл, MISSED — не пришёл */
   status: Exclude<RegistrationStatus, "CANCELED">;
   /** ISO */
   registeredAt: string;

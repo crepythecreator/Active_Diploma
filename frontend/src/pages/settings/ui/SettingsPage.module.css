@@ -5,39 +5,86 @@
   gap: 24px;
 }
 
-/* Телефон: оглавления нет, разделы друг под другом */
+/* Телефон: разделы строкой над карточкой (не помещаются — прокручиваются вбок) */
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
+  gap: 16px;
 }
 
 .nav {
+  display: flex;
+  gap: 8px;
+  margin: 0 calc(-1 * var(--page-gutter, 20px));
+  padding: 2px var(--page-gutter, 20px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nav::-webkit-scrollbar {
   display: none;
+}
+
+.navLink {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border, #dedfd8);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--color-text, #20231f);
+}
+
+.navLink svg {
+  width: 18px;
+  height: 18px;
+  color: var(--color-text-muted, #71756f);
+}
+
+.navLink:hover {
+  background: var(--color-surface-muted, #eeeee9);
+}
+
+.navLink[aria-current="page"] {
+  border-color: var(--color-primary, #2854e8);
+  background: var(--color-primary, #2854e8);
+  color: #fff;
+}
+
+.navLink[aria-current="page"] svg {
+  color: currentColor;
+}
+
+.navLink:focus-visible {
+  outline: 2px solid var(--color-primary, #2854e8);
+  outline-offset: 2px;
 }
 
 .content {
   min-width: 0;
 }
 
-.sections {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.appear {
-  animation: appear 0.25s ease-out;
+/* Анимация повторяется при каждом показе раздела (display: none → block) */
+.section:not([hidden]) {
+  animation: appear 0.2s ease-out;
 }
 
 @keyframes appear {
   from {
     opacity: 0;
+    transform: translateY(4px);
   }
 }
 
 .section {
-  scroll-margin-top: var(--sticky-top, 24px);
   padding: 24px 20px;
   border: 1px solid var(--color-border, #dedfd8);
   border-radius: 16px;
@@ -62,7 +109,7 @@
   margin-top: 24px;
 }
 
-/* ПК: оглавление слева, разделы справа */
+/* ПК: разделы столбиком слева, открытый — подсвечен; карточка справа */
 @container (min-width: 960px) {
   .layout {
     grid-template-columns: 260px minmax(0, 760px);
@@ -73,39 +120,35 @@
   .nav {
     position: sticky;
     top: var(--sticky-top, 24px);
-    display: flex;
     flex-direction: column;
     gap: 2px;
+    margin: 0;
     padding: 8px;
+    overflow: visible;
     border: 1px solid var(--color-border, #dedfd8);
     border-radius: 16px;
     background: #fff;
   }
 
   .navLink {
-    display: flex;
-    align-items: center;
     gap: 12px;
+    height: auto;
     padding: 10px 12px;
+    border: 0;
     border-radius: 10px;
+    background: none;
     font-size: 15px;
-    font-weight: 600;
     line-height: 22px;
-    text-decoration: none;
-    color: var(--color-text, #20231f);
   }
 
   .navLink svg {
-    color: var(--color-text-muted, #71756f);
+    width: 20px;
+    height: 20px;
   }
 
-  .navLink:hover {
-    background: var(--color-surface-muted, #eeeee9);
-  }
-
-  .navLink:focus-visible {
-    outline: 2px solid var(--color-primary, #2854e8);
-    outline-offset: 2px;
+  .navLink[aria-current="page"] {
+    background: var(--color-primary-soft, #e8ecfc);
+    color: var(--color-primary, #2854e8);
   }
 
   .section {
@@ -114,7 +157,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .appear {
+  .section:not([hidden]) {
     animation: none;
   }
 }

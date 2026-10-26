@@ -34,7 +34,7 @@ export function ParticipantsCard({ event, participants, isLoading, isError, onRe
   const { setAttendance, pendingUserId, error } = useMarkAttendance(event.id);
   const attendanceOpen = attendanceOpensAt(event.startsAt) <= new Date();
 
-  const unmarked = participants.filter((p) => p.status !== "ATTENDED");
+  const unmarked = participants.filter((p) => p.status === "REGISTERED");
   const found = (filter === "unmarked" ? unmarked : participants).filter((p) => matches(p, query));
   const shown = expanded ? found : found.slice(0, PREVIEW_COUNT);
 
@@ -96,7 +96,7 @@ export function ParticipantsCard({ event, participants, isLoading, isError, onRe
               participant={p}
               attendanceOpen={attendanceOpen}
               pending={pendingUserId === p.userId}
-              onAttendance={(attended) => setAttendance(p, attended)}
+              onAttendance={(status) => setAttendance(p, status)}
             />
           ))}
         </ul>

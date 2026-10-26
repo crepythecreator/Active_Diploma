@@ -5,6 +5,7 @@ import { toParticipationItem, useGetMyRegistrationsQuery } from "@/entities/regi
 import { AchievementsCard } from "@/widgets/achievements";
 import { ActivitySummary } from "@/widgets/activity-summary";
 import { ParticipationOverview, PortfolioNote } from "@/widgets/participation-history";
+import { OrganizedEvents } from "@/widgets/profile-organizer";
 import { ORGANIZATION_NAME, ROUTES } from "@/shared/config";
 import { academicYear, seasonOf } from "@/shared/lib";
 import { Button, PageTitle, PassCard, SlidersIcon, type PassCardProps } from "@/shared/ui";
@@ -48,7 +49,8 @@ function toPassCard(profile: Profile): PassCardProps {
 }
 
 /**
- * Профиль: пропуск активиста, итоги активности, история участия, достижения и портфолио.
+ * Профиль: пропуск активиста, итоги активности, история участия, достижения и портфолио;
+ * организатору — ещё «Проведено тобой» с кнопками «Отчёт».
  * Предстоящие записи с отменой — на странице «Мои записи» (история есть и там).
  * ПК (>1280px): пропуск | итоги, ниже история | достижения, под историей портфолио; уже — одна колонка.
  */
@@ -86,13 +88,16 @@ export function ProfilePage() {
 
   const student = profile.data.studentProfile;
   const passCard = <PassCard className={styles.pass} {...toPassCard(profile.data)} />;
+  // Организатору — проведённые мероприятия с отчётами
+  const organized = profile.data.roles.includes("ORGANIZER") && <OrganizedEvents className={styles.organized} />;
 
-  // Организатор без профиля студента — только пропуск
+  // Организатор без профиля студента — пропуск и проведённые мероприятия
   if (!student) {
     return (
       <div className={styles.page}>
         {header}
         {passCard}
+        {organized}
       </div>
     );
   }
@@ -123,6 +128,7 @@ export function ProfilePage() {
         ) : (
           <ParticipationOverview className={styles.history} items={past} now={now} />
         )}
+        {organized}
         {/* Логики достижений пока нет — список пуст, карточка показывает «Достижений ещё нет» */}
         <AchievementsCard className={styles.achievements} items={[]} />
         <PortfolioNote className={styles.portfolio} />

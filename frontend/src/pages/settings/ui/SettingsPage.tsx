@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { useGetProfileQuery } from "@/entities/user";
 import { NotificationSettings } from "@/features/notification-settings";
 import { ChangePasswordForm } from "@/features/password-change";
@@ -14,10 +15,13 @@ const SECTIONS = [
 
 type SectionId = (typeof SECTIONS)[number]["id"];
 
-function Section({ id, lead, children }: { id: SectionId; lead: string; children: ReactNode }) {
+const isSection = (value: string | null): value is SectionId => SECTIONS.some((s) => s.id === value);
+
+function Section({ id, active, lead, children }: { id: SectionId; active: boolean; lead: string; children: ReactNode }) {
   const label = SECTIONS.find((s) => s.id === id)!.label;
   return (
-    <section id={id} className={styles.section} aria-labelledby={`${id}-title`}>
+    // Неактивные разделы скрыты, но не размонтируются: несохранённый ввод переживает переключение
+    <section id={`${id}-panel`} className={styles.section} aria-labelledby={`${id}-title`} hidden={!active}>
       <h2 id={`${id}-title`} className={styles.sectionTitle}>
         {label}
       </h2>
@@ -28,31 +32,52 @@ function Section({ id, lead, children }: { id: SectionId; lead: string; children
 }
 
 /**
- * Настройки: личные данные, смена пароля, разделы уведомлений. На ПК слева — оглавление по разделам
- * (якоря), справа — карточки; на телефоне — карточки друг под другом.
+ * Настройки по разделам: личные данные, безопасность, уведомления. Открыт один раздел, он же — в адресе
+ * (`?section=security`, без параметра — первый). На ПК разделы слева столбиком, на телефоне — строкой над карточкой.
  */
 export function SettingsPage() {
   const { data: profile, isLoading, isError, refetch } = useGetProfileQuery();
+  const [params] = useSearchParams();
+  const requested = params.get("section");
+  const active: SectionId = isSection(requested) ? requested : SECTIONS[0].id;
+
+  // Телефон: строка разделов шире экрана — докручиваем её до открытого (страницу не трогаем)
+  const navRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = navRef.current;
+    const link = nav?.querySelector<HTMLElement>("[aria-current=page]");
+    if (!nav || !link || nav.scrollWidth <= nav.clientWidth) return;
+    const left = link.offsetLeft - nav.offsetLeft;
+    if (left < nav.scrollLeft || left + link.offsetWidth > nav.scrollLeft + nav.clientWidth) {
+      nav.scrollTo({ left: left - (nav.clientWidth - link.offsetWidth) / 2, behavior: "smooth" });
+    }
+  }, [active]);
 
   return (
     <div className={styles.root}>
       <PageTitle eyebrow="Личный кабинет" title="Настройки" description="Данные профиля, пароль и уведомления." />
 
       <div className={styles.layout}>
-        <nav className={styles.nav} aria-label="Разделы настроек">
+        <nav ref={navRef} className={styles.nav} aria-label="Разделы настроек">
           {SECTIONS.map((s) => (
-            <a key={s.id} href={`#${s.id}`} className={styles.navLink}>
+            <Link
+              key={s.id}
+              to={{ search: s.id === SECTIONS[0].id ? "" : `?section=${s.id}` }}
+              replace
+              className={styles.navLink}
+              aria-current={s.id === active ? "page" : undefined}
+              aria-controls={`${s.id}-panel`}
+            >
               {s.icon}
               {s.label}
-            </a>
+            </Link>
           ))}
         </nav>
 
         <div className={styles.content}>
           {isLoading ? (
-            <div className={styles.sections} aria-busy="true" aria-label="Загружаем настройки">
+            <div aria-busy="true" aria-label="Загружаем настройки">
               <Skeleton height={420} radius={16} />
-              <Skeleton height={300} radius={16} />
             </div>
           ) : isError || !profile ? (
             <Alert>
@@ -62,17 +87,25 @@ export function SettingsPage() {
               </Button>
             </Alert>
           ) : (
-            <div className={[styles.sections, styles.appear].join(" ")}>
-              <Section id="profile" lead="Так вас видят организаторы и другие участники.">
+            <>
+              <Section id="profile" active={active === "profile"} lead="Так вас видят организаторы и другие участники.">
                 <ProfileForm profile={profile} />
               </Section>
-              <Section id="security" lead="Для смены пароля нужен текущий. Сессия на этом устройстве сохранится.">
+              <Section
+                id="security"
+                active={active === "security"}
+                lead="Для смены пароля нужен текущий. Сессия на этом устройстве сохранится."
+              >
                 <ChangePasswordForm />
               </Section>
-              <Section id="notifications" lead="Выберите, о чём сообщать. Отключённые уведомления не приходят.">
+              <Section
+                id="notifications"
+                active={active === "notifications"}
+                lead="Выберите, о чём сообщать. Отключённые уведомления не приходят."
+              >
                 <NotificationSettings profile={profile} />
               </Section>
-            </div>
+            </>
           )}
         </div>
       </div>

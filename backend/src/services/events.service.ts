@@ -3,7 +3,7 @@ import { AppDataSource } from "../config/data-source";
 import { HttpError } from "../middleware/error";
 import { Category } from "../models/Category";
 import { Event, EventFormat, EventStatus, type EventKind, type EventProgramItem } from "../models/Event";
-import { EventRegistration, RegistrationStatus } from "../models/EventRegistration";
+import { EventRegistration, OCCUPYING_STATUSES, RegistrationStatus } from "../models/EventRegistration";
 import { Notification, NotificationType } from "../models/Notification";
 import type { CreateEventInput, EventsQuery, MyEventsQuery, UpdateEventInput } from "../validators/events.schema";
 import { allowedRecipients } from "./notifications.service";
@@ -31,12 +31,16 @@ export interface EventDto {
   updatedAt: Date;
   category: { id: string; name: string };
   organizer: { id: string; firstName: string; lastName: string; department?: string | null; email?: string };
-  /** Заняли место: REGISTERED + ATTENDED (отменившие не считаются) */
+  /** Заняли место: REGISTERED + ATTENDED + MISSED (отменившие не считаются) */
   registeredCount: number;
   /** Запись текущего пользователя; null — не записан */
   myRegistrationStatus: RegistrationStatus | null;
   /** Неопубликованные правки — только своему организатору в GET /events/:id */
   pendingChanges?: Record<string, unknown> | null;
+  /** Посещение отмечено (ATTENDED) — только в GET /events/mine (явка в профиле организатора) */
+  attendedCount?: number;
+  /** Сколько отменили запись — только своему организатору в GET /events/:id (для итогов) */
+  canceledCount?: number;
   /** Скольким записавшимся ушло уведомление об изменениях — только в ответе PATCH /events/:id */
   notifiedCount?: number;
   // Подробности — только в GET /events/:id
@@ -49,7 +53,7 @@ export interface EventDto {
 /** Сколько мероприятий отдаём за раз: за месяц обычно десятки; если станут сотни — нужна пагинация */
 const LIST_LIMIT = 500;
 
-const OCCUPYING = [RegistrationStatus.REGISTERED, RegistrationStatus.ATTENDED];
+const OCCUPYING = OCCUPYING_STATUSES;
 
 const events = () => AppDataSource.getRepository(Event);
 const registrations = () => AppDataSource.getRepository(EventRegistration);
@@ -60,18 +64,24 @@ const likePattern = (text: string) => `%${text.replace(/[\\%_]/g, (c) => `\\${c}
 /** Занятые места и запись текущего пользователя — двумя запросами на весь список */
 async function registrationInfo(eventIds: string[], userId: string) {
   const counts = new Map<string, number>();
+  const attended = new Map<string, number>();
   const mine = new Map<string, RegistrationStatus>();
-  if (eventIds.length === 0) return { counts, mine };
+  if (eventIds.length === 0) return { counts, attended, mine };
 
   const rows = await registrations()
     .createQueryBuilder("r")
     .select('r."eventId"', "eventId")
     .addSelect("COUNT(*)::int", "count")
+    .addSelect("COUNT(*) FILTER (WHERE r.status = :attendedStatus)::int", "attended")
     .where('r."eventId" IN (:...eventIds)', { eventIds })
     .andWhere("r.status IN (:...occupying)", { occupying: OCCUPYING })
+    .setParameter("attendedStatus", RegistrationStatus.ATTENDED)
     .groupBy('r."eventId"')
-    .getRawMany<{ eventId: string; count: number }>();
-  for (const row of rows) counts.set(row.eventId, row.count);
+    .getRawMany<{ eventId: string; count: number; attended: number }>();
+  for (const row of rows) {
+    counts.set(row.eventId, row.count);
+    attended.set(row.eventId, row.attended);
+  }
 
   const own = await registrations().find({
     where: { user: { id: userId }, event: { id: In(eventIds) } },
@@ -80,7 +90,7 @@ async function registrationInfo(eventIds: string[], userId: string) {
   });
   for (const r of own) mine.set(r.event.id, r.status);
 
-  return { counts, mine };
+  return { counts, attended, mine };
 }
 
 function toEventDto(
@@ -164,7 +174,11 @@ export async function getEvent(id: string, userId: string): Promise<EventDto> {
     throw new HttpError(404, "Мероприятие не найдено");
   }
   const dto = toEventDto(event, await registrationInfo([event.id], userId), true);
-  return event.organizer.id === userId ? { ...dto, pendingChanges: event.pendingChanges } : dto;
+  if (event.organizer.id !== userId) return dto;
+  const canceledCount = await registrations().count({
+    where: { event: { id: event.id }, status: RegistrationStatus.CANCELED },
+  });
+  return { ...dto, pendingChanges: event.pendingChanges, canceledCount };
 }
 
 // ---------- Организатор: свои мероприятия ----------
@@ -185,7 +199,7 @@ export async function listMine(query: MyEventsQuery, userId: string): Promise<Ev
     .limit(LIST_LIMIT)
     .getMany();
   const info = await registrationInfo(list.map((e) => e.id), userId);
-  return list.map((e) => toEventDto(e, info, false));
+  return list.map((e) => ({ ...toEventDto(e, info, false), attendedCount: info.attended.get(e.id) ?? 0 }));
 }
 
 /** Своё мероприятие; чужое — «не найдено», как и несуществующее */
@@ -272,7 +286,7 @@ function changedForStudents(before: Record<string, string>, event: Event): strin
   return NOTIFY_FIELDS.filter((g) => g.fields.some((f) => before[f] !== comparable(event[f]))).map((g) => g.label);
 }
 
-/** Уведомление записавшимся (REGISTERED и ATTENDED) об изменениях, кроме отключивших; возвращает, скольким отправлено */
+/** Уведомление записавшимся (кроме отменивших) об изменениях, кроме отключивших; возвращает, скольким отправлено */
 async function notifyAboutChanges(event: Event, changes: string[]): Promise<number> {
   if (changes.length === 0) return 0;
   const participants = await registrations().find({

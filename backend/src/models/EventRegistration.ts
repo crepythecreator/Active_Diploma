@@ -12,8 +12,15 @@ import { User } from "./User";
 export enum RegistrationStatus {
   REGISTERED = "REGISTERED", // записан
   ATTENDED = "ATTENDED", // посетил (организатор отметил)
+  MISSED = "MISSED", // не пришёл (организатор отметил отсутствие) — место занимал, баллов нет
   CANCELED = "CANCELED", // отменил запись
 }
+
+/** Заняли место: записан, пришёл или отмечено отсутствие (отменившие — нет) */
+export const OCCUPYING_STATUSES = [RegistrationStatus.REGISTERED, RegistrationStatus.ATTENDED, RegistrationStatus.MISSED];
+
+/** Статусы, которые ставит отметка посещения: пришёл, не пришёл или «без отметки» (снять) */
+export type AttendanceStatus = RegistrationStatus.ATTENDED | RegistrationStatus.MISSED | RegistrationStatus.REGISTERED;
 
 // Одна запись на пару студент × мероприятие; повторная запись после отмены
 // переводит существующую строку обратно в REGISTERED, а не создаёт новую

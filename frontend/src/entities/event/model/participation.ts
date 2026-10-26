@@ -2,13 +2,14 @@ import { plural } from "@/shared/lib";
 import type { EventDto, EventFormat, EventKind } from "./types";
 
 /** Что пользователь может сделать с событием прямо сейчас */
-export type Participation = "available" | "registered" | "attended" | "full" | "closed";
+export type Participation = "available" | "registered" | "attended" | "missed" | "full" | "closed";
 
 export function getParticipation(
   event: Pick<EventDto, "myRegistrationStatus" | "startsAt" | "capacity" | "registeredCount" | "registrationDeadline">,
   now = new Date(),
 ): Participation {
   if (event.myRegistrationStatus === "ATTENDED") return "attended";
+  if (event.myRegistrationStatus === "MISSED") return "missed";
   if (event.myRegistrationStatus === "REGISTERED") return "registered";
   if (new Date(registrationClosesAt(event)) <= now) return "closed";
   if (event.capacity !== null && event.registeredCount >= event.capacity) return "full";
@@ -31,6 +32,7 @@ export const PARTICIPATION_LABEL: Record<Participation, string> = {
   available: "Участвовать",
   registered: "Вы записаны",
   attended: "Вы участвовали",
+  missed: "Отмечено отсутствие",
   full: "Мест нет",
   closed: "Запись закрыта",
 };

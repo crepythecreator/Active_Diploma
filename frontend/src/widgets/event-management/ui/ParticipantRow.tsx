@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { EventParticipantDto } from "@/entities/registration";
-import { Avatar, CheckIcon, Menu, MenuItem, Popover, UserIcon } from "@/shared/ui";
+import type { AttendanceMark } from "@/features/event-mark-attendance";
+import { Avatar, CheckIcon, CloseIcon, Menu, MenuItem, Popover, UserIcon } from "@/shared/ui";
 import styles from "./EventManagement.module.css";
 
 export interface ParticipantRowProps {
@@ -9,13 +10,14 @@ export interface ParticipantRowProps {
   attendanceOpen: boolean;
   /** Сохраняется отметка этого участника */
   pending: boolean;
-  onAttendance: (attended: boolean) => void;
+  onAttendance: (status: AttendanceMark) => void;
 }
 
-/** Участник: аватар, имя, группа и курс, отметка посещения; «⋯» — отметить, снять отметку, написать */
+/** Участник: аватар, имя, группа и курс, отметка посещения; «⋯» — пришёл, не пришёл, снять отметку, написать */
 export function ParticipantRow({ participant: p, attendanceOpen, pending, onAttendance }: ParticipantRowProps) {
   const [open, setOpen] = useState(false);
   const attended = p.status === "ATTENDED";
+  const missed = p.status === "MISSED";
   const name = `${p.firstName} ${p.lastName}`;
   const meta = [p.groupName, p.course && `${p.course} курс`].filter(Boolean).join(" · ");
 
@@ -32,7 +34,7 @@ export function ParticipantRow({ participant: p, attendanceOpen, pending, onAtte
         <span className={styles.participantMeta}>
           {meta && `${meta} · `}
           <span className={attended ? styles.attended : styles.notAttended}>
-            {pending ? "Сохраняем…" : attended ? "Посещение отмечено" : "Без отметки"}
+            {pending ? "Сохраняем…" : attended ? "Пришли" : missed ? "Не пришли" : "Без отметки"}
           </span>
         </span>
       </div>
@@ -49,14 +51,19 @@ export function ParticipantRow({ participant: p, attendanceOpen, pending, onAtte
         )}
       >
         <Menu label={`Действия: ${name}`}>
-          {attendanceOpen &&
-            (attended ? (
-              <MenuItem onSelect={select(() => onAttendance(false))}>Снять отметку</MenuItem>
-            ) : (
-              <MenuItem icon={<CheckIcon width={16} height={16} />} onSelect={select(() => onAttendance(true))}>
-                Отметить посещение
-              </MenuItem>
-            ))}
+          {attendanceOpen && !attended && (
+            <MenuItem icon={<CheckIcon width={16} height={16} />} onSelect={select(() => onAttendance("ATTENDED"))}>
+              Пришли
+            </MenuItem>
+          )}
+          {attendanceOpen && !missed && (
+            <MenuItem icon={<CloseIcon width={16} height={16} />} onSelect={select(() => onAttendance("MISSED"))}>
+              Не пришли
+            </MenuItem>
+          )}
+          {attendanceOpen && (attended || missed) && (
+            <MenuItem onSelect={select(() => onAttendance("REGISTERED"))}>Снять отметку</MenuItem>
+          )}
           <MenuItem icon={<UserIcon width={16} height={16} />} onSelect={select(() => (window.location.href = `mailto:${p.email}`))}>
             Написать на почту
           </MenuItem>

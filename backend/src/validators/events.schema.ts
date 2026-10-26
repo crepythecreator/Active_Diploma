@@ -22,8 +22,17 @@ export function parseEventId(value: unknown): string {
 }
 
 /** PATCH /events/:id/registrations/:userId — отметка посещения */
-export const attendanceSchema = z.strictObject({
-  status: z.enum(["ATTENDED", "REGISTERED"], { error: "Статус — ATTENDED или REGISTERED" }),
+const attendanceStatus = z.enum(["ATTENDED", "MISSED", "REGISTERED"], { error: "Статус — ATTENDED, MISSED или REGISTERED" });
+
+export const attendanceSchema = z.strictObject({ status: attendanceStatus });
+
+/** PATCH /events/:id/registrations — массовая отметка */
+export const bulkAttendanceSchema = z.strictObject({
+  userIds: z
+    .array(z.uuid({ error: "Неверный идентификатор участника" }))
+    .min(1, "Выберите участников")
+    .max(1000, "Не больше 1000 участников за раз"),
+  status: attendanceStatus,
 });
 
 /** :userId участника; не UUID — «не записан» */

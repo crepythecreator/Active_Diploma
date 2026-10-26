@@ -17,8 +17,9 @@
 - Запись: лимит мест `Event.capacity` (null — без лимита), очереди ожидания нет,
   записаться на уже начавшееся мероприятие (`startsAt` в прошлом) нельзя.
 - Посещение отмечает организатор вручную; баллы начисляются при отметке. QR-код — в планах (не сейчас).
-- Завершение автоматическое: планировщик (`services/scheduler.service.ts`, node-cron) переводит
-  `ACTIVE → COMPLETED`, когда прошёл `endsAt` (поэтому `endsAt` обязателен).
+- Завершение автоматическое: планировщик (`services/scheduler.service.ts`, node-cron, запускается в `server.ts`
+  сразу и раз в минуту) переводит `ACTIVE → COMPLETED`, когда прошёл `endsAt` (поэтому `endsAt` обязателен),
+  и очищает `pendingChanges`.
 - Мероприятия: категория-направление (одна, обязательна), обложка, формат (OFFLINE/ONLINE/HYBRID), ссылка для онлайна,
   фильтры и поиск на доске.
 - Вход: email **или** логин + пароль. Двухфакторка — позже, не сейчас.
@@ -53,12 +54,13 @@ frontend/                   React + Vite + Feature-Sliced Design
                             not-found, forbidden, login, register, notifications, settings,
                             organizer-events, event-editor, organizer-stats,
                             admin-users, admin-stats-groups, admin-stats-students
-    widgets/                header (Header = логотип + NavTabs + HeaderActions = NotificationsBell + UserMenu), footer, sidebar, profile-student, profile-organizer,
+    widgets/                header (Header = логотип + NavTabs + HeaderActions = NotificationsBell + UserMenu), footer, sidebar, profile-student,
+                            profile-organizer (OrganizedEvents — «Проведено тобой» в профиле),
                             event-editor (мастер создания/правки: шапка со статусом, этапы, карточка шага, кнопки),
                             events-board, events-filters (EventsCatalogHeader), event-details (EventDetails), my-registrations, participation-history,
                             activity-summary (итоги активности), my-registrations («Ты в списке» с отменой), achievements,
                             participation-history (ParticipationHistory, ParticipationOverview, PortfolioNote),
-                            organizer-events-tabs,
+                            organizer-events-tabs, event-stats (итоги завершённого: цифры, графики, отметка посещения),
                             stats-charts, admin-users-table
     features/               auth-login, auth-register, auth-logout, events-search,
                             event-editor (форма, шаги, проверки, useEventEditor; поля шагов), event-publish, event-complete,
@@ -134,7 +136,16 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
   (widgets/event-management: управление, регистрация с закрытием/открытием, посещаемость, участники с поиском,
   фильтром «Не отмечены» и меню «⋯» — отметка посещения, CSV, «Написать всем» — уведомление участникам), программа — с перестановкой
   (`EditableProgram`, сохраняется сама; при черновике правок — только в редакторе, иначе сохранение его затрёт). `?view=student` — своё событие глазами студента. На телефоне у организатора
-  колонка управления — первой. «Мои события»: черновик — в редактор, остальное — на эту страницу. Модалки — `Modal`
+  колонка управления — первой. «Мои события»: черновик — в редактор, остальное — на эту страницу.
+  Завершённое у организатора открывается вкладкой «Итоги» (`widgets/event-stats` → `EventResults`), `?tab=page` —
+  «Страница мероприятия» (описание и управление, как раньше). Итоги считаются на клиенте по списку участников
+  (`eventStats`; тот же кэш, что у отметки — цифры и графики меняются сразу): плитки (пришли, явка, записались/мест,
+  не пришли, начислено баллов, отменили), «Как шла запись» (накопительно по дням, SVG с подсказкой при наведении и скрытой
+  таблицей), «Явка по курсам» (полосы пришли / не пришли / без отметки), «По группам» (таблица). Справа (на телефоне — после
+  плиток) — «Отметка посещения»: у строки кнопки ✓ «пришли» и ✕ «не пришли», нажатие на выбранную снимает отметку;
+  сохраняется сразу (отметка в кэше оптимистичная, при ошибке откатывается), поиск, фильтры «Без отметки» / «Пришли» /
+  «Не пришли», массово для найденных без отметки — «Пришли все» и «Остальные не пришли» с подтверждением.
+  На ПК список прокручивается внутри прилипающей карточки, на узком — первые 8 и «Показать всех». Модалки — `Modal`
   из shared/ui (нативный `<dialog>`, портал в body, анимация скрытия; ≤640px — шторка снизу).
 - Доступ — вложенностью маршрутов в `app/router/index.tsx`, страницы сами ничего не проверяют:
   `GuestRoute` — только гости (`/login`, `/register`; вошедшего — на `state.from` или главную);
@@ -204,7 +215,10 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 Гражданско-правовая деятельность, Духовно-нравственная деятельность, Экология,
 Международное сотрудничество, Профориентация, Туризм, Патриотика.
 Новые категории добавляются в сид, организаторы их не создают. Тегов нет.
-- `EventRegistration` User × Event, уникальная пара (status: REGISTERED | ATTENDED | CANCELED)
+- `EventRegistration` User × Event, уникальная пара (status: REGISTERED | ATTENDED | MISSED | CANCELED).
+  REGISTERED — записан, без отметки; ATTENDED — пришёл; MISSED — не пришёл (отметил организатор); CANCELED — отменил.
+  Место занимают все, кроме CANCELED (`OCCUPYING_STATUSES` в models/EventRegistration): они в `registeredCount`,
+  в списке участников, получают сообщения и уведомления об изменениях. Отменить запись можно только из REGISTERED.
 - `Notification` (user, type, title, body, event?/eventId, isRead); type: REGISTRATION_CONFIRMED, ATTENDANCE_MARKED,
   EVENT_UPDATED, EVENT_CANCELED, EVENT_COMPLETED, ROLE_CHANGED, ORGANIZER_MESSAGE
 
@@ -236,20 +250,25 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
   (services/notifications.service) — отключившие раздел его не получают; `sent`/`notifiedCount` — без них.
   Страница `/settings` (pages/settings, всем вошедшим): личные данные (features/profile-edit), смена пароля
   (features/password-change), переключатели разделов (features/notification-settings, `Switch` из shared/ui,
-  сохраняется сразу); на ПК слева оглавление-якоря. Смена имени обновляет и сессию (шапку).
+  сохраняется сразу). Открыт один раздел, он в адресе (`?section=security|notifications`, без параметра — личные
+  данные); остальные скрыты (`hidden`), а не размонтированы — ввод не теряется. На ПК разделы столбиком слева
+  (открытый подсвечен), на телефоне — строкой чипов над карточкой (докручивается к открытому).
+  Смена имени обновляет и сессию (шапку).
 - `GET /health` — проверка, что API живо
 - `GET /events` — доска: только ACTIVE; фильтры q (название/описание/место), categoryId, format, dateFrom/dateTo
   (по `startsAt`, [from, to)); sort: date_asc | date_desc; до 500 штук. В каждом — `registeredCount`
   (REGISTERED + ATTENDED) и `myRegistrationStatus` текущего пользователя.
 - `GET /events/:id` — с подробностями (tagline, locationDetails, program, requirements, организатор с department
   и email); ACTIVE и COMPLETED видны всем вошедшим, DRAFT — только своему организатору (остальным 404).
-- `GET /events/mine?status=` — ORGANIZER: свои, все статусы (черновики без даты первыми)
+- `GET /events/mine?status=` — ORGANIZER: свои, все статусы (черновики без даты первыми); у каждого ещё
+  `attendedCount` (посещение отмечено)
 - `POST /events` — ORGANIZER: новый черновик, обязательны только `title` (3–80) и `categoryId`; остальное — по шагам.
   `PATCH /events/:id` — своё: черновик — любые поля (null — очистить); опубликованное — только оставаясь полным
   (как при публикации) и не меньше мест, чем записано; очищает `pendingChanges` и шлёт записавшимся уведомление
   EVENT_UPDATED, если поменялось важное для них (название, дата и время, место, формат и ссылка, программа, описание,
   условия, стоимость, баллы; вместимость, срок записи и обложка — нет); в ответе `notifiedCount`.
   Завершённое — 409. `DELETE /events/:id` — только свой черновик.
+- В `GET /events/:id` своему организатору — ещё `canceledCount` (сколько отменили запись) для итогов.
 - `PUT /events/:id/pending` (поля как в PATCH, проверяется только формат) / `DELETE /events/:id/pending` — ORGANIZER,
   своё ACTIVE: черновик правок. `pendingChanges` в `GET /events/:id` — только своему организатору.
   Чужое — 404.
@@ -266,8 +285,11 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
   (→ CANCELED). Ошибки — 409 с текстом для пользователя («Мест нет», «Вы уже записаны»…).
 - `GET /registrations/mine` — STUDENT: история участия (REGISTERED и ATTENDED, без отменённых), новые сверху
 - `GET /events/:id/registrations` — ORGANIZER, своё: участники (REGISTERED и ATTENDED) с группой, курсом и почтой.
-- `PATCH /events/:id/registrations/:userId` `{ status: "ATTENDED" | "REGISTERED" }` — ORGANIZER, своё: отметка
-  посещения (открыта за 10 минут до начала и позже). ATTENDED начисляет `Event.points`, обратно — снимает
+- `PATCH /events/:id/registrations/:userId` `{ status: "ATTENDED" | "MISSED" | "REGISTERED" }` — ORGANIZER, своё:
+  пришёл / не пришёл / снять отметку. Баллы меняются только при переходе в ATTENDED (+) или из него (−). Отметка
+  посещения (открыта за 10 минут до начала и позже, в том числе после завершения).
+  `PATCH /events/:id/registrations` `{ userIds: uuid[] (1–1000), status }` — то же сразу нескольким, одной транзакцией
+  (не записан хоть один — 404, ничего не меняется); ответ — обновлённые строки. ATTENDED начисляет `Event.points`, обратно — снимает
   (не ниже 0); строка записи блокируется — двойное нажатие не начислит дважды.
 - `POST /events/:id/registration/close` — закрыть запись досрочно (`registrationDeadline` = сейчас; записавшиеся
   остаются), `POST /events/:id/registration/open` — открыть снова до начала (срок → null). ORGANIZER, своё, ACTIVE.
@@ -344,17 +366,19 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 Frontend работает: store, роутер с защитой по ролям, шапка (вкладки по ролям), подвал, вход и регистрация;
 доска `/events` (один запрос на месяц, фильтры на клиенте, «Обновить», запись с показом ошибок) и событие
 `/events/:id` (модалка с доски / страница по ссылке, запись и отмена); профиль `/profile` (пропуск, итоги, история
-участия, достижения — пока «Достижений ещё нет», портфолио — кнопка неактивна); «Мои записи» `/registrations`
+участия, достижения — пока «Достижений ещё нет», портфолио — кнопка неактивна; организатору — «Проведено тобой»:
+завершённые мероприятия с явкой и кнопкой «Отчёт» → итоги); «Мои записи» `/registrations`
 (предстоящие с отменой, история по семестрам); организатор — «Мои события» (временный список до макета) и мастер
 создания события (все 5 шагов по макетам, публикация, загрузка обложки); страница события — у студента и у организатора
-(управление, регистрация, посещаемость, участники); «Уведомления» с фильтрами; «Настройки» (данные профиля, пароль, разделы уведомлений). Заглушки: статистика организатора, админ.
+(управление, регистрация, посещаемость, участники; у завершённого — «Итоги» с графиками и отметкой посещения); «Уведомления» с фильтрами; «Настройки» (данные профиля, пароль, разделы уведомлений). Заглушки: статистика организатора, админ.
 
 Backend работает: миграции `Init`, `EventDrafts`, auth, профиль (уровень и часы), `GET /events`, `GET /events/:id`,
 запись и отмена, `GET /registrations/mine`, `GET /categories`, мероприятия организатора (mine, создание, правка,
-публикация, удаление черновика), загрузка обложек, участники, отметка посещения с баллами, закрытие/открытие записи. Миграции: `Init`, `EventDrafts`, `EventRegistrationTerms`, `OrganizerMessage`, `EventPendingChanges`, `NotificationSettings`.
+публикация, удаление черновика), загрузка обложек, участники, отметка посещения с баллами, закрытие/открытие записи. Миграции: `Init`, `EventDrafts`, `EventRegistrationTerms`, `OrganizerMessage`, `EventPendingChanges`, `NotificationSettings`,
+`RegistrationMissed`.
 уведомления (свои, прочтение, сообщение организатора участникам, об изменениях события), черновик правок опубликованного.
-Заглушки: отмена события (нужен статус), автоматические напоминания,
-автозавершение, статистика, админка.
+автозавершение (планировщик), массовая отметка посещения.
+Заглушки: отмена события (нужен статус), автоматические напоминания, общая статистика организатора, админка.
 
 Дальше: «Мои события» по макету → отмена события и автоматические уведомления (посещение отмечено, изменения) →
 автозавершение → статистика → админка.

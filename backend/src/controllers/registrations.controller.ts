@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import { currentUser } from "../middleware/auth";
 import * as eventsService from "../services/events.service";
 import * as registrationsService from "../services/registrations.service";
-import { RegistrationStatus } from "../models/EventRegistration";
+import type { AttendanceStatus } from "../models/EventRegistration";
 import { parseEventId, parseUserId } from "../validators/events.schema";
 
 /** GET /registrations/mine — история участия студента */
@@ -31,10 +31,18 @@ export async function listParticipants(req: Request, res: Response) {
   res.json(await registrationsService.listParticipants(parseEventId(req.params.id), currentUser(req).id));
 }
 
-/** PATCH /events/:id/registrations/:userId — ORGANIZER: отметить посещение или снять отметку */
+/** PATCH /events/:id/registrations/:userId — ORGANIZER: пришёл, не пришёл или снять отметку */
 export async function setAttendance(req: Request, res: Response) {
-  const status = req.body.status === "ATTENDED" ? RegistrationStatus.ATTENDED : RegistrationStatus.REGISTERED;
+  const status = req.body.status as AttendanceStatus;
   res.json(
     await registrationsService.setAttendance(parseEventId(req.params.id), parseUserId(req.params.userId), currentUser(req).id, status),
+  );
+}
+
+/** PATCH /events/:id/registrations — ORGANIZER: отметить посещение (или снять) сразу нескольким */
+export async function setAttendanceMany(req: Request, res: Response) {
+  const status = req.body.status as AttendanceStatus;
+  res.json(
+    await registrationsService.setAttendanceMany(parseEventId(req.params.id), req.body.userIds, currentUser(req).id, status),
   );
 }

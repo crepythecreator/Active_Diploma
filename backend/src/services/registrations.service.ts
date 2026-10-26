@@ -2,7 +2,7 @@ import { In, Not, type EntityManager } from "typeorm";
 import { AppDataSource } from "../config/data-source";
 import { HttpError } from "../middleware/error";
 import { Event, EventStatus } from "../models/Event";
-import { EventRegistration, RegistrationStatus } from "../models/EventRegistration";
+import { EventRegistration, OCCUPYING_STATUSES, RegistrationStatus, type AttendanceStatus } from "../models/EventRegistration";
 import { Notification, NotificationType } from "../models/Notification";
 import { StudentProfile } from "../models/StudentProfile";
 import { User } from "../models/User";
@@ -58,7 +58,7 @@ export async function listMine(userId: string): Promise<MyRegistrationDto[]> {
   }));
 }
 
-const OCCUPYING = [RegistrationStatus.REGISTERED, RegistrationStatus.ATTENDED];
+const OCCUPYING = OCCUPYING_STATUSES;
 
 /**
  * Мероприятие под блокировкой строки (SELECT … FOR UPDATE): записи на одно мероприятие идут по очереди,
@@ -128,7 +128,7 @@ export async function cancel(eventId: string, userId: string): Promise<void> {
     const event = await lockEvent(manager, eventId, userId);
     const existing = await findOwn(manager, eventId, userId);
     if (!existing || existing.status === RegistrationStatus.CANCELED) throw new HttpError(409, "Вы не записаны на это мероприятие");
-    if (existing.status === RegistrationStatus.ATTENDED) throw new HttpError(409, "Посещение уже отмечено — отменить нельзя");
+    if (existing.status !== RegistrationStatus.REGISTERED) throw new HttpError(409, "Посещение уже отмечено — отменить нельзя");
     if (!event.startsAt || event.startsAt <= new Date()) throw new HttpError(409, "Мероприятие уже началось — отменить запись нельзя");
 
     existing.status = RegistrationStatus.CANCELED;
@@ -182,53 +182,91 @@ export async function listParticipants(eventId: string, organizerId: string): Pr
   return rows.map(toParticipant);
 }
 
+/** Отметка открыта: мероприятие опубликовано и до начала меньше 10 минут (или уже началось/прошло) */
+function assertAttendanceOpen(event: Event): void {
+  if (event.status === EventStatus.DRAFT || !event.startsAt) throw new HttpError(409, "Мероприятие ещё не опубликовано");
+  if (Date.now() < event.startsAt.getTime() - ATTENDANCE_OPENS_BEFORE_MS) {
+    throw new HttpError(409, "Отметка откроется за 10 минут до начала");
+  }
+}
+
 /**
- * Отметка посещения: REGISTERED → ATTENDED начисляет студенту Event.points, обратно — снимает
- * (исправление ошибки организатора). Открыта за 10 минут до начала и позже; повторная отметка ничего не меняет.
+ * Ставит статус посещения нескольким участникам в транзакции: пришёл (ATTENDED), не пришёл (MISSED) или
+ * без отметки (REGISTERED). Переход в ATTENDED начисляет Event.points, уход из ATTENDED — снимает (не ниже 0). Строки записей блокируются — повторное нажатие не начислит дважды;
+ * у кого статус уже такой — ничего не меняется. Не записан (или отменил) хоть один — 404, ничего не сохраняется.
+ */
+async function applyAttendance(
+  manager: EntityManager,
+  event: Event,
+  userIds: string[],
+  status: AttendanceStatus,
+): Promise<ParticipantDto[]> {
+  const rows = await manager
+    .createQueryBuilder(EventRegistration, "r")
+    .where('r."eventId" = :eventId AND r."userId" IN (:...userIds)', { eventId: event.id, userIds })
+    .andWhere("r.status != :canceled", { canceled: RegistrationStatus.CANCELED })
+    .setLock("pessimistic_write")
+    .getMany();
+  if (rows.length !== new Set(userIds).size) {
+    throw new HttpError(404, userIds.length > 1 ? "Не все студенты записаны на это мероприятие" : "Студент не записан на это мероприятие");
+  }
+
+  const changed = rows.filter((r) => r.status !== status);
+  if (changed.length > 0) {
+    // Баллы меняются только у тех, кто попадает в ATTENDED или уходит из него (MISSED ↔ REGISTERED — без баллов)
+    const delta = status === RegistrationStatus.ATTENDED ? event.points : -event.points;
+    const pointsIds = changed
+      .filter((r) => (r.status === RegistrationStatus.ATTENDED) !== (status === RegistrationStatus.ATTENDED))
+      .map((r) => r.id);
+    if (delta !== 0 && pointsIds.length > 0) {
+      // Баллы не уходят в минус, даже если их уже меняли вручную
+      await manager
+        .createQueryBuilder()
+        .update(StudentProfile)
+        .set({ points: () => `GREATEST(0, "points" + :delta)` })
+        .where('"userId" IN (SELECT "userId" FROM event_registrations WHERE id IN (:...pointsIds))', { pointsIds })
+        .setParameter("delta", delta)
+        .execute();
+    }
+    await manager.update(EventRegistration, { id: In(changed.map((r) => r.id)) }, { status });
+  }
+
+  const updated = await manager.find(EventRegistration, {
+    where: { id: In(rows.map((r) => r.id)) },
+    relations: { user: { studentProfile: true } },
+    order: { user: { lastName: "ASC", firstName: "ASC" } },
+  });
+  return updated.map(toParticipant);
+}
+
+/**
+ * Отметка посещения одного участника: пришёл (начисляет баллы), не пришёл или снять отметку
+ * (исправление ошибки организатора — баллы возвращаются). Открыта за 10 минут до начала и позже, в том числе после завершения.
  */
 export async function setAttendance(
   eventId: string,
   userId: string,
   organizerId: string,
-  status: RegistrationStatus.ATTENDED | RegistrationStatus.REGISTERED,
+  status: AttendanceStatus,
 ): Promise<ParticipantDto> {
   return AppDataSource.transaction(async (manager) => {
     const event = await ownEvent(manager, eventId, organizerId);
-    if (event.status === EventStatus.DRAFT || !event.startsAt) throw new HttpError(409, "Мероприятие ещё не опубликовано");
-    if (Date.now() < event.startsAt.getTime() - ATTENDANCE_OPENS_BEFORE_MS) {
-      throw new HttpError(409, "Отметка откроется за 10 минут до начала");
-    }
+    assertAttendanceOpen(event);
+    const [participant] = await applyAttendance(manager, event, [userId], status);
+    return participant;
+  });
+}
 
-    // Блокируем запись: два одновременных нажатия не начислят баллы дважды
-    const registration = await manager
-      .createQueryBuilder(EventRegistration, "r")
-      .where('r."eventId" = :eventId AND r."userId" = :userId', { eventId, userId })
-      .setLock("pessimistic_write")
-      .getOne();
-    if (!registration || registration.status === RegistrationStatus.CANCELED) {
-      throw new HttpError(404, "Студент не записан на это мероприятие");
-    }
-
-    if (registration.status !== status) {
-      const delta = status === RegistrationStatus.ATTENDED ? event.points : -event.points;
-      if (delta !== 0) {
-        // Баллы не уходят в минус, даже если их уже меняли вручную
-        await manager
-          .createQueryBuilder()
-          .update(StudentProfile)
-          .set({ points: () => `GREATEST(0, "points" + :delta)` })
-          .where('"userId" = :userId', { userId })
-          .setParameter("delta", delta)
-          .execute();
-      }
-      registration.status = status;
-      await manager.save(registration);
-    }
-
-    const updated = await manager.findOneOrFail(EventRegistration, {
-      where: { id: registration.id },
-      relations: { user: { studentProfile: true } },
-    });
-    return toParticipant(updated);
+/** Массовая отметка («Отметить всех», выбранных) — те же правила, что у одной, одной транзакцией */
+export async function setAttendanceMany(
+  eventId: string,
+  userIds: string[],
+  organizerId: string,
+  status: AttendanceStatus,
+): Promise<ParticipantDto[]> {
+  return AppDataSource.transaction(async (manager) => {
+    const event = await ownEvent(manager, eventId, organizerId);
+    assertAttendanceOpen(event);
+    return applyAttendance(manager, event, userIds, status);
   });
 }

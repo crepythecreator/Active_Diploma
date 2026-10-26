@@ -3,7 +3,7 @@ import { AppDataSource } from "../config/data-source";
 import { topicOf } from "../config/notificationTopics";
 import { HttpError } from "../middleware/error";
 import { Event, EventStatus } from "../models/Event";
-import { EventRegistration, RegistrationStatus } from "../models/EventRegistration";
+import { EventRegistration, OCCUPYING_STATUSES } from "../models/EventRegistration";
 import { Notification, NotificationType } from "../models/Notification";
 import { User } from "../models/User";
 
@@ -84,7 +84,7 @@ export async function notifyParticipants(eventId: string, organizerId: string, m
   if (event.status === EventStatus.DRAFT) throw new HttpError(409, "Черновик ещё не опубликован — участников нет");
 
   const participants = await AppDataSource.getRepository(EventRegistration).find({
-    where: { event: { id: eventId }, status: In([RegistrationStatus.REGISTERED, RegistrationStatus.ATTENDED]) },
+    where: { event: { id: eventId }, status: In(OCCUPYING_STATUSES) },
     relations: { user: true },
     select: { id: true, user: { id: true } },
   });

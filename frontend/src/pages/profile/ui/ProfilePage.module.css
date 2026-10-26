@@ -41,6 +41,7 @@
     "pass"
     "summary"
     "history"
+    "organized"
     "portfolio"
     "achievements";
   gap: 16px;
@@ -56,6 +57,11 @@
 
 .history {
   grid-area: history;
+  margin-top: 12px;
+}
+
+.organized {
+  grid-area: organized;
   margin-top: 12px;
 }
 
@@ -77,16 +83,18 @@
 @media (min-width: 1281px) {
   .grid {
     grid-template-columns: minmax(0, 1fr) 464px;
-    grid-template-rows: auto auto 1fr auto;
+    grid-template-rows: auto auto 1fr auto auto;
     grid-template-areas:
       "pass      summary"
       "history   achievements"
       "history   ."
+      "organized ."
       "portfolio .";
     gap: 24px;
   }
 
   .history,
+  .organized,
   .achievements {
     align-self: start;
     margin-top: 16px;

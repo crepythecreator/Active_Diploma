@@ -18,7 +18,7 @@ export function participantsCsv(participants: EventParticipantDto[]): string {
       p.groupName,
       p.course,
       p.email,
-      p.status === "ATTENDED" ? "отмечено" : "",
+      p.status === "ATTENDED" ? "пришли" : p.status === "MISSED" ? "не пришли" : "",
       new Date(p.registeredAt).toLocaleString("ru-RU"),
     ]),
   ];

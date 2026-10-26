@@ -1,0 +1,614 @@
+.root {
+  container-type: inline-size;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  color: var(--color-text, #20231f);
+}
+
+/* Узкий: цифры, отметка, графики — друг под другом */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "summary"
+    "side"
+    "charts";
+  gap: 20px;
+  align-items: start;
+}
+
+.summary {
+  grid-area: summary;
+  min-width: 0;
+}
+
+.side {
+  grid-area: side;
+  min-width: 0;
+}
+
+.charts {
+  grid-area: charts;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* ---------- Карточки ---------- */
+.card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--color-border, #dedfd8);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.cardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.caption {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-text-muted, #71756f);
+}
+
+.empty {
+  margin: 0;
+  padding: 8px 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-muted, #71756f);
+}
+
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--color-primary, #2854e8);
+  cursor: pointer;
+}
+
+.textLink:hover {
+  text-decoration: underline;
+}
+
+.textLink svg {
+  width: 11px;
+  height: 11px;
+}
+
+.flipped {
+  transform: rotate(180deg);
+}
+
+/* ---------- Цифры ---------- */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--color-border, #dedfd8);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.tileLabel {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--color-text-muted, #71756f);
+}
+
+.tileValue {
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 36px;
+  letter-spacing: -0.01em;
+}
+
+.tileNote {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-text-muted, #71756f);
+}
+
+/* ---------- График записи ---------- */
+.chartBox {
+  position: relative;
+  min-height: 200px;
+}
+
+.chart {
+  display: block;
+  overflow: visible;
+  touch-action: pan-y;
+}
+
+.grid {
+  stroke: #ebebe6;
+  stroke-width: 1;
+}
+
+.axisText {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  fill: var(--color-text-muted, #71756f);
+}
+
+.area {
+  fill: var(--color-primary, #2854e8);
+  fill-opacity: 0.1;
+}
+
+.line {
+  fill: none;
+  stroke: var(--color-primary, #2854e8);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.crosshair {
+  stroke: #c9cac2;
+  stroke-width: 1;
+}
+
+/* Точка с кольцом цвета фона — видна поверх линии */
+.dot {
+  fill: var(--color-primary, #2854e8);
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.endLabel {
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--color-text, #20231f);
+}
+
+.tooltip {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border, #dedfd8);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 6px 20px rgb(32 35 31 / 0.12);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  color: var(--color-text-muted, #71756f);
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.tooltip strong {
+  font-size: 13px;
+  color: var(--color-text, #20231f);
+}
+
+/* ---------- Явка по курсам ---------- */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-text-muted, #71756f);
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatchAttended,
+.swatchMissed,
+.swatchUnmarked {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.swatchAttended {
+  background: var(--color-primary, #2854e8);
+}
+
+.swatchMissed {
+  background: #9a9d94;
+}
+
+.swatchUnmarked {
+  background: #e1e2db;
+}
+
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.barRow {
+  position: relative;
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.barLabel {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-text-muted, #71756f);
+}
+
+/* Полоса начинается у оси (квадратный край), конец данных скруглён; между частями — 2px фона */
+.barTrack {
+  display: flex;
+  gap: 2px;
+  min-width: 6px;
+  height: 16px;
+}
+
+.barAttended,
+.barMissed,
+.barUnmarked {
+  min-width: 4px;
+  border-radius: 0;
+}
+
+.barAttended {
+  background: var(--color-primary, #2854e8);
+}
+
+.barMissed {
+  background: #9a9d94;
+}
+
+.barUnmarked {
+  background: #e1e2db;
+}
+
+.barTrack > :last-child {
+  border-radius: 0 4px 4px 0;
+}
+
+.barValue {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.barTooltip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 88px;
+  z-index: 1;
+  padding: 6px 10px;
+  border: 1px solid var(--color-border, #dedfd8);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 6px 20px rgb(32 35 31 / 0.12);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ---------- По группам ---------- */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.table th,
+.table td {
+  padding: 10px 0;
+  border-top: 1px solid #ebebe6;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.table thead th {
+  padding-top: 0;
+  border-top: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-muted, #71756f);
+}
+
+.table th:first-child {
+  text-align: left;
+}
+
+.table tbody th {
+  font-weight: 600;
+}
+
+.table th + th,
+.table td {
+  padding-left: 12px;
+}
+
+/* ---------- Отметка посещения ---------- */
+.checklist {
+  gap: 0;
+  padding: 0;
+}
+
+.checklistHead {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 20px 12px;
+}
+
+.hint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-text-muted, #71756f);
+}
+
+.checklistState {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 20px 20px;
+}
+
+.checklist .empty {
+  padding: 8px 20px 20px;
+}
+
+.checks {
+  margin: 0;
+  padding: 4px 8px 8px;
+  list-style: none;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 6px 8px 6px 12px;
+  border-radius: 10px;
+}
+
+.check:hover {
+  background: #f6f6f2;
+}
+
+.checkText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.checkName {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.checkMeta {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-text-muted, #71756f);
+}
+
+/* ✓ / ✕: невыбранные — контур, выбранные — заливка (пришли — синим, не пришли — тёмно-серым) */
+.marks {
+  display: flex;
+  flex-shrink: 0;
+  gap: 6px;
+}
+
+.mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--color-border, #dedfd8);
+  border-radius: 10px;
+  background: #fff;
+  color: #9a9d94;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.mark:hover:not(:disabled) {
+  border-color: #c9cac2;
+  color: var(--color-text, #20231f);
+}
+
+.markAttended[aria-pressed="true"] {
+  border-color: var(--color-primary, #2854e8);
+  background: var(--color-primary, #2854e8);
+  color: #fff;
+}
+
+.markMissed[aria-pressed="true"] {
+  border-color: #6f726b;
+  background: #6f726b;
+  color: #fff;
+}
+
+.mark[aria-pressed="true"]:hover:not(:disabled) {
+  color: #fff;
+}
+
+.mark:focus-visible {
+  outline: 2px solid var(--color-primary, #2854e8);
+  outline-offset: 2px;
+}
+
+.mark:disabled {
+  cursor: progress;
+}
+
+/* Узкий: первые 8 строк (PREVIEW в AttendanceChecklist.tsx), остальное — по «Показать всех» */
+.collapsed > li:nth-child(n + 9) {
+  display: none;
+}
+
+.showAll {
+  margin: 0 20px 16px;
+}
+
+.checklistFoot {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  padding: 12px 20px 20px;
+  border-top: 1px solid var(--color-border, #dedfd8);
+}
+
+.checklistFoot button {
+  height: 44px;
+  padding: 0 12px;
+  font-size: 14px;
+}
+
+.confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 28px;
+}
+
+.confirmTitle {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 28px;
+}
+
+.confirmText {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--color-text-muted, #71756f);
+}
+
+.confirmActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+/* ---------- Плитки в ряд ---------- */
+@container (min-width: 640px) {
+  .tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 1100px) {
+  .tiles {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+/* ---------- ПК: слева графики, справа отметка (прилипает, список прокручивается внутри) ---------- */
+@container (min-width: 1000px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 400px;
+    grid-template-areas:
+      "summary summary"
+      "charts side";
+    gap: 24px 32px;
+  }
+
+  .side {
+    position: sticky;
+    top: var(--sticky-top, 24px);
+  }
+
+  .checklist {
+    max-height: calc(100vh - var(--sticky-top, 24px) - 24px);
+  }
+
+  /* ПК: список прокручивается внутри карточки — показываем всех */
+  .collapsed > li:nth-child(n + 9) {
+    display: list-item;
+  }
+
+  .showAll {
+    display: none;
+  }
+
+  .checks {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .card {
+    padding: 24px;
+  }
+
+  .checklist {
+    padding: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark {
+    transition: none;
+  }
+}

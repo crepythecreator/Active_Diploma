@@ -39,13 +39,17 @@ export interface EventDto {
   category: { id: string; name: string };
   /** department — подразделение организатора (показывается вместо имени), email — для связи */
   organizer: { id: string; firstName: string; lastName: string; department?: string | null; email?: string };
-  /** Сколько записано (REGISTERED + ATTENDED) — для CapacityMeter */
+  /** Сколько записано (все, кроме отменивших) — для CapacityMeter */
   registeredCount: number;
   /** Статус записи текущего пользователя; null — не записан */
-  myRegistrationStatus: "REGISTERED" | "ATTENDED" | "CANCELED" | null;
+  myRegistrationStatus: "REGISTERED" | "ATTENDED" | "MISSED" | "CANCELED" | null;
 
   /** Неопубликованные правки (поля как в PATCH) — только своему организатору в GET /events/:id */
   pendingChanges?: Partial<EventInput> | null;
+  /** Посещение отмечено — только в GET /events/mine (явка в профиле организатора) */
+  attendedCount?: number;
+  /** Сколько отменили запись — только своему организатору в GET /events/:id (итоги) */
+  canceledCount?: number;
   /** Скольким записавшимся ушло уведомление об изменениях — только в ответе PATCH /events/:id */
   notifiedCount?: number;
 

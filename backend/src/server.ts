@@ -1,15 +1,18 @@
 import { AppDataSource } from "./config/data-source";
 import { env } from "./config/env";
 import { createApp } from "./app";
+import { startScheduler } from "./services/scheduler.service";
 
 async function main() {
   await AppDataSource.initialize();
   const server = createApp().listen(env.PORT, () => {
     console.log(`API: http://localhost:${env.PORT}/api (${env.NODE_ENV})`);
   });
+  const scheduler = startScheduler();
 
   // Docker останавливает контейнер SIGTERM — дожидаемся текущих запросов и закрываем БД
   const shutdown = () => {
+    void scheduler.stop();
     server.close(() => {
       AppDataSource.destroy().finally(() => process.exit(0));
     });

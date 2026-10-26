@@ -8,8 +8,11 @@ export interface EventPageLayoutProps {
   eyebrow: string;
   /** Справа сверху: статус публикации (организатору) */
   status?: ReactNode;
+  /** Под строкой «назад»: заголовок и вкладки (итоги завершённого) */
+  intro?: ReactNode;
   article: ReactNode;
-  aside: ReactNode;
+  /** Без колонки — содержимое во всю ширину */
+  aside?: ReactNode;
   /** На узком экране колонку показать первой (организатору важнее управление и участники) */
   asideFirst?: boolean;
   /** Под всем — например, прилипающая панель записи на телефоне */
@@ -17,7 +20,7 @@ export interface EventPageLayoutProps {
 }
 
 /** Страница события: строка «← назад · раздел · статус», слева событие, справа своя колонка (ПК от 1000px) */
-export function EventPageLayout({ back, eyebrow, status, article, aside, asideFirst = false, footer }: EventPageLayoutProps) {
+export function EventPageLayout({ back, eyebrow, status, intro, article, aside, asideFirst = false, footer }: EventPageLayoutProps) {
   return (
     <div className={styles.root}>
       <div className={styles.top}>
@@ -28,10 +31,15 @@ export function EventPageLayout({ back, eyebrow, status, article, aside, asideFi
         <span className={styles.eyebrow}>{eyebrow}</span>
         {status && <span className={styles.status}>{status}</span>}
       </div>
-      <div className={[styles.grid, asideFirst && styles.asideFirst].filter(Boolean).join(" ")}>
-        <div className={styles.main}>{article}</div>
-        <aside className={styles.aside}>{aside}</aside>
-      </div>
+      {intro}
+      {aside ? (
+        <div className={[styles.grid, asideFirst && styles.asideFirst].filter(Boolean).join(" ")}>
+          <div className={styles.main}>{article}</div>
+          <aside className={styles.aside}>{aside}</aside>
+        </div>
+      ) : (
+        article
+      )}
       {footer}
     </div>
   );

@@ -4,10 +4,11 @@ import type { ParticipationItem, RegistrationStatus } from "../../model/types";
 import styles from "./ParticipationRow.module.css";
 
 // ATTENDED — посещение подтверждено организатором; REGISTERED — ждёт отметки;
-// CANCELED — участие не подтверждено
+// MISSED (организатор отметил отсутствие) и CANCELED — участие не подтверждено
 const STATUS: Record<RegistrationStatus, StatusKind> = {
   ATTENDED: "confirmed",
   REGISTERED: "pending",
+  MISSED: "rejected",
   CANCELED: "rejected",
 };
 
