@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { reorderProgram } from "@/entities/event";
 import { eventWindow, newProgramItemId } from "../model/form";
 import type { EditorStepProps } from "./EditorStepProps";
 import { EventTimeNotice } from "./EventTimeNotice";
@@ -43,12 +44,8 @@ export function ScheduleStep({ form, errors, setField, goToStep }: EditorStepPro
     setEditingId(null);
   };
 
-  const move = (from: number, to: number) => {
-    const next = [...program];
-    const [moved] = next.splice(from, 1);
-    next.splice(to, 0, moved);
-    setField("program", next);
-  };
+  // Время пересчитывается: длительность едет с пунктом, расписание начинается там же
+  const move = (from: number, to: number) => setField("program", reorderProgram(program, from, to));
 
   return (
     <div className={styles.step}>

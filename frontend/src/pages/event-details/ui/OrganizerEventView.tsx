@@ -27,7 +27,10 @@ export function OrganizerEventView({ event }: { event: EventDto }) {
         <EventArticle
           event={event}
           showEmptyProgram={editable}
-          program={editable && (event.program?.length ?? 0) > 1 ? <EditableProgram event={event} /> : undefined}
+          // Перестановка на странице сразу публикуется — при черновике правок она бы его затёрла, порядок тогда — в редакторе
+          program={
+            editable && !event.pendingChanges && (event.program?.length ?? 0) > 1 ? <EditableProgram event={event} /> : undefined
+          }
           programActions={
             editable && (
               <>

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode, type Ref } from "react";
-import { useMediaQuery, useScrollLock } from "@/shared/lib";
+import { useMediaQuery, useScrollLock, useSwipeToClose } from "@/shared/lib";
 import styles from "./Popover.module.css";
 
 export interface PopoverTriggerProps {
@@ -42,10 +42,13 @@ export function Popover({
 }: PopoverProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
   // На телефоне панель — шторка с затемнением: страницу под ней не прокручиваем (на ПК — обычное выпадающее меню)
   const isSheet = useMediaQuery("(max-width: 640px)");
   useScrollLock(open && isSheet);
+  // Шторку можно смахнуть вниз; своей анимации закрытия у панели нет — доезжает вниз сама
+  useSwipeToClose(panelRef, { enabled: open && isSheet, onClose: () => onOpenChange(false), animateOut: true });
 
   useEffect(() => {
     if (!open) return;
@@ -82,6 +85,7 @@ export function Popover({
         <>
           <div className={styles.backdrop} onClick={() => onOpenChange(false)} aria-hidden="true" />
           <div
+            ref={panelRef}
             id={panelId}
             role={kind === "dialog" ? "dialog" : undefined}
             aria-label={label}

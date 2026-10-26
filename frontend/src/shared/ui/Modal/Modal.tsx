@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { useScrollLock } from "@/shared/lib";
+import { useMediaQuery, useScrollLock, useSwipeToClose } from "@/shared/lib";
 import styles from "./Modal.module.css";
 
 /** Длительность скрытия — с запасом, если animationend не придёт (например, анимации отключены) */
@@ -59,6 +59,10 @@ export function Modal({ open, onClose, label, children, width, className }: Moda
 
   // Скрытие: проигрываем анимацию, потом сообщаем наружу
   const close = useCallback(() => setClosing(true), []);
+
+  // Телефон: окно — шторка снизу, закрывается и свайпом вниз (анимация закрытия продолжится с места, где отпустили)
+  const isSheet = useMediaQuery("(max-width: 640px)");
+  useSwipeToClose(ref, { enabled: open && isSheet, onClose: close });
 
   useEffect(() => {
     if (!closing) return;

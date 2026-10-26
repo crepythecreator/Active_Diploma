@@ -1,4 +1,4 @@
-import { useGetMyEventsQuery, type EventFormat } from "@/entities/event";
+import { shiftProgram, useGetMyEventsQuery, type EventFormat } from "@/entities/event";
 import { fromMinutes, timeOptions, toMinutes } from "@/shared/lib";
 import { ChipGroup, DateInput, Input, Select } from "@/shared/ui";
 import { joinLocal } from "../model/form";
@@ -44,6 +44,10 @@ export function WhenStep({ form, errors, setField }: EditorStepProps) {
   const changeStart = (start: string) => {
     setField("startTime", start);
     resetLateDeadline(form.startDate, start);
+    // Программа едет вместе с началом события
+    if (start && form.startTime && form.program.length > 0) {
+      setField("program", shiftProgram(form.program, toMinutes(start) - toMinutes(form.startTime)));
+    }
     if (!start) return;
     const duration =
       form.startTime && form.endTime && form.endTime > form.startTime
@@ -76,6 +80,7 @@ export function WhenStep({ form, errors, setField }: EditorStepProps) {
           placeholder="—"
           options={asOptions(timeOptions("06:00", "23:45", 15, form.startTime || undefined))}
           error={errors.startsAt && form.startDate ? errors.startsAt : undefined}
+          hint={form.program.length > 0 ? "Расписание сдвинется вместе с началом" : undefined}
           value={form.startTime}
           onChange={(e) => changeStart(e.target.value)}
         />

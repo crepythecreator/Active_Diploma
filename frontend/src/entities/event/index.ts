@@ -35,3 +35,4 @@ export type {
 } from "./model/types";
 export { attendanceOpensAt, EVENT_FORMAT_LABEL, EVENT_KIND_LABEL, formatPrice, formatSeatsLeft, registrationClosesAt, getParticipation, PARTICIPATION_LABEL } from "./model/participation";
 export type { Participation } from "./model/participation";
+export { reorderProgram, shiftProgram } from "./model/program";
