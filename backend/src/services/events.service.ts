@@ -6,6 +6,7 @@ import { Event, EventFormat, EventStatus, type EventKind, type EventProgramItem 
 import { EventRegistration, RegistrationStatus } from "../models/EventRegistration";
 import { Notification, NotificationType } from "../models/Notification";
 import type { CreateEventInput, EventsQuery, MyEventsQuery, UpdateEventInput } from "../validators/events.schema";
+import { allowedRecipients } from "./notifications.service";
 
 /** Мероприятие в ответах API (EventDto на фронте) */
 export interface EventDto {
@@ -271,7 +272,7 @@ function changedForStudents(before: Record<string, string>, event: Event): strin
   return NOTIFY_FIELDS.filter((g) => g.fields.some((f) => before[f] !== comparable(event[f]))).map((g) => g.label);
 }
 
-/** Уведомление записавшимся (REGISTERED и ATTENDED) об изменениях; возвращает, скольким отправлено */
+/** Уведомление записавшимся (REGISTERED и ATTENDED) об изменениях, кроме отключивших; возвращает, скольким отправлено */
 async function notifyAboutChanges(event: Event, changes: string[]): Promise<number> {
   if (changes.length === 0) return 0;
   const participants = await registrations().find({
@@ -279,18 +280,22 @@ async function notifyAboutChanges(event: Event, changes: string[]): Promise<numb
     relations: { user: true },
     select: { id: true, user: { id: true } },
   });
-  if (participants.length === 0) return 0;
+  const recipients = await allowedRecipients(
+    participants.map((r) => r.user.id),
+    NotificationType.EVENT_UPDATED,
+  );
+  if (recipients.length === 0) return 0;
   const list = changes.length > 1 ? `${changes.slice(0, -1).join(", ")} и ${changes.at(-1)}` : changes[0];
   await AppDataSource.getRepository(Notification).insert(
-    participants.map((r) => ({
+    recipients.map((id) => ({
       type: NotificationType.EVENT_UPDATED,
       title: `Изменения в мероприятии · ${event.title}`.slice(0, 255),
       body: `Организатор обновил ${list}. Проверьте детали на странице мероприятия.`,
       eventId: event.id,
-      user: { id: r.user.id },
+      user: { id },
     })),
   );
-  return participants.length;
+  return recipients.length;
 }
 
 /**

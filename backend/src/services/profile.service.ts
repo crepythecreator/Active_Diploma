@@ -1,5 +1,6 @@
 import { AppDataSource } from "../config/data-source";
 import { ACTIVIST_LEVELS, levelOf, type ActivistLevel } from "../config/levels";
+import { resolveNotificationSettings, type NotificationTopic } from "../config/notificationTopics";
 import { EventRegistration, RegistrationStatus } from "../models/EventRegistration";
 import { HttpError } from "../middleware/error";
 import { OrganizerProfile } from "../models/OrganizerProfile";
@@ -18,6 +19,8 @@ export interface ProfileDto {
   roles: Role[];
   studentProfile: StudentProfileDto | null;
   organizerProfile: { department: string } | null;
+  /** Включены ли разделы уведомлений; отключённые не приходят */
+  notificationSettings: Record<NotificationTopic, boolean>;
 }
 
 /** number — порядковый номер уровня с 1 («Активист · уровень 3») */
@@ -88,6 +91,7 @@ const toProfile = async (user: User): Promise<ProfileDto> => ({
   roles: user.roles,
   studentProfile: user.studentProfile ? await toStudentProfile(user.id, user.studentProfile) : null,
   organizerProfile: user.organizerProfile ? { department: user.organizerProfile.department } : null,
+  notificationSettings: resolveNotificationSettings(user.notificationSettings),
 });
 
 const withProfiles = { studentProfile: true, organizerProfile: true } as const;
@@ -99,7 +103,7 @@ export async function getProfile(userId: string): Promise<ProfileDto> {
 }
 
 /**
- * Имя, фамилия; курс и группа — только студенту; подразделение — только организатору.
+ * Имя, фамилия, настройки уведомлений; курс и группа — только студенту; подразделение — только организатору.
  * Email, логин и баллы здесь не меняются (баллы — только отметкой посещения).
  */
 export async function updateProfile(userId: string, input: UpdateProfileInput): Promise<ProfileDto> {
@@ -109,6 +113,7 @@ export async function updateProfile(userId: string, input: UpdateProfileInput): 
 
     if (input.firstName !== undefined) user.firstName = input.firstName;
     if (input.lastName !== undefined) user.lastName = input.lastName;
+    if (input.notificationSettings) user.notificationSettings = { ...user.notificationSettings, ...input.notificationSettings };
     await manager.save(user);
 
     if (input.studentProfile) {

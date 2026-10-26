@@ -50,7 +50,7 @@ frontend/                   React + Vite + Feature-Sliced Design
                             без шапки и подвала; RootLayout — шапка + Outlet + подвал для вошедших),
                             providers (StoreProvider), store, styles
     pages/                  events-board (главная), profile (пропуск, итоги, история), my-registrations, event-details,
-                            not-found, forbidden, login, register, notifications,
+                            not-found, forbidden, login, register, notifications, settings,
                             organizer-events, event-editor, organizer-stats,
                             admin-users, admin-stats-groups, admin-stats-students
     widgets/                header (Header = логотип + NavTabs + HeaderActions = NotificationsBell + UserMenu), footer, sidebar, profile-student, profile-organizer,
@@ -63,7 +63,8 @@ frontend/                   React + Vite + Feature-Sliced Design
     features/               auth-login, auth-register, auth-logout, events-search,
                             event-editor (форма, шаги, проверки, useEventEditor; поля шагов), event-publish, event-complete,
                             event-register, event-cancel-registration, event-mark-attendance,
-                            event-notify-participants, user-roles-manage
+                            event-notify-participants, profile-edit, password-change, notification-settings,
+                            user-roles-manage
     entities/               user, event, category, registration, notification, session, achievement
     shared/                 api (клиент), config, lib, ui, assets (картинки для историй Storybook)
 backend/                    Express, MVC
@@ -183,7 +184,8 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 - `ADMIN` — управление пользователями и ролями, общая статистика
 
 ## Модель данных
-- `User` (email, login, passwordHash, firstName, lastName, roles[], isBlocked)
+- `User` (email, login, passwordHash, firstName, lastName, roles[], isBlocked, notificationSettings) —
+  `notificationSettings` (jsonb): отключённые разделы уведомлений `{ messages: false }`, нет ключа — включено
 - `StudentProfile` 1:1 User (course 1–6, groupName, points ≥ 0)
 - `OrganizerProfile` 1:1 User (department)
 - `Event` (title, description, location, kind, format, onlineUrl, coverUrl, startsAt, endsAt, points,
@@ -226,7 +228,15 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 - Ошибки: `{ message, errors?: { поле: текст } }`; 400 — валидация, 409 — конфликт (email/логин заняты, в `errors`),
   401 — неверный логин или пароль, 403 — заблокирован. На фронте — `getErrorMessage` / `getFieldErrors` из `@/shared/api`.
 - `GET/PATCH /profile` — свой профиль (имя, фамилия; курс и группа — студенту; подразделение — организатору;
-  email, логин и баллы не меняются), `POST /profile/password` (`currentPassword`, `newPassword`)
+  email, логин и баллы не меняются; `notificationSettings` — переданные разделы меняются, остальные как были),
+  `POST /profile/password` (`currentPassword`, `newPassword`)
+- Настройки уведомлений: разделы `messages` (ORGANIZER_MESSAGE), `registrations` (REGISTRATION_CONFIRMED,
+  ATTENDANCE_MARKED), `events` (EVENT_UPDATED/CANCELED/COMPLETED) — `config/notificationTopics.ts`; об аккаунте
+  (ROLE_CHANGED) отключить нельзя. Каждое новое уведомление создаётся только для `allowedRecipients`
+  (services/notifications.service) — отключившие раздел его не получают; `sent`/`notifiedCount` — без них.
+  Страница `/settings` (pages/settings, всем вошедшим): личные данные (features/profile-edit), смена пароля
+  (features/password-change), переключатели разделов (features/notification-settings, `Switch` из shared/ui,
+  сохраняется сразу); на ПК слева оглавление-якоря. Смена имени обновляет и сессию (шапку).
 - `GET /health` — проверка, что API живо
 - `GET /events` — доска: только ACTIVE; фильтры q (название/описание/место), categoryId, format, dateFrom/dateTo
   (по `startsAt`, [from, to)); sort: date_asc | date_desc; до 500 штук. В каждом — `registeredCount`
@@ -324,6 +334,9 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
   длинное имя обрезается многоточием.
   На телефоне (≤640px) `Popover` становится шторкой снизу. Подвал: ПК 92px в одну строку, ≤640px — 133px в три строки.
 - Ширина страницы ограничена `--page-max-width: 1440px` (шапка, контент, подвал); фоны тянутся на всю ширину.
+- Шапка закреплена сверху: прилипающие колонки (`position: sticky`) ставим на `top: var(--sticky-top)`, якоря —
+  `scroll-margin-top: var(--sticky-top)` (globals.css: `--header-offset` — высота шапки по брейкпоинтам + 24px),
+  иначе они уходят под шапку. Меняя высоту шапки — обновить `--header-offset`.
 - Боковые отступы — `--page-gutter` (globals.css): 64px, на телефоне (≤640px) 20px; одни для шапки, контента и подвала.
 - Прод: `.env` в корне (из `.env.example`) → `docker compose up -d --build`.
 
@@ -334,11 +347,11 @@ Frontend работает: store, роутер с защитой по ролям
 участия, достижения — пока «Достижений ещё нет», портфолио — кнопка неактивна); «Мои записи» `/registrations`
 (предстоящие с отменой, история по семестрам); организатор — «Мои события» (временный список до макета) и мастер
 создания события (все 5 шагов по макетам, публикация, загрузка обложки); страница события — у студента и у организатора
-(управление, регистрация, посещаемость, участники); «Уведомления» с фильтрами. Заглушки: настройки, статистика организатора, админ.
+(управление, регистрация, посещаемость, участники); «Уведомления» с фильтрами; «Настройки» (данные профиля, пароль, разделы уведомлений). Заглушки: статистика организатора, админ.
 
 Backend работает: миграции `Init`, `EventDrafts`, auth, профиль (уровень и часы), `GET /events`, `GET /events/:id`,
 запись и отмена, `GET /registrations/mine`, `GET /categories`, мероприятия организатора (mine, создание, правка,
-публикация, удаление черновика), загрузка обложек, участники, отметка посещения с баллами, закрытие/открытие записи. Миграции: `Init`, `EventDrafts`, `EventRegistrationTerms`, `OrganizerMessage`, `EventPendingChanges`.
+публикация, удаление черновика), загрузка обложек, участники, отметка посещения с баллами, закрытие/открытие записи. Миграции: `Init`, `EventDrafts`, `EventRegistrationTerms`, `OrganizerMessage`, `EventPendingChanges`, `NotificationSettings`.
 уведомления (свои, прочтение, сообщение организатора участникам, об изменениях события), черновик правок опубликованного.
 Заглушки: отмена события (нужен статус), автоматические напоминания,
 автозавершение, статистика, админка.

@@ -1,9 +1,11 @@
-import { In } from "typeorm";
+import { In, type EntityManager } from "typeorm";
 import { AppDataSource } from "../config/data-source";
+import { topicOf } from "../config/notificationTopics";
 import { HttpError } from "../middleware/error";
 import { Event, EventStatus } from "../models/Event";
 import { EventRegistration, RegistrationStatus } from "../models/EventRegistration";
 import { Notification, NotificationType } from "../models/Notification";
+import { User } from "../models/User";
 
 /** Уведомление в ответах API (AppNotification на фронте) */
 export interface NotificationDto {
@@ -31,6 +33,27 @@ const toDto = (n: Notification): NotificationDto => ({
   createdAt: n.createdAt,
 });
 
+/**
+ * Кому из списка можно отправить уведомление этого типа: тот, кто отключил раздел в настройках, его не получает.
+ * Уведомления без раздела (об аккаунте) получают все.
+ */
+export async function allowedRecipients(
+  userIds: string[],
+  type: NotificationType,
+  manager: EntityManager = AppDataSource.manager,
+): Promise<string[]> {
+  const topic = topicOf(type);
+  if (!topic || userIds.length === 0) return userIds;
+  const muted = await manager
+    .createQueryBuilder(User, "u")
+    .select("u.id", "id")
+    .where("u.id IN (:...userIds)", { userIds })
+    .andWhere(`(u."notificationSettings" ->> :topic) = 'false'`, { topic })
+    .getRawMany<{ id: string }>();
+  const mutedIds = new Set(muted.map((u) => u.id));
+  return userIds.filter((id) => !mutedIds.has(id));
+}
+
 /** Свои уведомления, новые сверху */
 export async function listMine(userId: string): Promise<NotificationDto[]> {
   const list = await notifications().find({
@@ -53,7 +76,7 @@ export async function markAllRead(userId: string): Promise<void> {
 
 /**
  * Сообщение организатора всем участникам своего мероприятия (записанным и посетившим) — уведомлением на сайте.
- * Возвращает, скольким отправлено. Черновик — 409: участников у него нет.
+ * Возвращает, скольким отправлено (без тех, кто отключил сообщения организаторов). Черновик — 409: участников у него нет.
  */
 export async function notifyParticipants(eventId: string, organizerId: string, message: string): Promise<{ sent: number }> {
   const event = await AppDataSource.getRepository(Event).findOne({ where: { id: eventId, organizer: { id: organizerId } } });
@@ -67,14 +90,20 @@ export async function notifyParticipants(eventId: string, organizerId: string, m
   });
   if (participants.length === 0) throw new HttpError(409, "На мероприятие пока никто не записался");
 
-  await notifications().insert(
-    participants.map((r) => ({
-      type: NotificationType.ORGANIZER_MESSAGE,
-      title: `Сообщение организатора · ${event.title}`.slice(0, 255),
-      body: message,
-      eventId,
-      user: { id: r.user.id },
-    })),
+  const recipients = await allowedRecipients(
+    participants.map((r) => r.user.id),
+    NotificationType.ORGANIZER_MESSAGE,
   );
-  return { sent: participants.length };
+  if (recipients.length > 0) {
+    await notifications().insert(
+      recipients.map((id) => ({
+        type: NotificationType.ORGANIZER_MESSAGE,
+        title: `Сообщение организатора · ${event.title}`.slice(0, 255),
+        body: message,
+        eventId,
+        user: { id },
+      })),
+    );
+  }
+  return { sent: recipients.length };
 }

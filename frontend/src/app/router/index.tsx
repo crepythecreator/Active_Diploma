@@ -44,6 +44,10 @@ export const router = createBrowserRouter([
               { path: ROUTES.pass, element: <Navigate to={ROUTES.profile} replace /> },
               { path: ROUTES.profile, lazy: () => import("@/pages/profile").then((m) => ({ Component: m.ProfilePage })) },
               {
+                path: ROUTES.settings,
+                lazy: () => import("@/pages/settings").then((m) => ({ Component: m.SettingsPage })),
+              },
+              {
                 path: ROUTES.notifications,
                 lazy: () => import("@/pages/notifications").then((m) => ({ Component: m.NotificationsPage })),
               },

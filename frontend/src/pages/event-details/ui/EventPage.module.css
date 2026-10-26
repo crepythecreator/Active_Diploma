@@ -81,7 +81,7 @@
 
   .aside {
     position: sticky;
-    top: 24px;
+    top: var(--sticky-top, 24px);
   }
 }
 

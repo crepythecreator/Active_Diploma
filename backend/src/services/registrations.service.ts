@@ -6,6 +6,7 @@ import { EventRegistration, RegistrationStatus } from "../models/EventRegistrati
 import { Notification, NotificationType } from "../models/Notification";
 import { StudentProfile } from "../models/StudentProfile";
 import { User } from "../models/User";
+import { allowedRecipients } from "./notifications.service";
 
 /** Запись студента в его истории (RegistrationDto на фронте) */
 export interface MyRegistrationDto {
@@ -106,15 +107,18 @@ export async function register(eventId: string, userId: string): Promise<void> {
       await manager.save(manager.create(EventRegistration, { event: { id: eventId }, user: { id: userId } as User }));
     }
 
-    await manager.save(
-      manager.create(Notification, {
-        type: NotificationType.REGISTRATION_CONFIRMED,
-        title: "Вы записаны на мероприятие",
-        body: `«${event.title}»`,
-        eventId,
-        user: { id: userId } as User,
-      }),
-    );
+    const [recipient] = await allowedRecipients([userId], NotificationType.REGISTRATION_CONFIRMED, manager);
+    if (recipient) {
+      await manager.save(
+        manager.create(Notification, {
+          type: NotificationType.REGISTRATION_CONFIRMED,
+          title: "Вы записаны на мероприятие",
+          body: `«${event.title}»`,
+          eventId,
+          user: { id: recipient } as User,
+        }),
+      );
+    }
   });
 }
 

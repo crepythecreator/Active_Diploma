@@ -1,2 +1,10 @@
-export { profileApi, useGetProfileQuery, useUpdateProfileMutation } from "./api/profileApi";
-export type { ActivistLevel, Profile, ProfileUpdate, StudentProfile, OrganizerProfile } from "./model/types";
+export { profileApi, useChangePasswordMutation, useGetProfileQuery, useUpdateProfileMutation } from "./api/profileApi";
+export type {
+  ActivistLevel,
+  NotificationTopic,
+  OrganizerProfile,
+  PasswordChange,
+  Profile,
+  ProfileUpdate,
+  StudentProfile,
+} from "./model/types";

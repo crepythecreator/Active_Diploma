@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { password } from "./auth.schema";
 
-/** PATCH /profile — любые из полей; лишние поля (email, логин, баллы) — ошибка */
+/** PATCH /profile — любые из полей (и настройки уведомлений); лишние поля (email, логин, баллы) — ошибка */
 export const updateProfileSchema = z.strictObject({
   firstName: z.string().trim().min(1, "Введите имя").max(100).optional(),
   lastName: z.string().trim().min(1, "Введите фамилию").max(100).optional(),
@@ -14,6 +14,14 @@ export const updateProfileSchema = z.strictObject({
   organizerProfile: z
     .strictObject({
       department: z.string().trim().min(1, "Укажите подразделение").max(255).optional(),
+    })
+    .optional(),
+  // Разделы уведомлений (config/notificationTopics.ts): переданные меняются, остальные остаются как были
+  notificationSettings: z
+    .strictObject({
+      messages: z.boolean().optional(),
+      registrations: z.boolean().optional(),
+      events: z.boolean().optional(),
     })
     .optional(),
 });

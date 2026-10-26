@@ -23,6 +23,9 @@ export interface OrganizerProfile {
   department: string;
 }
 
+/** Разделы уведомлений, которые можно отключить (как на сервере: config/notificationTopics.ts) */
+export type NotificationTopic = "messages" | "registrations" | "events";
+
 /** Свой профиль (GET /profile): общие поля + профиль студента и/или организатора */
 export interface Profile {
   id: string;
@@ -33,9 +36,17 @@ export interface Profile {
   roles: ("STUDENT" | "ORGANIZER" | "ADMIN")[];
   studentProfile: StudentProfile | null;
   organizerProfile: OrganizerProfile | null;
+  /** Включены ли разделы уведомлений; отключённые не приходят */
+  notificationSettings: Record<NotificationTopic, boolean>;
 }
 
 export type ProfileUpdate = Partial<Pick<Profile, "firstName" | "lastName">> & {
   studentProfile?: Partial<Pick<StudentProfile, "course" | "groupName">>;
   organizerProfile?: Partial<OrganizerProfile>;
+  notificationSettings?: Partial<Profile["notificationSettings"]>;
 };
+
+export interface PasswordChange {
+  currentPassword: string;
+  newPassword: string;
+}

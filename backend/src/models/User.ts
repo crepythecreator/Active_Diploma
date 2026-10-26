@@ -6,6 +6,7 @@ import {
   OneToOne,
   PrimaryGeneratedColumn,
 } from "typeorm";
+import type { NotificationSettings } from "../config/notificationTopics";
 import { Event } from "./Event";
 import { EventRegistration } from "./EventRegistration";
 import { Notification } from "./Notification";
@@ -47,6 +48,10 @@ export class User {
 
   @Column({ type: "boolean", default: false })
   isBlocked!: boolean;
+
+  // Отключённые разделы уведомлений: { messages: false }; нет ключа — включено (config/notificationTopics.ts)
+  @Column({ type: "jsonb", default: {} })
+  notificationSettings!: NotificationSettings;
 
   @CreateDateColumn({ type: "timestamptz" })
   createdAt!: Date;

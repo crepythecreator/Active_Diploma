@@ -28,3 +28,4 @@ export { ArrowRightIcon } from "./ArrowRightIcon";
 export { PlusIcon } from "./PlusIcon";
 export { GripIcon } from "./GripIcon";
 export { ArrowUpIcon } from "./ArrowUpIcon";
+export { LockIcon } from "./LockIcon";

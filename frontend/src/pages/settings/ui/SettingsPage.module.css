@@ -1,0 +1,120 @@
+.root {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Телефон: оглавления нет, разделы друг под другом */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+.nav {
+  display: none;
+}
+
+.content {
+  min-width: 0;
+}
+
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.appear {
+  animation: appear 0.25s ease-out;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.section {
+  scroll-margin-top: var(--sticky-top, 24px);
+  padding: 24px 20px;
+  border: 1px solid var(--color-border, #dedfd8);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 28px;
+}
+
+.sectionLead {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-muted, #71756f);
+}
+
+.sectionBody {
+  margin-top: 24px;
+}
+
+/* ПК: оглавление слева, разделы справа */
+@container (min-width: 960px) {
+  .layout {
+    grid-template-columns: 260px minmax(0, 760px);
+    gap: 32px;
+    align-items: start;
+  }
+
+  .nav {
+    position: sticky;
+    top: var(--sticky-top, 24px);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px;
+    border: 1px solid var(--color-border, #dedfd8);
+    border-radius: 16px;
+    background: #fff;
+  }
+
+  .navLink {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 22px;
+    text-decoration: none;
+    color: var(--color-text, #20231f);
+  }
+
+  .navLink svg {
+    color: var(--color-text-muted, #71756f);
+  }
+
+  .navLink:hover {
+    background: var(--color-surface-muted, #eeeee9);
+  }
+
+  .navLink:focus-visible {
+    outline: 2px solid var(--color-primary, #2854e8);
+    outline-offset: 2px;
+  }
+
+  .section {
+    padding: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .appear {
+    animation: none;
+  }
+}
