@@ -55,3 +55,19 @@ export interface StudentStats {
   profile: Profile;
   history: RegistrationDto[];
 }
+
+/** Страница «О сервисе» (GET /about): итоги за всё время и уровни активиста */
+export interface AboutSummary {
+  totals: {
+    /** Проведено мероприятий */
+    events: number;
+    /** Посещений */
+    attendances: number;
+    /** Студентов, побывавших хотя бы раз */
+    students: number;
+    /** Начислено баллов */
+    points: number;
+    organizers: number;
+  };
+  levels: { name: string; minPoints: number; description: string }[];
+}

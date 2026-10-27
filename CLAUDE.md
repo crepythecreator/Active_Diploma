@@ -50,7 +50,7 @@ frontend/                   React + Vite + Feature-Sliced Design
     app/                    App (AppProviders + RouterProvider), router, layouts (SessionRoot — проверка сессии; AuthLayout — вход/регистрация
                             без шапки и подвала; RootLayout — шапка + Outlet + подвал для вошедших),
                             providers (StoreProvider), store, styles
-    pages/                  events-board (главная), profile (пропуск, итоги, история), my-registrations, event-details,
+    pages/                  events-board (главная), profile (пропуск, итоги, история), my-registrations, event-details, about,
                             not-found, forbidden, login, register, notifications, settings,
                             organizer-events, event-editor,
                             admin-overview, admin-stats-groups (группы и группа), admin-stats-students (карточка), admin-users
@@ -301,6 +301,10 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 - `POST /events/:id/registration/close` — закрыть запись досрочно (`registrationDeadline` = сейчас; записавшиеся
   остаются), `POST /events/:id/registration/open` — открыть снова до начала (срок → null). ORGANIZER, своё, ACTIVE.
 - `GET /categories` — справочник направлений по алфавиту
+- `GET /about` — всем вошедшим: итоги за всё время (проведено мероприятий, посещений, студентов, баллов, организаторов)
+  и уровни активиста из `config/levels.ts`. Страница «О сервисе» (`/about`, меню у аватара): обложка с демо-пропуском
+  и билетом, живые цифры, «Как это работает», лестница уровней с «Ты здесь» (уровень студента из профиля), возможности
+  организатора, роли («Твоя роль»), частые вопросы, связь со студсоветом.
 - `GET /notifications` — свои, новые сверху (до 100), с `eventId`; `PATCH /notifications/:id/read` (чужое — 404),
   `POST /notifications/read-all`. По клику на уведомление с `eventId` открывается страница события.
   Страница `/notifications` (pages/notifications, для всех вошедших): тот же запрос, что у колокольчика (последние 100),
@@ -387,7 +391,7 @@ Frontend работает: store, роутер с защитой по ролям
 (предстоящие с отменой, история по семестрам); организатор — «Мои события» (временный список до макета) и мастер
 создания события (все 5 шагов по макетам, публикация, загрузка обложки); страница события — у студента и у организатора
 (управление, регистрация, посещаемость, участники; у завершённого — «Итоги» с графиками и отметкой посещения); «Уведомления» с фильтрами; «Настройки» (данные профиля, пароль, разделы уведомлений); администрирование (обзор,
-группы и студенты, пользователи и права).
+группы и студенты, пользователи и права); «О сервисе».
 
 Backend работает: миграции `Init`, `EventDrafts`, auth, профиль (уровень и часы), `GET /events`, `GET /events/:id`,
 запись и отмена, `GET /registrations/mine`, `GET /categories`, мероприятия организатора (mine, создание, правка,

@@ -190,13 +190,24 @@ export function AttendanceChecklist({ event, participants, isLoading, isError, o
 
       {toMark.length > 0 && !isLoading && (
         <div className={styles.checklistFoot}>
-          <Button variant="outline" onClick={() => setConfirming("ATTENDED")} disabled={bulkPending}>
-            <CheckIcon width={16} height={16} /> Пришли {narrowed ? "найденные" : "все"} · {toMark.length}
+          <Button
+            variant="outline"
+            fullWidth
+            leftIcon={<CheckIcon width={16} height={16} />}
+            onClick={() => setConfirming("ATTENDED")}
+            disabled={bulkPending}
+          >
+            Пришли {narrowed ? "найденные" : "все"} · {toMark.length}
           </Button>
-          <Button variant="outline" onClick={() => setConfirming("MISSED")} disabled={bulkPending}>
-            {/* Кого-то уже отметили — «остальные»; иначе просто «не пришли» */}
-            <CloseIcon width={14} height={14} /> {marked > 0 && !narrowed ? "Остальные не пришли" : "Не пришли"} ·{" "}
-            {toMark.length}
+          {/* Кого-то уже отметили — «остальные»; иначе просто «не пришли» */}
+          <Button
+            variant="outline"
+            fullWidth
+            leftIcon={<CloseIcon width={14} height={14} />}
+            onClick={() => setConfirming("MISSED")}
+            disabled={bulkPending}
+          >
+            {marked > 0 && !narrowed ? "Остальные не пришли" : "Не пришли"} · {toMark.length}
           </Button>
         </div>
       )}

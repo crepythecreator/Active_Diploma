@@ -1,9 +1,13 @@
 import { baseApi } from "@/shared/api";
-import type { GroupStats, GroupStudent, StatsOverview, StatsPeriodRange, StudentStats } from "../model/types";
+import type { AboutSummary, GroupStats, GroupStudent, StatsOverview, StatsPeriodRange, StudentStats } from "../model/types";
 
-/** Статистика администратора: обзор мероприятий, группы, студенты группы, карточка студента */
+/** Статистика: итоги для «О сервисе» (всем) и администратора — обзор, группы, студенты группы, карточка студента */
 export const statsApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
+    getAbout: build.query<AboutSummary, void>({
+      query: () => "/about",
+      providesTags: ["Stats"],
+    }),
     getStatsOverview: build.query<StatsOverview, StatsPeriodRange>({
       query: (params) => ({ url: "/admin/stats/overview", params }),
       providesTags: ["Stats"],
@@ -23,4 +27,4 @@ export const statsApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useGetStatsOverviewQuery, useGetGroupStatsQuery, useGetGroupStudentsQuery, useGetStudentStatsQuery } = statsApi;
+export const { useGetAboutQuery, useGetStatsOverviewQuery, useGetGroupStatsQuery, useGetGroupStudentsQuery, useGetStudentStatsQuery } = statsApi;

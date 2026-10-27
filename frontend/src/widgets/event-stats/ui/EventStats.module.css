@@ -499,18 +499,22 @@
   cursor: progress;
 }
 
-/* Узкий: первые 8 строк (PREVIEW в AttendanceChecklist.tsx), остальное — по «Показать всех» */
-.collapsed > li:nth-child(n + 9) {
-  display: none;
-}
-
 .showAll {
   margin: 0 20px 16px;
 }
 
+/* Узкий: первые 8 строк (PREVIEW в AttendanceChecklist.tsx), остальное — по «Показать всех».
+   Только для узкого: на ПК строки не скрываются, и display строки (flex) перебивать не нужно */
+@container (max-width: 999px) {
+  .collapsed > li:nth-child(n + 9) {
+    display: none;
+  }
+}
+
+/* Кнопки друг под другом: в колонке 400px две в ряд не помещаются */
 .checklistFoot {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: 10px;
   padding: 12px 20px 20px;
   border-top: 1px solid var(--color-border, #dedfd8);
@@ -583,10 +587,6 @@
   }
 
   /* ПК: список прокручивается внутри карточки — показываем всех */
-  .collapsed > li:nth-child(n + 9) {
-    display: list-item;
-  }
-
   .showAll {
     display: none;
   }

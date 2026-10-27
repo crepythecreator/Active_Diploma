@@ -4,7 +4,7 @@
  */
 export const ACTIVIST_LEVELS = [
   { name: "Новичок", minPoints: 0, description: "Первые шаги в студенческой жизни" },
-  { name: "Участник", minPoints: 100, description: "Уже побывал на нескольких мероприятиях" },
+  { name: "Участник", minPoints: 100, description: "Несколько мероприятий за плечами" },
   { name: "Активист", minPoints: 300, description: "Регулярно участвует и помогает" },
   { name: "Лидер", minPoints: 600, description: "Задаёт темп и вовлекает других" },
   { name: "Наставник", minPoints: 1000, description: "Делится опытом и ведёт за собой" },

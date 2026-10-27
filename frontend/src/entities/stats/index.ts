@@ -1,5 +1,6 @@
 export {
   statsApi,
+  useGetAboutQuery,
   useGetGroupStatsQuery,
   useGetGroupStudentsQuery,
   useGetStatsOverviewQuery,
@@ -8,6 +9,7 @@ export {
 export { attendanceRate, formatRate, isStatsPeriod, periodRange, STATS_PERIODS } from "./model/period";
 export type { StatsPeriod } from "./model/period";
 export type {
+  AboutSummary,
   AttendanceCounts,
   GroupStats,
   GroupStudent,
