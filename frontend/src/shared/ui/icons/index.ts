@@ -29,3 +29,7 @@ export { PlusIcon } from "./PlusIcon";
 export { GripIcon } from "./GripIcon";
 export { ArrowUpIcon } from "./ArrowUpIcon";
 export { LockIcon } from "./LockIcon";
+export { TrophyIcon } from "./TrophyIcon";
+export { CompassIcon } from "./CompassIcon";
+export { SunriseIcon } from "./SunriseIcon";
+export { BoltIcon } from "./BoltIcon";

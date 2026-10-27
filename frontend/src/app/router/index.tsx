@@ -64,6 +64,10 @@ export const router = createBrowserRouter([
                 element: <RoleRoute roles={["STUDENT"]} />,
                 children: [
                   {
+                    path: ROUTES.achievements,
+                    lazy: () => import("@/pages/achievements").then((m) => ({ Component: m.AchievementsPage })),
+                  },
+                  {
                     path: ROUTES.registrations,
                     lazy: () => import("@/pages/my-registrations").then((m) => ({ Component: m.MyRegistrationsPage })),
                   },

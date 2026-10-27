@@ -5,6 +5,7 @@ export const ROUTES = {
   pass: "/pass",
   events: "/events",
   registrations: "/registrations",
+  achievements: "/achievements",
   login: "/login",
   register: "/register",
   profile: "/profile",

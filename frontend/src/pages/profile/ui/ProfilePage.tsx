@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import type { Profile } from "@/entities/user";
 import { useGetProfileQuery } from "@/entities/user";
+import { useGetMyAchievementsQuery } from "@/entities/achievement";
 import { toParticipationItem, useGetMyRegistrationsQuery } from "@/entities/registration";
 import { AchievementsCard } from "@/widgets/achievements";
 import { ActivitySummary } from "@/widgets/activity-summary";
@@ -57,6 +58,7 @@ function toPassCard(profile: Profile): PassCardProps {
 export function ProfilePage() {
   const profile = useGetProfileQuery();
   const registrations = useGetMyRegistrationsQuery(undefined, { skip: !profile.data?.studentProfile });
+  const achievements = useGetMyAchievementsQuery(undefined, { skip: !profile.data?.studentProfile });
   const season = seasonOf();
 
   const header = (
@@ -129,8 +131,12 @@ export function ProfilePage() {
           <ParticipationOverview className={styles.history} items={past} now={now} />
         )}
         {organized}
-        {/* Логики достижений пока нет - список пуст, карточка показывает «Достижений ещё нет» */}
-        <AchievementsCard className={styles.achievements} items={[]} />
+        <AchievementsCard
+          className={styles.achievements}
+          items={achievements.data?.items.filter((a) => a.unlocked) ?? []}
+          total={achievements.data?.total}
+          moreHref={ROUTES.achievements}
+        />
         <PortfolioNote className={styles.portfolio} />
       </div>
     </div>

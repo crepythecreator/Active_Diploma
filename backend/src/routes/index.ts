@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { aboutRoutes } from "./about.routes";
+import { achievementsRoutes } from "./achievements.routes";
 import { adminRoutes } from "./admin.routes";
 import { authRoutes } from "./auth.routes";
 import { categoriesRoutes } from "./categories.routes";
@@ -15,6 +16,7 @@ export const apiRouter = Router()
     res.json({ status: "ok" });
   })
   .use("/about", aboutRoutes)
+  .use("/achievements", achievementsRoutes)
   .use("/admin", adminRoutes)
   .use("/auth", authRoutes)
   .use("/categories", categoriesRoutes)

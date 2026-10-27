@@ -1,0 +1,135 @@
+.page {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  color: var(--color-text, #20231f);
+}
+
+/* Сводка: сколько открыто и что ближе всего */
+.summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  padding: 24px;
+  border-radius: 20px;
+  background: var(--color-navy, #1c2865);
+  color: #fff;
+}
+
+.summaryMain {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.summaryValue {
+  font-size: 48px;
+  font-weight: 600;
+  line-height: 52px;
+  letter-spacing: -0.02em;
+}
+
+.summaryTotal {
+  font-size: 24px;
+  font-weight: 500;
+  color: rgb(255 255 255 / 0.6);
+}
+
+.summaryLabel {
+  font-size: 15px;
+  line-height: 22px;
+  color: rgb(255 255 255 / 0.8);
+}
+
+.summaryBar {
+  max-width: 420px;
+  margin-top: 8px;
+  background: rgb(255 255 255 / 0.18);
+}
+
+.summaryBar > * {
+  background: #fff;
+}
+
+.next {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.08);
+}
+
+.nextLabel {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.6);
+}
+
+.nextItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nextTitle {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.nextHint {
+  font-size: 13px;
+  line-height: 18px;
+  color: rgb(255 255 255 / 0.72);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.badge {
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.empty {
+  margin: 0;
+  padding: 24px 0;
+  font-size: 15px;
+  color: var(--color-text-muted, #71756f);
+}
+
+@container (min-width: 560px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 900px) {
+  .summary {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+    align-items: center;
+    padding: 32px 40px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 1200px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

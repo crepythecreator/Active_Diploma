@@ -1,0 +1,138 @@
+.badge {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--color-border, #dedfd8);
+  border-radius: 18px;
+  background: #fff;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  color: var(--color-text, #20231f);
+}
+
+/* Медаль: круг с иконкой; у полученного - синий градиент с «бликом» */
+.medal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+}
+
+.unlocked .medal {
+  background: linear-gradient(145deg, #5a7cf0, var(--color-primary, #2854e8) 60%, #1c3cb8);
+  box-shadow:
+    0 0 0 4px var(--color-primary-soft, #e8ecfc),
+    0 10px 20px rgb(40 84 232 / 0.28);
+  color: #fff;
+}
+
+.unlocked .medal::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 14px;
+  width: 18px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.35);
+  transform: rotate(-25deg);
+}
+
+.locked .medal {
+  background: var(--color-surface-muted, #eeeee9);
+  color: #9a9d94;
+}
+
+.secret {
+  border-style: dashed;
+  background: #fafaf7;
+}
+
+.secret .medal {
+  border: 2px dashed #c9cac2;
+  background: none;
+  color: #9a9d94;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tag {
+  align-self: flex-start;
+  margin-bottom: 2px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #fdf3e2;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  color: #8a5a07;
+}
+
+.title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.locked .title,
+.secret .title {
+  color: #4a4d47;
+}
+
+.description {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-text-muted, #71756f);
+}
+
+.footer {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-text-muted, #71756f);
+}
+
+.done {
+  font-weight: 600;
+  color: var(--color-primary, #2854e8);
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.track {
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--color-track, #ebebe6);
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--color-primary, #2854e8);
+}
+
+.count {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted, #71756f);
+}
