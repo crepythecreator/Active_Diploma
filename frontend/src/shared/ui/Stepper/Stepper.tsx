@@ -13,7 +13,7 @@ interface StepsProps {
   current: number;
   /** Можно ли перейти на шаг (например, ещё не дошли до него) */
   isAvailable?: (index: number) => boolean;
-  /** Шаг заполнен — вместо номера галочка */
+  /** Шаг заполнен - вместо номера галочка */
   isDone?: (index: number) => boolean;
   onSelect?: (index: number) => void;
 }

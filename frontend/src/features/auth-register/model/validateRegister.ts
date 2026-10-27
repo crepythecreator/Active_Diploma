@@ -3,7 +3,7 @@ export interface RegisterValues {
   lastName: string;
   email: string;
   login: string;
-  /** "" — не выбран, иначе "1"–"6" */
+  /** "" - не выбран, иначе "1"–"6" */
   course: string;
   groupName: string;
   password: string;

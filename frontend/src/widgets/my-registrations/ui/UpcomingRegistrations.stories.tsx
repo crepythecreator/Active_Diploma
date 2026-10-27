@@ -37,7 +37,7 @@ export const Default: Story = {
 };
 
 export const CancelError: Story = {
-  args: { onCancel: () => {}, error: { eventId: "e1", message: "Мероприятие уже началось — отменить запись нельзя" } },
+  args: { onCancel: () => {}, error: { eventId: "e1", message: "Мероприятие уже началось - отменить запись нельзя" } },
 };
 
 export const Empty: Story = { args: { items: [] } };

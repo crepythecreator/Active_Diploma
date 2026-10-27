@@ -15,9 +15,9 @@ import styles from "./RootLayout.module.css";
 const ROLE_LABEL = { STUDENT: "Студент", ORGANIZER: "Организатор", ADMIN: "Администратор" } as const;
 
 /**
- * Вкладки шапки по ролям: доска — всем, «Мои записи» — студентам, «Мои события» — организаторам,
- * «Администрирование» — администраторам (разделы внутри — вкладками на странице).
- * Пропуск и итоги — в профиле (меню у аватара).
+ * Вкладки шапки по ролям: доска - всем, «Мои записи» - студентам, «Мои события» - организаторам,
+ * «Администрирование» - администраторам (разделы внутри - вкладками на странице).
+ * Пропуск и итоги - в профиле (меню у аватара).
  */
 function navTabs(roles: Role[]): HeaderTab[] {
   const tabs: HeaderTab[] = [{ to: ROUTES.events, label: "Мероприятия" }];
@@ -29,7 +29,7 @@ function navTabs(roles: Role[]): HeaderTab[] {
 
 /**
  * Каркас приложения для вошедших (стоит внутри ProtectedRoute): шапка (данные из store),
- * содержимое текущего маршрута, подвал. Вход и регистрация — в AuthLayout, без шапки и подвала.
+ * содержимое текущего маршрута, подвал. Вход и регистрация - в AuthLayout, без шапки и подвала.
  */
 export function RootLayout() {
   const navigate = useNavigate();
@@ -59,7 +59,7 @@ export function RootLayout() {
                 subtitle: user.roles.map((r) => ROLE_LABEL[r]).join(" · "),
                 onLogout: async () => {
                   await logout();
-                  // Явный выход — без state.from: следующий вход начнётся с главной
+                  // Явный выход - без state.from: следующий вход начнётся с главной
                   navigate(ROUTES.login, { replace: true });
                 },
               }

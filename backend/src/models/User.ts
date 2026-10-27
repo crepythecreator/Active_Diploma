@@ -28,7 +28,7 @@ export class User {
   @Column({ type: "varchar", length: 255, unique: true })
   email!: string;
 
-  // Вход по email ИЛИ логину + пароль (2FA — планируется позже)
+  // Вход по email ИЛИ логину + пароль (2FA - планируется позже)
   @Column({ type: "varchar", length: 64, unique: true })
   login!: string;
 
@@ -49,7 +49,7 @@ export class User {
   @Column({ type: "boolean", default: false })
   isBlocked!: boolean;
 
-  // Отключённые разделы уведомлений: { messages: false }; нет ключа — включено (config/notificationTopics.ts)
+  // Отключённые разделы уведомлений: { messages: false }; нет ключа - включено (config/notificationTopics.ts)
   @Column({ type: "jsonb", default: {} })
   notificationSettings!: NotificationSettings;
 

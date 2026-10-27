@@ -11,7 +11,7 @@ export class StudentProfile {
   @Column({ type: "smallint" })
   course!: number;
 
-  // Учебная группа (не "group" — зарезервированное слово SQL, мешает в статистике)
+  // Учебная группа (не "group" - зарезервированное слово SQL, мешает в статистике)
   @Index()
   @Column({ type: "varchar", length: 50 })
   groupName!: string;

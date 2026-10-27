@@ -1,7 +1,7 @@
-/** Адреса страниц приложения — использовать вместо строк в коде */
+/** Адреса страниц приложения - использовать вместо строк в коде */
 export const ROUTES = {
   home: "/",
-  /** Старый адрес пропуска — перенаправляет в профиль */
+  /** Старый адрес пропуска - перенаправляет в профиль */
   pass: "/pass",
   events: "/events",
   registrations: "/registrations",
@@ -34,7 +34,7 @@ export const eventPath = (id: string) => `${ROUTES.events}/${id}`;
 
 /**
  * state ссылки: открыть страницу модалкой поверх текущей (например, событие поверх доски).
- * Без него — по прямой ссылке, из закладки — та же страница открывается целиком (см. app/router).
+ * Без него - по прямой ссылке, из закладки - та же страница открывается целиком (см. app/router).
  */
 export const OPEN_AS_MODAL = { modal: true } as const;
 
@@ -43,7 +43,7 @@ export const isOpenedAsModal = (state: unknown): boolean =>
 
 /**
  * Куда вернуть после входа: ProtectedRoute кладёт в state { from: "/profile" }.
- * Принимаем только внутренние пути — не «//evil.example».
+ * Принимаем только внутренние пути - не «//evil.example».
  */
 export function getRedirectFrom(state: unknown): string | undefined {
   const from = typeof state === "object" && state !== null ? (state as { from?: unknown }).from : undefined;

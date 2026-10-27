@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CapacityMeter, type CapacityMeterProps } from "./CapacityMeter";
 
-// unlimited — переключатель только для Storybook: подменяет capacity на null
+// unlimited - переключатель только для Storybook: подменяет capacity на null
 type Args = Omit<CapacityMeterProps, "capacity"> & { capacity: number; unlimited: boolean };
 
 const meta = {
@@ -23,7 +23,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Как в макете. Переключатель «Без ограничения мест» — на панели Controls */
+/** Как в макете. Переключатель «Без ограничения мест» - на панели Controls */
 export const Default: Story = {};
 export const AlmostFull: Story = { args: { registered: 99 } };
 export const Full: Story = { args: { registered: 100 } };

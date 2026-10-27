@@ -1,13 +1,13 @@
 import { NotificationType } from "../models/Notification";
 
 /**
- * Разделы уведомлений, которые пользователь может отключить в настройках (на фронте — те же разделы,
+ * Разделы уведомлений, которые пользователь может отключить в настройках (на фронте - те же разделы,
  * что фильтры на странице «Уведомления»). Уведомления об аккаунте (смена роли) отключить нельзя.
  */
 export const NOTIFICATION_TOPICS = ["messages", "registrations", "events"] as const;
 export type NotificationTopic = (typeof NOTIFICATION_TOPICS)[number];
 
-/** Хранится в User.notificationSettings; нет ключа — раздел включён */
+/** Хранится в User.notificationSettings; нет ключа - раздел включён */
 export type NotificationSettings = Partial<Record<NotificationTopic, boolean>>;
 
 const TOPIC_OF: Partial<Record<NotificationType, NotificationTopic>> = {
@@ -19,7 +19,7 @@ const TOPIC_OF: Partial<Record<NotificationType, NotificationTopic>> = {
   [NotificationType.EVENT_COMPLETED]: "events",
 };
 
-/** Раздел типа; null — отключить нельзя */
+/** Раздел типа; null - отключить нельзя */
 export const topicOf = (type: NotificationType): NotificationTopic | null => TOPIC_OF[type] ?? null;
 
 /** Все разделы с учётом умолчаний: { messages: true, registrations: false, events: true } */

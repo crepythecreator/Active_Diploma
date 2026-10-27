@@ -7,7 +7,7 @@ export async function getProfile(req: Request, res: Response) {
   res.json(await profileService.getProfile(currentUser(req).id));
 }
 
-/** PATCH /profile — возвращает обновлённый профиль */
+/** PATCH /profile - возвращает обновлённый профиль */
 export async function updateProfile(req: Request, res: Response) {
   res.json(await profileService.updateProfile(currentUser(req).id, req.body));
 }

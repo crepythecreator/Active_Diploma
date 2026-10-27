@@ -36,7 +36,7 @@ const details = (u: AdminUser) =>
 
 /**
  * Пользователи для администратора: поиск по имени, логину, почте и группе (на сервере), фильтр по роли,
- * страницы по 30. Поиск, роль и страница — в адресе. «Изменить» — окно прав (роли, подразделение, блокировка).
+ * страницы по 30. Поиск, роль и страница - в адресе. «Изменить» - окно прав (роли, подразделение, блокировка).
  */
 export function AdminUsersTable() {
   const me = useAppSelector(selectSessionUser);
@@ -61,7 +61,7 @@ export function AdminUsersTable() {
       { replace: true },
     );
 
-  // Новый поиск — с первой страницы
+  // Новый поиск - с первой страницы
   useEffect(() => {
     if (q !== (params.get("q") ?? "")) update({ q: q || undefined, page: undefined });
   }, [q]);
@@ -112,7 +112,7 @@ export function AdminUsersTable() {
             </Alert>
           </div>
         ) : data.items.length === 0 ? (
-          <p className={styles.empty}>Никого не нашли — проверьте запрос или фильтр.</p>
+          <p className={styles.empty}>Никого не нашли - проверьте запрос или фильтр.</p>
         ) : (
           <table className={styles.table}>
             <thead>
@@ -140,7 +140,7 @@ export function AdminUsersTable() {
                       </span>
                     </span>
                   </td>
-                  <td className={styles.detailsCell}>{details(u) || "—"}</td>
+                  <td className={styles.detailsCell}>{details(u) || "-"}</td>
                   <td className={styles.rolesCell}>
                     {u.roles.map((r) => (
                       <Tag key={r} variant={r === "STUDENT" ? "muted" : "accent"}>

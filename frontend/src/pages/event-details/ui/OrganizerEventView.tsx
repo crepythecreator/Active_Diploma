@@ -19,14 +19,14 @@ const RESULTS_TABS = [
 
 /**
  * Своё событие организатора: то же описание, что видят студенты, программа с перестановкой пунктов,
- * справа — управление, регистрация, посещаемость и участники. На телефоне управление — первым.
- * Завершённое — с вкладками: «Итоги» (EventResults) и «Страница мероприятия».
+ * справа - управление, регистрация, посещаемость и участники. На телефоне управление - первым.
+ * Завершённое - с вкладками: «Итоги» (EventResults) и «Страница мероприятия».
  */
 export function OrganizerEventView({ event }: { event: EventDto }) {
   const [params] = useSearchParams();
   const editable = event.status !== "COMPLETED";
   const scheduleHref = `${eventEditPath(event.id)}?step=3`;
-  // Завершённое открывается итогами: цифры, графики и отметка посещения; ?tab=page — описание и управление
+  // Завершённое открывается итогами: цифры, графики и отметка посещения; ?tab=page - описание и управление
   const tab = editable ? null : params.get("tab") === "page" ? "page" : "results";
 
   const intro = tab && (
@@ -53,7 +53,7 @@ export function OrganizerEventView({ event }: { event: EventDto }) {
 
   const layout = {
     back: { to: ROUTES.organizerEvents, label: "Мои события" },
-    eyebrow: "Вы — организатор",
+    eyebrow: "Вы - организатор",
     status: <span className={[styles.badge, styles[event.status]].join(" ")}>{STATUS_LABEL[event.status]}</span>,
     intro,
   };
@@ -68,7 +68,7 @@ export function OrganizerEventView({ event }: { event: EventDto }) {
         <EventArticle
           event={event}
           showEmptyProgram={editable}
-          // Перестановка на странице сразу публикуется — при черновике правок она бы его затёрла, порядок тогда — в редакторе
+          // Перестановка на странице сразу публикуется - при черновике правок она бы его затёрла, порядок тогда - в редакторе
           program={
             editable && !event.pendingChanges && (event.program?.length ?? 0) > 1 ? <EditableProgram event={event} /> : undefined
           }

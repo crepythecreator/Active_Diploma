@@ -14,7 +14,7 @@ export interface AppNotification {
   type: NotificationType;
   title: string;
   body?: string | null;
-  /** Связанное мероприятие — по клику на уведомление открывается его страница */
+  /** Связанное мероприятие - по клику на уведомление открывается его страница */
   eventId?: string | null;
   /** ISO-дата создания */
   createdAt: string;

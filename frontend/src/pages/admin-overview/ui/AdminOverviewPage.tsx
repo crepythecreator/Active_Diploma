@@ -15,7 +15,7 @@ function tiles({ totals: t }: StatsOverview): KpiTile[] {
     { label: "Явка", value: formatRate(attendanceRate(t)), note: "по прошедшим мероприятиям" },
     {
       label: "Охват студентов",
-      value: t.students > 0 ? `${Math.round((t.activeStudents / t.students) * 100)}%` : "—",
+      value: t.students > 0 ? `${Math.round((t.activeStudents / t.students) * 100)}%` : "-",
       note: `${t.activeStudents} из ${t.students} побывали хотя бы раз`,
     },
     { label: "Начислено баллов", value: t.pointsAwarded.toLocaleString("ru-RU"), note: "за посещения" },

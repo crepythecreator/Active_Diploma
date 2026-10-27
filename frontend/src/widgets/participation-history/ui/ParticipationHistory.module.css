@@ -57,7 +57,7 @@
   border-top: 1px solid var(--color-border, #dedfd8);
 }
 
-/* Шапка таблицы — только в широкой раскладке */
+/* Шапка таблицы - только в широкой раскладке */
 .head {
   display: none;
 }
@@ -105,7 +105,7 @@
   border-radius: 4px;
 }
 
-/* Колонки и поля — как у ParticipationRow (entities/registration): 60px | 1fr | auto, поля 22px */
+/* Колонки и поля - как у ParticipationRow (entities/registration): 60px | 1fr | auto, поля 22px */
 @container (min-width: 560px) {
   .head {
     display: grid;

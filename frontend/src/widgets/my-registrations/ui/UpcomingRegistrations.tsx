@@ -20,7 +20,7 @@ export interface UpcomingRegistrationsProps {
   onCancel?: (eventId: string) => void;
   /** Мероприятие, запись на которое сейчас отменяется */
   cancellingId?: string;
-  /** Ошибка отмены — показывается у своего мероприятия */
+  /** Ошибка отмены - показывается у своего мероприятия */
   error?: { eventId: string; message: string };
   className?: string;
 }
@@ -43,7 +43,7 @@ export function UpcomingRegistrations({ items, onCancel, cancellingId, error, cl
       {items.length === 0 ? (
         <div className={styles.empty}>
           <p className={styles.emptyTitle}>Записей пока нет</p>
-          <p className={styles.emptyText}>Выбери, куда сходить, — всё, что скоро будет в университете, на доске.</p>
+          <p className={styles.emptyText}>Выбери, куда сходить, - всё, что скоро будет в университете, на доске.</p>
           <ButtonLink to={ROUTES.events} variant="white" rightIcon={<ArrowUpRightIcon />}>
             К мероприятиям
           </ButtonLink>

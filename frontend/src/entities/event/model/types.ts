@@ -1,6 +1,6 @@
 export type EventStatus = "DRAFT" | "ACTIVE" | "COMPLETED";
 export type EventFormat = "OFFLINE" | "ONLINE" | "HYBRID";
-/** Тип встречи — подпись на обложке («Практикум · 3 часа»); необязателен */
+/** Тип встречи - подпись на обложке («Практикум · 3 часа»); необязателен */
 export type EventKind =
   | "LECTURE"
   | "WORKSHOP"
@@ -27,33 +27,33 @@ export interface EventDto {
   startsAt: string;
   endsAt: string;
   points: number;
-  /** null — без лимита мест */
+  /** null - без лимита мест */
   capacity: number | null;
-  /** ISO; до какого момента запись, null — до начала */
+  /** ISO; до какого момента запись, null - до начала */
   registrationDeadline: string | null;
-  /** Стоимость участия в рублях; 0 — бесплатно */
+  /** Стоимость участия в рублях; 0 - бесплатно */
   price: number;
   status: EventStatus;
-  /** ISO — когда организатор последний раз сохранял */
+  /** ISO - когда организатор последний раз сохранял */
   updatedAt: string;
   category: { id: string; name: string };
-  /** department — подразделение организатора (показывается вместо имени), email — для связи */
+  /** department - подразделение организатора (показывается вместо имени), email - для связи */
   organizer: { id: string; firstName: string; lastName: string; department?: string | null; email?: string };
-  /** Сколько записано (все, кроме отменивших) — для CapacityMeter */
+  /** Сколько записано (все, кроме отменивших) - для CapacityMeter */
   registeredCount: number;
-  /** Статус записи текущего пользователя; null — не записан */
+  /** Статус записи текущего пользователя; null - не записан */
   myRegistrationStatus: "REGISTERED" | "ATTENDED" | "MISSED" | "CANCELED" | null;
 
-  /** Неопубликованные правки (поля как в PATCH) — только своему организатору в GET /events/:id */
+  /** Неопубликованные правки (поля как в PATCH) - только своему организатору в GET /events/:id */
   pendingChanges?: Partial<EventInput> | null;
-  /** Посещение отмечено — только в GET /events/mine (явка в профиле организатора) */
+  /** Посещение отмечено - только в GET /events/mine (явка в профиле организатора) */
   attendedCount?: number;
-  /** Сколько отменили запись — только своему организатору в GET /events/:id (итоги) */
+  /** Сколько отменили запись - только своему организатору в GET /events/:id (итоги) */
   canceledCount?: number;
-  /** Скольким записавшимся ушло уведомление об изменениях — только в ответе PATCH /events/:id */
+  /** Скольким записавшимся ушло уведомление об изменениях - только в ответе PATCH /events/:id */
   notifiedCount?: number;
 
-  // Подробности — приходят в GET /events/:id (в списке доски их может не быть)
+  // Подробности - приходят в GET /events/:id (в списке доски их может не быть)
   /** Заголовок блока описания: «Университет начинается с нас» */
   tagline?: string | null;
   /** Уточнение места: «2-й этаж · вход со стороны парка» */
@@ -63,7 +63,7 @@ export interface EventDto {
   requirements?: string | null;
 }
 
-/** Пункт программы; время — «16:00» */
+/** Пункт программы; время - «16:00» */
 export interface EventProgramItem {
   start: string;
   end: string;
@@ -88,7 +88,7 @@ export type EventsSort = "date_asc" | "date_desc";
 
 /**
  * Мероприятие глазами организатора (GET /events/mine, редактор): у черновика может не быть дат.
- * У опубликованных (ACTIVE, COMPLETED) даты есть всегда — там используется EventDto.
+ * У опубликованных (ACTIVE, COMPLETED) даты есть всегда - там используется EventDto.
  */
 export type OrganizerEventDto = Omit<EventDto, "startsAt" | "endsAt"> & {
   startsAt: string | null;
@@ -97,7 +97,7 @@ export type OrganizerEventDto = Omit<EventDto, "startsAt" | "endsAt"> & {
 
 /**
  * Поля мероприятия для POST /events (нужны title и categoryId) и PATCH /events/:id (любые).
- * Черновик сохраняется по шагам: незаполненное — null; полноту проверяет публикация.
+ * Черновик сохраняется по шагам: незаполненное - null; полноту проверяет публикация.
  */
 export interface EventInput {
   title: string;

@@ -29,7 +29,7 @@ export interface EventsCatalogHeaderProps {
   months: { value: string; label: string }[];
   onMonthChange: (month: string) => void;
 
-  /** Категории-направления; выбранная — id или ALL_CATEGORIES */
+  /** Категории-направления; выбранная - id или ALL_CATEGORIES */
   categories: { id: string; name: string }[];
   categoryId: string;
   onCategoryChange: (categoryId: string) => void;
@@ -42,11 +42,11 @@ export interface EventsCatalogHeaderProps {
   sort: EventsSort;
   onSortChange: (sort: EventsSort) => void;
 
-  /** «Обновить» — перезапросить список с сервера; без обработчика кнопка не показывается */
+  /** «Обновить» - перезапросить список с сервера; без обработчика кнопка не показывается */
   onRefresh?: () => void;
   /** Идёт обновление: кнопка неактивна, иконка крутится */
   refreshing?: boolean;
-  /** Список ещё не пришёл: вместо чипов и счётчика — заглушки того же размера */
+  /** Список ещё не пришёл: вместо чипов и счётчика - заглушки того же размера */
   loading?: boolean;
 
   className?: string;
@@ -81,7 +81,7 @@ export function EventsCatalogHeader({
       className={[styles.root, className].filter(Boolean).join(" ")}
       aria-labelledby="events-catalog-title"
     >
-      {/* container query не меняет стили самого контейнера — раскладка во внутренней обёртке */}
+      {/* container query не меняет стили самого контейнера - раскладка во внутренней обёртке */}
       <div className={styles.layout}>
         <div className={styles.intro}>
           <div className={styles.text}>

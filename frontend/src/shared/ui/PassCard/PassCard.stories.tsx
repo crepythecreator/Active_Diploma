@@ -56,7 +56,7 @@ export const StudentMobile: Story = { args: student, decorators: [mobile] };
 export const OrganizerDesktop: Story = { args: organizer, decorators: [desktop] };
 export const OrganizerMobile: Story = { args: organizer, decorators: [mobile] };
 
-/** Без фото — инициалы */
+/** Без фото - инициалы */
 export const StudentNoPhoto: Story = { args: { ...student, photoUrl: null }, decorators: [desktop] };
 
 /** Потяните за угол рамки: карточка перестраивается по своей ширине */

@@ -12,7 +12,7 @@ export interface NotifyParticipantsDialogProps {
   open: boolean;
   onClose: () => void;
   eventId: string;
-  /** Сколько получат — для подписи; точное число вернёт сервер */
+  /** Сколько получат - для подписи; точное число вернёт сервер */
   recipients: number;
 }
 
@@ -23,7 +23,7 @@ const participantsCount = (n: number) => `${n} ${plural(n, ["участник", 
 
 /**
  * «Написать всем»: сообщение уходит уведомлением на сайте каждому записавшемуся (колокольчик в шапке),
- * по нажатию на уведомление открывается страница события. После отправки — подтверждение «Отправлено N».
+ * по нажатию на уведомление открывается страница события. После отправки - подтверждение «Отправлено N».
  */
 export function NotifyParticipantsDialog({ open, onClose, eventId, recipients }: NotifyParticipantsDialogProps) {
   const [notify, { isLoading }] = useNotifyEventParticipantsMutation();
@@ -31,7 +31,7 @@ export function NotifyParticipantsDialog({ open, onClose, eventId, recipients }:
   const [error, setError] = useState<string>();
   const [sent, setSent] = useState<number | null>(null);
 
-  // Закрыли — в следующий раз начинаем с чистого листа
+  // Закрыли - в следующий раз начинаем с чистого листа
   const close = () => {
     onClose();
     setMessage("");
@@ -73,7 +73,7 @@ export function NotifyParticipantsDialog({ open, onClose, eventId, recipients }:
           >
             <h2 className={styles.title}>Сообщение участникам</h2>
             <p className={styles.lead}>
-              Получат {participantsCount(recipients)} — уведомлением на сайте. Подойдёт для напоминания о времени, месте или
+              Получат {participantsCount(recipients)} - уведомлением на сайте. Подойдёт для напоминания о времени, месте или
               изменениях.
             </p>
             <Textarea

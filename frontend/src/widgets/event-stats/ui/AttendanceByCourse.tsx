@@ -3,8 +3,8 @@ import { formatPercent, type EventStats } from "../lib/eventStats";
 import styles from "./EventStats.module.css";
 
 /**
- * «Явка по курсам»: полоса на курс — пришли (синим), не пришли (серым) и без отметки (светлым), длина — сколько записалось
- * (полосы сравнимы между собой). Справа — «14 из 18»; наведение — подробности с процентом.
+ * «Явка по курсам»: полоса на курс - пришли (синим), не пришли (серым) и без отметки (светлым), длина - сколько записалось
+ * (полосы сравнимы между собой). Справа - «14 из 18»; наведение - подробности с процентом.
  */
 export function AttendanceByCourse({ rows }: { rows: EventStats["byCourse"] }) {
   const [hover, setHover] = useState<number | null>(null);

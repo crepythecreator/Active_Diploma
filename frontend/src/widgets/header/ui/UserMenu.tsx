@@ -23,7 +23,7 @@ export interface UserMenuProps {
 }
 
 /**
- * Аватар, имя и стрелка; по нажатию — меню: Профиль, Настройки, О сервисе, Выйти.
+ * Аватар, имя и стрелка; по нажатию - меню: Профиль, Настройки, О сервисе, Выйти.
  * На телефоне видна только аватарка, имя показывается в шапке меню.
  */
 export function UserMenu({ firstName, lastName, photoUrl, subtitle, onLogout }: UserMenuProps) {

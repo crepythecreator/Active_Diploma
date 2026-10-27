@@ -17,7 +17,7 @@ export interface RegistrationCardProps {
 
 /**
  * «Регистрация»: открыта или закрыта, заполненность, до какого срока запись.
- * Закрыть можно досрочно (уже записавшиеся остаются), открыть снова — до начала события.
+ * Закрыть можно досрочно (уже записавшиеся остаются), открыть снова - до начала события.
  */
 export function RegistrationCard({ event }: RegistrationCardProps) {
   const [close, closing] = useCloseRegistrationMutation();
@@ -42,7 +42,7 @@ export function RegistrationCard({ event }: RegistrationCardProps) {
   const note = open
     ? `Запись до ${formatDayMonthTime(closesAt)}. Затем регистрация закроется автоматически.`
     : started
-      ? "Событие началось — запись закрыта."
+      ? "Событие началось - запись закрыта."
       : "Регистрация закрыта досрочно. Её можно открыть снова до начала события.";
 
   return (

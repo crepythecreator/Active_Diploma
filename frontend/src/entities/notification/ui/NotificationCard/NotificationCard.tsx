@@ -25,7 +25,7 @@ export interface NotificationCardProps {
 
 /**
  * Уведомление на странице «Уведомления»: значок по типу, заголовок, полный текст (с переносами), время,
- * ссылка на мероприятие. Непрочитанное — с синим фоном и кнопкой «Прочитано».
+ * ссылка на мероприятие. Непрочитанное - с синим фоном и кнопкой «Прочитано».
  */
 export function NotificationCard({ notification: n, eventHref, onRead }: NotificationCardProps) {
   const created = new Date(n.createdAt);

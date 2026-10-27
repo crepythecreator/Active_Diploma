@@ -1,7 +1,7 @@
 import type { Profile } from "@/entities/user";
 import type { RegistrationDto } from "@/entities/registration";
 
-/** Записи: всего (без отменивших), пришли, не пришли; записались на завершённые — знаменатель явки */
+/** Записи: всего (без отменивших), пришли, не пришли; записались на завершённые - знаменатель явки */
 export interface AttendanceCounts {
   registered: number;
   attended: number;
@@ -9,8 +9,8 @@ export interface AttendanceCounts {
   completedRegistered: number;
 }
 
-/** Период статистики: по дате начала мероприятия, [from, to); без границ — всё время */
-// type, а не interface: параметры запроса axios — Record<string, unknown>
+/** Период статистики: по дате начала мероприятия, [from, to); без границ - всё время */
+// type, а не interface: параметры запроса axios - Record<string, unknown>
 export type StatsPeriodRange = {
   from?: string;
   to?: string;
@@ -26,7 +26,7 @@ export interface StatsOverview {
     activeStudents: number;
     students: number;
   };
-  /** month — «2026-10» */
+  /** month - «2026-10» */
   byMonth: (AttendanceCounts & { month: string; events: number })[];
   byCategory: (AttendanceCounts & { id: string; name: string; events: number })[];
   topEvents: (AttendanceCounts & { id: string; title: string; startsAt: string; status: string; organizer: string })[];
@@ -38,7 +38,7 @@ export interface GroupStats extends AttendanceCounts {
   course: number;
   students: number;
   activeStudents: number;
-  /** Баллы студентов группы — всего, не только за период */
+  /** Баллы студентов группы - всего, не только за период */
   points: number;
 }
 

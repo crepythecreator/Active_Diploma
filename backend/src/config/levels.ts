@@ -1,5 +1,5 @@
 /**
- * Уровни активиста по баллам (StudentProfile.points). Порядок — по возрастанию minPoints.
+ * Уровни активиста по баллам (StudentProfile.points). Порядок - по возрастанию minPoints.
  * Баллы только копятся, поэтому уровень не понижается.
  */
 export const ACTIVIST_LEVELS = [
@@ -13,7 +13,7 @@ export const ACTIVIST_LEVELS = [
 
 export type ActivistLevel = (typeof ACTIVIST_LEVELS)[number];
 
-/** Текущий уровень и следующий (null — максимальный) */
+/** Текущий уровень и следующий (null - максимальный) */
 export function levelOf(points: number): { level: ActivistLevel; nextLevel: ActivistLevel | null } {
   let current = 0;
   while (current + 1 < ACTIVIST_LEVELS.length && points >= ACTIVIST_LEVELS[current + 1].minPoints) current += 1;

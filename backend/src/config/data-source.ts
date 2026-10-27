@@ -24,7 +24,7 @@ export const AppDataSource = new DataSource({
   migrations: [__dirname + "/../migrations/*.{ts,js}"],
   synchronize: false,
   // UUID через встроенную gen_random_uuid() (PostgreSQL 13+): расширения не нужны,
-  // а создавать их может только суперпользователь — на сервере вуза БД может быть под обычным пользователем
+  // а создавать их может только суперпользователь - на сервере вуза БД может быть под обычным пользователем
   uuidExtension: "pgcrypto",
   installExtensions: false,
 });

@@ -12,12 +12,12 @@ export interface HeaderTab {
 }
 
 export interface HeaderProps {
-  /** Текущий пользователь; не передан — вместо колокольчика и профиля кнопка «Войти» */
+  /** Текущий пользователь; не передан - вместо колокольчика и профиля кнопка «Войти» */
   user?: UserMenuProps;
   notifications: NotificationsBellProps;
   /** Куда ведёт кнопка «Войти» */
   loginHref?: string;
-  /** Пункты навигации; по умолчанию — «Мероприятия» и «Мои записи» (набор по ролям задаёт RootLayout) */
+  /** Пункты навигации; по умолчанию - «Мероприятия» и «Мои записи» (набор по ролям задаёт RootLayout) */
   tabs?: HeaderTab[];
   /** Куда ведёт логотип */
   homeHref?: string;
@@ -45,7 +45,7 @@ export function Header({
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
-        <Link to={homeHref} className={styles.logo} aria-label="РГУП / Актив — на главную">
+        <Link to={homeHref} className={styles.logo} aria-label="РГУП / Актив - на главную">
           <span>РГУП</span>
           <span className={styles.slash} aria-hidden="true">
             /

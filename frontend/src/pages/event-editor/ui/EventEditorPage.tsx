@@ -7,7 +7,7 @@ import { ButtonLink, Skeleton } from "@/shared/ui";
 import styles from "./EventEditorPage.module.css";
 
 /**
- * /organizer/events/new — новое мероприятие, /organizer/events/:id/edit — черновик или опубликованное.
+ * /organizer/events/new - новое мероприятие, /organizer/events/:id/edit - черновик или опубликованное.
  * Обе ведут сюда же: после первого сохранения адрес меняется, а редактор с введёнными данными остаётся.
  */
 export function EventEditorPage() {
@@ -25,10 +25,10 @@ export function EventEditorPage() {
   }
 
   if (id && (isError || !event)) {
-    return <Message text="Мероприятие не найдено — возможно, его удалили." />;
+    return <Message text="Мероприятие не найдено - возможно, его удалили." />;
   }
   if (event?.status === "COMPLETED") {
-    return <Message text="Мероприятие уже завершилось — изменить его нельзя." />;
+    return <Message text="Мероприятие уже завершилось - изменить его нельзя." />;
   }
 
   return <EventEditor event={event} />;

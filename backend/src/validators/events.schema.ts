@@ -2,7 +2,7 @@ import { z } from "zod";
 import { HttpError } from "../middleware/error";
 import { EventFormat, EventKind, EventStatus } from "../models/Event";
 
-/** GET /events — фильтры доски; всё необязательно, пустые строки считаются отсутствием фильтра */
+/** GET /events - фильтры доски; всё необязательно, пустые строки считаются отсутствием фильтра */
 export const eventsQuerySchema = z.object({
   q: z.string().trim().max(200).optional().transform((v) => v || undefined),
   categoryId: z.uuid("Неизвестная категория").optional(),
@@ -12,7 +12,7 @@ export const eventsQuerySchema = z.object({
   sort: z.enum(["date_asc", "date_desc"]).default("date_asc"),
 });
 
-/** :id мероприятия; не UUID — сразу «не найдено», без запроса в БД */
+/** :id мероприятия; не UUID - сразу «не найдено», без запроса в БД */
 export const eventIdSchema = z.uuid();
 
 export function parseEventId(value: unknown): string {
@@ -21,12 +21,12 @@ export function parseEventId(value: unknown): string {
   return id.data;
 }
 
-/** PATCH /events/:id/registrations/:userId — отметка посещения */
-const attendanceStatus = z.enum(["ATTENDED", "MISSED", "REGISTERED"], { error: "Статус — ATTENDED, MISSED или REGISTERED" });
+/** PATCH /events/:id/registrations/:userId - отметка посещения */
+const attendanceStatus = z.enum(["ATTENDED", "MISSED", "REGISTERED"], { error: "Статус - ATTENDED, MISSED или REGISTERED" });
 
 export const attendanceSchema = z.strictObject({ status: attendanceStatus });
 
-/** PATCH /events/:id/registrations — массовая отметка */
+/** PATCH /events/:id/registrations - массовая отметка */
 export const bulkAttendanceSchema = z.strictObject({
   userIds: z
     .array(z.uuid({ error: "Неверный идентификатор участника" }))
@@ -35,19 +35,19 @@ export const bulkAttendanceSchema = z.strictObject({
   status: attendanceStatus,
 });
 
-/** :userId участника; не UUID — «не записан» */
+/** :userId участника; не UUID - «не записан» */
 export function parseUserId(value: unknown): string {
   const id = z.uuid().safeParse(value);
   if (!id.success) throw new HttpError(404, "Студент не записан на это мероприятие");
   return id.data;
 }
 
-/** GET /events/mine — без status все свои */
+/** GET /events/mine - без status все свои */
 export const myEventsQuerySchema = z.object({
   status: z.enum(EventStatus).optional(),
 });
 
-/** Необязательная строка: пустая или из пробелов — null («очистить поле») */
+/** Необязательная строка: пустая или из пробелов - null («очистить поле») */
 const optionalText = (max: number) =>
   z
     .string()
@@ -72,12 +72,12 @@ const programItem = z
 
 /**
  * Поля мероприятия. Черновик сохраняется по шагам, поэтому кроме названия и категории всё необязательно;
- * полноту для публикации проверяет сервис (publishProblems). null — очистить поле.
+ * полноту для публикации проверяет сервис (publishProblems). null - очистить поле.
  */
 const eventFields = {
-  title: z.string().trim().min(3, "Название — от 3 символов").max(80, "Название — до 80 символов"),
+  title: z.string().trim().min(3, "Название - от 3 символов").max(80, "Название - до 80 символов"),
   categoryId: z.uuid("Выберите категорию"),
-  description: z.string().trim().max(5000, "Описание — до 5000 символов"),
+  description: z.string().trim().max(5000, "Описание - до 5000 символов"),
   kind: z.enum(EventKind).nullable(),
   format: z.enum(EventFormat),
   startsAt: z.coerce.date({ error: "Некорректная дата" }).nullable(),
@@ -96,10 +96,10 @@ const eventFields = {
   price: z.number().int("Целое число").min(0, "Не меньше 0").max(100000, "Не больше 100 000 ₽"),
 };
 
-/** POST /events — новый черновик: нужны только название и категория */
+/** POST /events - новый черновик: нужны только название и категория */
 export const createEventSchema = z.strictObject(eventFields).partial().required({ title: true, categoryId: true });
 
-/** PATCH /events/:id — любые из полей */
+/** PATCH /events/:id - любые из полей */
 export const updateEventSchema = z.strictObject(eventFields).partial();
 
 export type EventsQuery = z.infer<typeof eventsQuerySchema>;

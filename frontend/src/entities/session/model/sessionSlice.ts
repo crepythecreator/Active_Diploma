@@ -5,7 +5,7 @@ import type { Role, SessionUser } from "./types";
 
 interface SessionState {
   user: SessionUser | null;
-  /** unknown — ещё не проверяли /auth/me; guest — не вошёл */
+  /** unknown - ещё не проверяли /auth/me; guest - не вошёл */
   status: "unknown" | "authenticated" | "guest";
 }
 

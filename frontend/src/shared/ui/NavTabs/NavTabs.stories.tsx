@@ -39,7 +39,7 @@ export const FirstActive: Story = {
   decorators: [withRoute("/pass")],
 };
 
-/** Подчёркивание всегда у нижней границы, текст — по центру высоты */
+/** Подчёркивание всегда у нижней границы, текст - по центру высоты */
 export const TallBar: Story = {
   args: { height: 96, children: tabs },
   decorators: [withRoute("/events")],

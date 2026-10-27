@@ -62,7 +62,7 @@ export function AdminStudentPage() {
           {
             label: "Баллы",
             value: student.points.toLocaleString("ru-RU"),
-            note: student.nextLevel ? `до «${student.nextLevel.name}» — ${student.nextLevel.minPoints - student.points}` : "максимальный уровень",
+            note: student.nextLevel ? `до «${student.nextLevel.name}» - ${student.nextLevel.minPoints - student.points}` : "максимальный уровень",
           },
           { label: "Посещений", value: String(student.eventsCount), note: "отмечены организаторами" },
           { label: "Не пришли", value: String(missed), note: "по отметкам организаторов" },

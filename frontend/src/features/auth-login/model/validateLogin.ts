@@ -6,7 +6,7 @@ export interface LoginValues {
 
 export type LoginErrors = Partial<Record<keyof LoginValues, string>>;
 
-/** Проверка до отправки: только заполненность — остальное решает сервер («неверный логин или пароль») */
+/** Проверка до отправки: только заполненность - остальное решает сервер («неверный логин или пароль») */
 export function validateLogin(values: LoginValues): LoginErrors {
   const errors: LoginErrors = {};
   if (!values.identifier.trim()) errors.identifier = "Введите email или логин";

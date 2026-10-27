@@ -11,7 +11,7 @@ import { academicYear, seasonOf } from "@/shared/lib";
 import { Button, PageTitle, PassCard, SlidersIcon, type PassCardProps } from "@/shared/ui";
 import styles from "./ProfilePage.module.css";
 
-/** Номер пропуска из id пользователя: «024 081». Временное решение — отдельного поля в модели нет */
+/** Номер пропуска из id пользователя: «024 081». Временное решение - отдельного поля в модели нет */
 const passNumber = (id: string) => {
   const n = parseInt(id.replace(/[^0-9a-f]/gi, "").slice(0, 8), 16) % 1_000_000;
   return String(n).padStart(6, "0").replace(/(\d{3})(\d{3})/, "$1 $2");
@@ -50,9 +50,9 @@ function toPassCard(profile: Profile): PassCardProps {
 
 /**
  * Профиль: пропуск активиста, итоги активности, история участия, достижения и портфолио;
- * организатору — ещё «Проведено тобой» с кнопками «Отчёт».
- * Предстоящие записи с отменой — на странице «Мои записи» (история есть и там).
- * ПК (>1280px): пропуск | итоги, ниже история | достижения, под историей портфолио; уже — одна колонка.
+ * организатору - ещё «Проведено тобой» с кнопками «Отчёт».
+ * Предстоящие записи с отменой - на странице «Мои записи» (история есть и там).
+ * ПК (>1280px): пропуск | итоги, ниже история | достижения, под историей портфолио; уже - одна колонка.
  */
 export function ProfilePage() {
   const profile = useGetProfileQuery();
@@ -63,7 +63,7 @@ export function ProfilePage() {
     <PageTitle
       eyebrow={`Личный кабинет / ${season.name} ${season.year}`}
       title="Пропуск активиста"
-      description="Твой вклад в жизнь университета — в одном месте."
+      description="Твой вклад в жизнь университета - в одном месте."
       actions={
         <Link to={ROUTES.settings} className={styles.settings}>
           <SlidersIcon />
@@ -88,10 +88,10 @@ export function ProfilePage() {
 
   const student = profile.data.studentProfile;
   const passCard = <PassCard className={styles.pass} {...toPassCard(profile.data)} />;
-  // Организатору — проведённые мероприятия с отчётами
+  // Организатору - проведённые мероприятия с отчётами
   const organized = profile.data.roles.includes("ORGANIZER") && <OrganizedEvents className={styles.organized} />;
 
-  // Организатор без профиля студента — пропуск и проведённые мероприятия
+  // Организатор без профиля студента - пропуск и проведённые мероприятия
   if (!student) {
     return (
       <div className={styles.page}>
@@ -102,7 +102,7 @@ export function ProfilePage() {
     );
   }
 
-  // История — только начавшиеся мероприятия (будущие записи — в «Моих записях»)
+  // История - только начавшиеся мероприятия (будущие записи - в «Моих записях»)
   const now = new Date();
   const past = (registrations.data ?? [])
     .filter((r) => new Date(r.event.startsAt) <= now)
@@ -129,7 +129,7 @@ export function ProfilePage() {
           <ParticipationOverview className={styles.history} items={past} now={now} />
         )}
         {organized}
-        {/* Логики достижений пока нет — список пуст, карточка показывает «Достижений ещё нет» */}
+        {/* Логики достижений пока нет - список пуст, карточка показывает «Достижений ещё нет» */}
         <AchievementsCard className={styles.achievements} items={[]} />
         <PortfolioNote className={styles.portfolio} />
       </div>

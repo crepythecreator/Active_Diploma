@@ -19,7 +19,7 @@ import { hasErrors, validateDraft, validateStep, type EventFormErrors } from "./
 
 const LAST_STEP = EVENT_EDITOR_STEPS.length - 1;
 
-/** Поле формы → ключ ошибки (как в API): дата и время начала — одна ошибка startsAt */
+/** Поле формы → ключ ошибки (как в API): дата и время начала - одна ошибка startsAt */
 const ERROR_KEY: Partial<Record<keyof EventForm, string>> = {
   startDate: "startsAt",
   startTime: "startsAt",
@@ -38,13 +38,13 @@ export type EventEditorPending = "draft" | "next" | "publish";
 
 /**
  * Логика мастера создания и правки мероприятия.
- * - Шаг — в адресе (?step=2): обновление страницы не сбрасывает шаг, переходы между шагами не засоряют историю.
+ * - Шаг - в адресе (?step=2): обновление страницы не сбрасывает шаг, переходы между шагами не засоряют историю.
  * - «Далее» проверяет текущий шаг и сохраняет черновик; первое сохранение создаёт его (POST) и переводит
- *   редактор на адрес черновика — дальше PATCH. Вперёд — только на уже пройденные шаги, назад — всегда.
+ *   редактор на адрес черновика - дальше PATCH. Вперёд - только на уже пройденные шаги, назад - всегда.
  * - «Сохранить черновик» требует только название и категорию.
- * - Опубликованное: «Далее» сохраняет правки в черновик правок (pendingChanges) — студенты их не видят;
+ * - Опубликованное: «Далее» сохраняет правки в черновик правок (pendingChanges) - студенты их не видят;
  *   «Сохранить изменения» публикует их (PATCH, только полностью заполненное), записавшимся уходит уведомление.
- *   Изменилось ли что-то — сравнением с опубликованной версией, а не по флагу «были правки».
+ *   Изменилось ли что-то - сравнением с опубликованной версией, а не по флагу «были правки».
  * - Ошибки сервера ложатся на поля, мастер открывает шаг с первой из них.
  * - Несохранённые изменения: уход со страницы по ссылке и закрытие вкладки спрашивают подтверждение.
  */
@@ -58,21 +58,21 @@ export function useEventEditor(event?: OrganizerEventDto) {
   const [savePending] = useSavePendingChangesMutation();
   const [discardPending] = useDiscardPendingChangesMutation();
 
-  // Опубликованное с неопубликованными правками — продолжаем с правок
+  // Опубликованное с неопубликованными правками - продолжаем с правок
   const [form, setForm] = useState<EventForm>(() => (event ? formFromEvent(withPendingChanges(event)) : emptyEventForm()));
   const [errors, setErrors] = useState<EventFormErrors>({});
-  // Сохранённое мероприятие можно листать по всем шагам, новое — до самого дальнего пройденного
+  // Сохранённое мероприятие можно листать по всем шагам, новое - до самого дальнего пройденного
   const [reached, setReached] = useState(event ? LAST_STEP : 0);
   const [pending, setPending] = useState<EventEditorPending | null>(null);
   const [saveError, setSaveError] = useState<string>();
   const [savedAt, setSavedAt] = useState<Date | null>(null);
-  // Опубликованное сохранили кнопкой «Сохранить изменения» — показать окно «Событие изменено»;
-  // changed: false — сохранять было нечего
+  // Опубликованное сохранили кнопкой «Сохранить изменения» - показать окно «Событие изменено»;
+  // changed: false - сохранять было нечего
   const [savedNotice, setSavedNotice] = useState<{ changed: boolean; notified: number } | null>(null);
   // У опубликованного есть правки, которые студенты ещё не видят
   const [hasPending, setHasPending] = useState(Boolean(event?.pendingChanges));
 
-  // id — сразу после создания, не дожидаясь, пока страница передаст сохранённое мероприятие
+  // id - сразу после создания, не дожидаясь, пока страница передаст сохранённое мероприятие
   const idRef = useRef(event?.id);
   // Номер правки: если пользователь печатал во время сохранения, изменения остаются несохранёнными
   const version = useRef(0);
@@ -86,7 +86,7 @@ export function useEventEditor(event?: OrganizerEventDto) {
   const requested = Number(searchParams.get("step")) - 1;
   const step = Number.isInteger(requested) ? Math.min(Math.max(requested, 0), reached) : 0;
 
-  // После неудачной проверки — фокус на первое поле с ошибкой (после того как шаг отрисуется)
+  // После неудачной проверки - фокус на первое поле с ошибкой (после того как шаг отрисуется)
   const [focusRequest, setFocusRequest] = useState(0);
   useEffect(() => {
     if (focusRequest) document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
@@ -95,7 +95,7 @@ export function useEventEditor(event?: OrganizerEventDto) {
   const goTo = useCallback(
     (index: number, savedId = idRef.current) => {
       const search = `?step=${index + 1}`;
-      // Только что создали черновик — переходим на его адрес (replace: «Назад» в браузере уведёт из редактора)
+      // Только что создали черновик - переходим на его адрес (replace: «Назад» в браузере уведёт из редактора)
       if (!event && savedId) navigate(`${eventEditPath(savedId)}${search}`, { replace: true });
       else setSearchParams(search, { replace: true });
       window.scrollTo({ top: 0 });
@@ -116,7 +116,7 @@ export function useEventEditor(event?: OrganizerEventDto) {
     setFocusRequest((n) => n + 1);
   };
 
-  /** Ошибка сервера: по полям — на поля и к шагу первой из них; иначе — общий текст над кнопками */
+  /** Ошибка сервера: по полям - на поля и к шагу первой из них; иначе - общий текст над кнопками */
   const showServerError = (error: unknown, fallback: string) => {
     const fields = getFieldErrors(error);
     const keys = Object.keys(fields);
@@ -136,7 +136,7 @@ export function useEventEditor(event?: OrganizerEventDto) {
     setSaveError(undefined);
     try {
       const input = toEventInput(form);
-      // Опубликованное — в черновик правок, студенты увидят их только после «Сохранить изменения»
+      // Опубликованное - в черновик правок, студенты увидят их только после «Сохранить изменения»
       const saved = !id
         ? await createEvent(input).unwrap()
         : published
@@ -145,7 +145,7 @@ export function useEventEditor(event?: OrganizerEventDto) {
       if (published) setHasPending(true);
       if (!id) {
         idRef.current = saved.id;
-        // Кладём в кэш до перехода на адрес черновика — страница не покажет загрузку и не пересоздаст форму
+        // Кладём в кэш до перехода на адрес черновика - страница не покажет загрузку и не пересоздаст форму
         await dispatch(eventApi.util.upsertQueryData("getEditableEvent", saved.id, saved));
       }
       savedVersion.current = saving;
@@ -158,7 +158,7 @@ export function useEventEditor(event?: OrganizerEventDto) {
     }
   };
 
-  /** Первый шаг (с 0), где не проходит проверка; -1 — всё заполнено */
+  /** Первый шаг (с 0), где не проходит проверка; -1 - всё заполнено */
   const firstInvalidStep = () => EVENT_EDITOR_STEPS.findIndex((_, i) => hasErrors(validateStep(i, form)));
 
   /** «Далее»: проверить шаг, сохранить, открыть следующий */
@@ -178,8 +178,8 @@ export function useEventEditor(event?: OrganizerEventDto) {
   const back = () => step > 0 && goTo(step - 1);
 
   /**
-   * «Сохранить изменения» опубликованного: если форма отличается от опубликованной версии — PATCH
-   * (правки видны студентам, записавшимся — уведомление), иначе черновик правок просто убираем
+   * «Сохранить изменения» опубликованного: если форма отличается от опубликованной версии - PATCH
+   * (правки видны студентам, записавшимся - уведомление), иначе черновик правок просто убираем
    */
   const applyChanges = async () => {
     const id = idRef.current;
@@ -205,7 +205,7 @@ export function useEventEditor(event?: OrganizerEventDto) {
     }
   };
 
-  /** Черновик — с минимумом полей; опубликованное — только целиком (оно уже на доске) */
+  /** Черновик - с минимумом полей; опубликованное - только целиком (оно уже на доске) */
   const saveDraft = async () => {
     if (published) {
       const invalid = firstInvalidStep();
@@ -221,7 +221,7 @@ export function useEventEditor(event?: OrganizerEventDto) {
     if (id && !event) goTo(step, id);
   };
 
-  /** Отменить неопубликованные правки опубликованного — вернуть версию, которую видят студенты */
+  /** Отменить неопубликованные правки опубликованного - вернуть версию, которую видят студенты */
   const discardChanges = async () => {
     const id = idRef.current;
     if (!id || !event) return;
@@ -258,7 +258,7 @@ export function useEventEditor(event?: OrganizerEventDto) {
     }
   };
 
-  // Уход из редактора с несохранёнными изменениями. Переход на адрес только что созданного черновика — не уход
+  // Уход из редактора с несохранёнными изменениями. Переход на адрес только что созданного черновика - не уход
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
       isDirty() &&
@@ -291,7 +291,7 @@ export function useEventEditor(event?: OrganizerEventDto) {
     saveError,
     savedAt,
     isAvailable: (index: number) => index <= reached,
-    /** Пройденный шаг без ошибок — галочка в списке шагов */
+    /** Пройденный шаг без ошибок - галочка в списке шагов */
     isDone: (index: number) => index < reached && !hasErrors(validateStep(index, form)),
     goTo,
     next,

@@ -9,7 +9,7 @@ type MutationLifecycle<T> = {
   queryFulfilled: Promise<{ data: T }>;
 };
 
-/** Сразу ставит статус строкам списка участников; при ошибке откатывает, при успехе — кладёт ответ сервера */
+/** Сразу ставит статус строкам списка участников; при ошибке откатывает, при успехе - кладёт ответ сервера */
 async function applyAttendanceOptimistically<T>(
   { dispatch, queryFulfilled }: MutationLifecycle<T>,
   eventId: string,
@@ -60,8 +60,8 @@ export const registrationApi = baseApi.injectEndpoints({
     }),
 
     /**
-     * Организатор отмечает посещение (или снимает отметку) — у студента меняются баллы.
-     * Оптимистично: строка в списке меняется сразу, при ошибке — возвращается; ответ сервера кладётся поверх.
+     * Организатор отмечает посещение (или снимает отметку) - у студента меняются баллы.
+     * Оптимистично: строка в списке меняется сразу, при ошибке - возвращается; ответ сервера кладётся поверх.
      */
     markAttendance: build.mutation<EventParticipantDto, { eventId: string; userId: string; status: EventParticipantDto["status"] }>({
       query: ({ eventId, userId, status }) => ({
@@ -73,7 +73,7 @@ export const registrationApi = baseApi.injectEndpoints({
         applyAttendanceOptimistically(api, eventId, [userId], status, (data) => [data]),
     }),
 
-    /** Отметить (снять отметку) сразу нескольким — «Отметить всех»; так же оптимистично */
+    /** Отметить (снять отметку) сразу нескольким - «Отметить всех»; так же оптимистично */
     markAttendanceMany: build.mutation<
       EventParticipantDto[],
       { eventId: string; userIds: string[]; status: EventParticipantDto["status"] }

@@ -8,7 +8,7 @@ export interface NotificationItemProps {
   onClick?: (notification: AppNotification) => void;
 }
 
-/** Строка уведомления: заголовок, текст, время; непрочитанное — с синей точкой и фоном */
+/** Строка уведомления: заголовок, текст, время; непрочитанное - с синей точкой и фоном */
 export function NotificationItem({ notification, onClick }: NotificationItemProps) {
   const { title, body, createdAt, isRead } = notification;
   return (

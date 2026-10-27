@@ -13,7 +13,7 @@ export interface ParticipantRowProps {
   onAttendance: (status: AttendanceMark) => void;
 }
 
-/** Участник: аватар, имя, группа и курс, отметка посещения; «⋯» — пришёл, не пришёл, снять отметку, написать */
+/** Участник: аватар, имя, группа и курс, отметка посещения; «⋯» - пришёл, не пришёл, снять отметку, написать */
 export function ParticipantRow({ participant: p, attendanceOpen, pending, onAttendance }: ParticipantRowProps) {
   const [open, setOpen] = useState(false);
   const attended = p.status === "ATTENDED";

@@ -4,8 +4,8 @@ import { plural } from "@/shared/lib";
 import styles from "./StatsCharts.module.css";
 
 /**
- * «По направлениям»: полоса на направление — длина по числу записавшихся (сравнимы между собой),
- * синяя часть — пришли. Справа — мероприятий и пришедших; наведение — явка.
+ * «По направлениям»: полоса на направление - длина по числу записавшихся (сравнимы между собой),
+ * синяя часть - пришли. Справа - мероприятий и пришедших; наведение - явка.
  */
 export function CategoryBars({ rows }: { rows: StatsOverview["byCategory"] }) {
   const [hover, setHover] = useState<string | null>(null);

@@ -116,7 +116,7 @@ a.rowTitle:hover {
   color: var(--color-text-muted, #71756f);
 }
 
-/* ПК: графики во всю ширину, списки — парой */
+/* ПК: графики во всю ширину, списки - парой */
 @container (min-width: 960px) {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

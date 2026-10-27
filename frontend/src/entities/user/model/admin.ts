@@ -23,14 +23,14 @@ export interface AdminUsersPage {
   pageSize: number;
 }
 
-// type, а не interface: параметры запроса axios — Record<string, unknown>
+// type, а не interface: параметры запроса axios - Record<string, unknown>
 export type AdminUsersQuery = {
   q?: string;
   role?: Role;
   page?: number;
 };
 
-/** PATCH /admin/users/:id — любые из полей */
+/** PATCH /admin/users/:id - любые из полей */
 export interface AdminUserUpdate {
   roles?: Role[];
   isBlocked?: boolean;

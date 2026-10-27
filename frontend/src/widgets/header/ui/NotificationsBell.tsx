@@ -13,7 +13,7 @@ export interface NotificationsBellProps {
   allHref?: string;
 }
 
-/** Колокольчик со счётчиком непрочитанных; по нажатию — панель со списком уведомлений */
+/** Колокольчик со счётчиком непрочитанных; по нажатию - панель со списком уведомлений */
 export function NotificationsBell({
   notifications,
   onItemClick,
@@ -60,7 +60,7 @@ export function NotificationsBell({
                 notification={n}
                 onClick={(item) => {
                   onItemClick?.(item);
-                  // Уведомление о мероприятии ведёт на его страницу — панель больше не нужна
+                  // Уведомление о мероприятии ведёт на его страницу - панель больше не нужна
                   if (item.eventId) setOpen(false);
                 }}
               />

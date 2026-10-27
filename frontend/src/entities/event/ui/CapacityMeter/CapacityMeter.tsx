@@ -6,7 +6,7 @@ import styles from "./CapacityMeter.module.css";
 export interface CapacityMeterProps {
   /** Сколько человек записалось */
   registered: number;
-  /** Лимит мест; null — без ограничения */
+  /** Лимит мест; null - без ограничения */
   capacity: number | null;
   className?: string;
 }

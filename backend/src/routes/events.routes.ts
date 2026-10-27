@@ -13,7 +13,7 @@ import { notifyParticipantsSchema } from "../validators/notifications.schema";
 export const eventsRoutes = Router()
   .use(requireAuth)
   .get("/", events.listEvents)
-  // /mine — раньше /:id, иначе «mine» примут за id
+  // /mine - раньше /:id, иначе «mine» примут за id
   .get("/mine", requireRole(Role.ORGANIZER), events.listMine)
   .post("/", requireRole(Role.ORGANIZER), validate(createEventSchema), events.createEvent)
   .get("/:id", events.getEvent)

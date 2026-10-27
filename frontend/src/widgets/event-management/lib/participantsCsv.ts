@@ -6,7 +6,7 @@ const cell = (value: string | number | null) => {
 };
 
 /**
- * Список участников в CSV для Excel: разделитель «;» (русская локаль), BOM — чтобы кириллица открылась
+ * Список участников в CSV для Excel: разделитель «;» (русская локаль), BOM - чтобы кириллица открылась
  * без выбора кодировки.
  */
 export function participantsCsv(participants: EventParticipantDto[]): string {

@@ -29,4 +29,4 @@ export const Default: Story = {
 
 export const Off: Story = { args: { checked: false } };
 
-export const Disabled: Story = { args: { disabled: true, label: "Аккаунт", description: "Смена ролей — приходит всегда" } };
+export const Disabled: Story = { args: { disabled: true, label: "Аккаунт", description: "Смена ролей - приходит всегда" } };

@@ -12,7 +12,7 @@ export interface EventDetailsProps {
   event: EventDto;
   /** Крестик на обложке: закрыть модалку / вернуться к доске */
   onClose?: () => void;
-  /** Нажатие «Участвовать» (запись — фича event-register) */
+  /** Нажатие «Участвовать» (запись - фича event-register) */
   onParticipate?: (eventId: string) => void;
   /** Запрос записи выполняется */
   participating?: boolean;
@@ -28,9 +28,9 @@ export interface EventDetailsProps {
 const paragraphs = (text: string) => text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
 
 /**
- * Подробное описание события — одинаковое в модалке и на отдельной странице.
- * Раскладка по ширине блока (container query, 720px): широкая — описание | запись и организатор,
- * узкая — одна колонка, запись сразу под датой, внизу прилипающая панель с кнопкой.
+ * Подробное описание события - одинаковое в модалке и на отдельной странице.
+ * Раскладка по ширине блока (container query, 720px): широкая - описание | запись и организатор,
+ * узкая - одна колонка, запись сразу под датой, внизу прилипающая панель с кнопкой.
  */
 export function EventDetails({
   event,
@@ -107,7 +107,7 @@ export function EventDetails({
 
         <p className={styles.footnote}>
           <InfoIcon width={16} height={16} />
-          Планы изменились? Запись можно отменить до начала — место освободится для другого.
+          Планы изменились? Запись можно отменить до начала - место освободится для другого.
         </p>
 
         <MobileRegisterBar

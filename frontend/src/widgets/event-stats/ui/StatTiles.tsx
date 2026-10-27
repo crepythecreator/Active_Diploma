@@ -22,7 +22,7 @@ export function StatTiles({ stats, points }: { stats: EventStats; points: number
     },
     {
       label: "Явка",
-      value: stats.attendanceRate === null ? "—" : formatPercent(stats.attendanceRate),
+      value: stats.attendanceRate === null ? "-" : formatPercent(stats.attendanceRate),
       note: `${stats.attended} из ${stats.registered} записавшихся`,
     },
     {

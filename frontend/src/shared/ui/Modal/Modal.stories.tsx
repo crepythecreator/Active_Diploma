@@ -13,7 +13,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Esc, клик по фону или close() из содержимого закрывают с анимацией; на узком экране (≤640px) — шторка снизу */
+/** Esc, клик по фону или close() из содержимого закрывают с анимацией; на узком экране (≤640px) - шторка снизу */
 export const Default: Story = {
   render: (args) => {
     const [open, setOpen] = useState(false);
@@ -24,7 +24,7 @@ export const Default: Story = {
           {(close) => (
             <div style={{ padding: 32, display: "grid", gap: 16, justifyItems: "start" }}>
               <h2 style={{ margin: 0 }}>Заголовок окна</h2>
-              <p style={{ margin: 0 }}>Содержимое прокручивается внутри окна, страница под ним — нет.</p>
+              <p style={{ margin: 0 }}>Содержимое прокручивается внутри окна, страница под ним - нет.</p>
               <Button variant="outline" onClick={close}>
                 Закрыть
               </Button>

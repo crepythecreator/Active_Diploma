@@ -17,7 +17,7 @@ import styles from "./NotificationsPage.module.css";
 const ALL = "all";
 type Filter = NotificationGroup | typeof ALL;
 
-/** «Сегодня», «Вчера», «24 октября» (в прошлом году — с годом) */
+/** «Сегодня», «Вчера», «24 октября» (в прошлом году - с годом) */
 function dayLabel(date: Date, now = new Date()): string {
   const day = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   const diff = Math.round((day(now) - day(date)) / 86_400_000);
@@ -27,7 +27,7 @@ function dayLabel(date: Date, now = new Date()): string {
   return date.getFullYear() === now.getFullYear() ? label : `${label} ${date.getFullYear()}`;
 }
 
-/** Подряд идущие уведомления одного дня — в одну группу (список уже отсортирован, новые сверху) */
+/** Подряд идущие уведомления одного дня - в одну группу (список уже отсортирован, новые сверху) */
 function byDay(list: AppNotification[]): { label: string; items: AppNotification[] }[] {
   const groups: { label: string; items: AppNotification[] }[] = [];
   for (const n of list) {
@@ -40,8 +40,8 @@ function byDay(list: AppNotification[]): { label: string; items: AppNotification
 }
 
 /**
- * «Уведомления»: все уведомления (те же, что в колокольчике — один запрос), фильтры по разделу и «Только
- * непрочитанные» — на клиенте, список по дням. Ссылка на мероприятие отмечает уведомление прочитанным.
+ * «Уведомления»: все уведомления (те же, что в колокольчике - один запрос), фильтры по разделу и «Только
+ * непрочитанные» - на клиенте, список по дням. Ссылка на мероприятие отмечает уведомление прочитанным.
  */
 export function NotificationsPage() {
   const { data: notifications = [], isLoading, isError, refetch } = useGetNotificationsQuery();
@@ -52,7 +52,7 @@ export function NotificationsPage() {
 
   const unread = notifications.filter((n) => !n.isRead).length;
   const countOf = (group: NotificationGroup) => notifications.filter((n) => notificationGroupOf(n.type) === group).length;
-  // Пустые разделы не показываем, выбранный — всегда (чтобы его можно было снять)
+  // Пустые разделы не показываем, выбранный - всегда (чтобы его можно было снять)
   const groups = NOTIFICATION_GROUPS.filter((g) => g.value === filter || countOf(g.value) > 0);
 
   const shown = notifications.filter(
@@ -111,7 +111,7 @@ export function NotificationsPage() {
         </p>
       ) : shown.length === 0 ? (
         <div className={styles.empty}>
-          <p>{unreadOnly ? "Непрочитанных здесь нет — всё прочитано." : "В этом разделе пока пусто."}</p>
+          <p>{unreadOnly ? "Непрочитанных здесь нет - всё прочитано." : "В этом разделе пока пусто."}</p>
           <Button
             variant="outline"
             onClick={() => {

@@ -5,7 +5,7 @@ import { FormCard } from "@/shared/ui";
 
 /** Регистрация студента. После неё сервер сразу входит; куда отправить дальше, решает GuestRoute (app/router) */
 export function RegisterPage() {
-  // state ({ from }) передаём между входом и регистрацией — после любого из них вернём туда, куда шёл
+  // state ({ from }) передаём между входом и регистрацией - после любого из них вернём туда, куда шёл
   const location = useLocation();
 
   return (

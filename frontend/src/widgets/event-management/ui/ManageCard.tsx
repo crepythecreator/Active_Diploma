@@ -28,7 +28,7 @@ export function ManageCard({ event }: ManageCardProps) {
       </h2>
       {event.pendingChanges && (
         <p className={styles.pendingNote}>
-          Есть неопубликованные изменения — студенты увидят их после «Сохранить изменения» в редакторе.
+          Есть неопубликованные изменения - студенты увидят их после «Сохранить изменения» в редакторе.
         </p>
       )}
       <div className={styles.manageActions}>
@@ -47,7 +47,7 @@ export function ManageCard({ event }: ManageCardProps) {
             >
               {copied === true ? "Ссылка скопирована" : copied === false ? "Не удалось скопировать" : "Скопировать ссылку на событие"}
             </Button>
-            {/* Как видят студенты — в новой вкладке, без панели организатора */}
+            {/* Как видят студенты - в новой вкладке, без панели организатора */}
             <Link to={`${eventPath(event.id)}?view=student`} target="_blank" className={styles.textLink}>
               Открыть страницу в каталоге <ArrowUpRightIcon />
             </Link>

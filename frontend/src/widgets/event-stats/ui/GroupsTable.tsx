@@ -5,7 +5,7 @@ import styles from "./EventStats.module.css";
 
 const PREVIEW = 6;
 
-/** «По группам»: записались, пришли, не пришли, явка; больше записавшихся — выше, первые 6 и «Все группы» */
+/** «По группам»: записались, пришли, не пришли, явка; больше записавшихся - выше, первые 6 и «Все группы» */
 export function GroupsTable({ rows }: { rows: EventStats["byGroup"] }) {
   const [expanded, setExpanded] = useState(false);
   const shown = expanded ? rows : rows.slice(0, PREVIEW);

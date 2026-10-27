@@ -18,7 +18,7 @@ export interface NotificationDto {
   createdAt: Date;
 }
 
-/** Сколько последних уведомлений отдаём: колокольчик и страница «Уведомления» делят один запрос, фильтры — на клиенте */
+/** Сколько последних уведомлений отдаём: колокольчик и страница «Уведомления» делят один запрос, фильтры - на клиенте */
 const LIST_LIMIT = 100;
 
 const notifications = () => AppDataSource.getRepository(Notification);
@@ -64,7 +64,7 @@ export async function listMine(userId: string): Promise<NotificationDto[]> {
   return list.map(toDto);
 }
 
-/** Прочитать одно своё; чужое — «не найдено» */
+/** Прочитать одно своё; чужое - «не найдено» */
 export async function markRead(id: string, userId: string): Promise<void> {
   const result = await notifications().update({ id, user: { id: userId } }, { isRead: true });
   if (!result.affected) throw new HttpError(404, "Уведомление не найдено");
@@ -75,13 +75,13 @@ export async function markAllRead(userId: string): Promise<void> {
 }
 
 /**
- * Сообщение организатора всем участникам своего мероприятия (записанным и посетившим) — уведомлением на сайте.
- * Возвращает, скольким отправлено (без тех, кто отключил сообщения организаторов). Черновик — 409: участников у него нет.
+ * Сообщение организатора всем участникам своего мероприятия (записанным и посетившим) - уведомлением на сайте.
+ * Возвращает, скольким отправлено (без тех, кто отключил сообщения организаторов). Черновик - 409: участников у него нет.
  */
 export async function notifyParticipants(eventId: string, organizerId: string, message: string): Promise<{ sent: number }> {
   const event = await AppDataSource.getRepository(Event).findOne({ where: { id: eventId, organizer: { id: organizerId } } });
   if (!event) throw new HttpError(404, "Мероприятие не найдено");
-  if (event.status === EventStatus.DRAFT) throw new HttpError(409, "Черновик ещё не опубликован — участников нет");
+  if (event.status === EventStatus.DRAFT) throw new HttpError(409, "Черновик ещё не опубликован - участников нет");
 
   const participants = await AppDataSource.getRepository(EventRegistration).find({
     where: { event: { id: eventId }, status: In(OCCUPYING_STATUSES) },

@@ -1,6 +1,6 @@
 import type { NotificationType } from "./types";
 
-/** Разделы уведомлений — фильтры на странице «Уведомления» */
+/** Разделы уведомлений - фильтры на странице «Уведомления» */
 export type NotificationGroup = "messages" | "registrations" | "events" | "account";
 
 export const NOTIFICATION_GROUPS: { value: NotificationGroup; label: string; types: NotificationType[] }[] = [

@@ -6,7 +6,7 @@ import styles from "./SavedDialog.module.css";
 export interface SavedDialogProps {
   open: boolean;
   eventId?: string;
-  /** false — сохранять было нечего, изменений не было */
+  /** false - сохранять было нечего, изменений не было */
   changed: boolean;
   /** Скольким записавшимся ушло уведомление об изменениях */
   notified: number;
@@ -23,16 +23,16 @@ export function SavedDialog({ open, eventId, changed, notified, onClose }: Saved
           <h2 className={styles.title}>{changed ? "Событие изменено" : "Изменений нет"}</h2>
           <p className={styles.text}>
             {!changed
-              ? "Событие уже в актуальном виде — сохранять было нечего."
+              ? "Событие уже в актуальном виде - сохранять было нечего."
               : notified > 0
                 ? `Студенты уже видят новую версию. ${notified} ${plural(notified, ["записавшемуся", "записавшимся", "записавшимся"])} отправлено уведомление об изменениях.`
-                : "Студенты уже видят новую версию — на доске мероприятий и на странице события."}
+                : "Студенты уже видят новую версию - на доске мероприятий и на странице события."}
           </p>
           <div className={styles.actions}>
             <Button variant="outline" onClick={close}>
               Остаться в редакторе
             </Button>
-            {/* Фокус — на основном действии: Enter сразу открывает событие */}
+            {/* Фокус - на основном действии: Enter сразу открывает событие */}
             {eventId && (
               <ButtonLink to={eventPath(eventId)} autoFocus>
                 Перейти к событию

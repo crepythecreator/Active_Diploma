@@ -5,7 +5,7 @@ import { formatDayMonth, plural } from "@/shared/lib";
 import { Alert, ArrowUpRightIcon, Button, Skeleton } from "@/shared/ui";
 import styles from "./OrganizedEvents.module.css";
 
-/** Сколько проведённых видно в профиле; остальные — в «Моих событиях» */
+/** Сколько проведённых видно в профиле; остальные - в «Моих событиях» */
 const PREVIEW = 5;
 
 export interface OrganizedEventsProps {
@@ -21,7 +21,7 @@ function attendanceLine(e: OrganizerEventDto): string {
 
 /**
  * «Проведено тобой» в профиле организатора: завершённые мероприятия, новые сверху, с явкой
- * и кнопкой «Отчёт» — она открывает итоги (страница своего завершённого мероприятия).
+ * и кнопкой «Отчёт» - она открывает итоги (страница своего завершённого мероприятия).
  */
 export function OrganizedEvents({ className }: OrganizedEventsProps) {
   const { data = [], isLoading, isError, refetch } = useGetMyEventsQuery("COMPLETED");
@@ -66,7 +66,7 @@ export function OrganizedEvents({ className }: OrganizedEventsProps) {
           <ul className={styles.list}>
             {shown.map((e) => (
               <li key={e.id} className={styles.row}>
-                <span className={styles.date}>{e.startsAt ? formatDayMonth(e.startsAt) : "—"}</span>
+                <span className={styles.date}>{e.startsAt ? formatDayMonth(e.startsAt) : "-"}</span>
                 <div className={styles.body}>
                   <span className={styles.name}>{e.title}</span>
                   <span className={styles.meta}>

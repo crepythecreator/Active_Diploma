@@ -15,7 +15,7 @@ export interface ProgramItemDraft {
 export interface ProgramItemEditorProps {
   /** Номер пункта в заголовке: «Новый пункт · 4» */
   number: number;
-  /** Редактируемый пункт; нет — добавляем новый */
+  /** Редактируемый пункт; нет - добавляем новый */
   item?: ProgramItemForm;
   /** Начальные значения нового пункта (время продолжает предыдущий пункт) */
   defaults: ProgramItemDraft;
@@ -82,14 +82,14 @@ export function ProgramItemEditor({ number, item, defaults, window, onSubmit, on
           id="program-start"
           label="Начало"
           required
-          placeholder="—"
+          placeholder="-"
           options={asOptions(timeOptions(from, to, 5, draft.start || undefined))}
           error={errors.start}
           value={draft.start}
           onChange={(e) => {
             const start = e.target.value;
             set("start", start);
-            // Окончание раньше нового начала — сдвигаем на 20 минут вперёд, в пределах события
+            // Окончание раньше нового начала - сдвигаем на 20 минут вперёд, в пределах события
             if (start && (!draft.end || draft.end <= start)) {
               set("end", fromMinutes(Math.min(toMinutes(start) + 20, toMinutes(to))));
             }
@@ -99,7 +99,7 @@ export function ProgramItemEditor({ number, item, defaults, window, onSubmit, on
           id="program-end"
           label="Окончание"
           required
-          placeholder="—"
+          placeholder="-"
           options={asOptions(timeOptions(endFrom, to, 5, draft.end || undefined))}
           error={errors.end}
           value={draft.end}
@@ -113,7 +113,7 @@ export function ProgramItemEditor({ number, item, defaults, window, onSubmit, on
         required
         maxLength={PROGRAM_TITLE_MAX}
         placeholder="Например, «Знакомство и разогрев»"
-        hint={`Что будет происходить — до ${PROGRAM_TITLE_MAX} символов`}
+        hint={`Что будет происходить - до ${PROGRAM_TITLE_MAX} символов`}
         error={errors.title}
         value={draft.title}
         onChange={(e) => set("title", e.target.value)}

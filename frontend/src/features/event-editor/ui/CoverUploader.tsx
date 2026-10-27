@@ -12,7 +12,7 @@ export interface CoverUploaderProps {
   onChange: (url: string) => void;
 }
 
-/** Загрузка своей обложки: выбор файла, проверка типа и размера до отправки, «Убрать» — вернуть «билет» */
+/** Загрузка своей обложки: выбор файла, проверка типа и размера до отправки, «Убрать» - вернуть «билет» */
 export function CoverUploader({ coverUrl, onChange }: CoverUploaderProps) {
   const input = useRef<HTMLInputElement>(null);
   const [upload, { isLoading }] = useUploadCoverMutation();
@@ -40,7 +40,7 @@ export function CoverUploader({ coverUrl, onChange }: CoverUploaderProps) {
         hidden
         onChange={(e) => {
           void pick(e.target.files?.[0]);
-          e.target.value = ""; // тот же файл ещё раз — снова onChange
+          e.target.value = ""; // тот же файл ещё раз - снова onChange
         }}
       />
       <Button variant="outline" fullWidth rightIcon={<ArrowUpIcon />} disabled={isLoading} onClick={() => input.current?.click()}>
@@ -55,7 +55,7 @@ export function CoverUploader({ coverUrl, onChange }: CoverUploaderProps) {
       )}
       {coverUrl && !isLoading && (
         <button type="button" className={styles.removeCover} onClick={() => onChange("")}>
-          Убрать обложку — показывать «билет»
+          Убрать обложку - показывать «билет»
         </button>
       )}
     </div>

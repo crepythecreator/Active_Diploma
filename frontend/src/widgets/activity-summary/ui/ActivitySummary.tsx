@@ -10,7 +10,7 @@ export interface ActivitySummaryProps {
   /** Часы участия по посещённым мероприятиям (считает сервер) */
   helpHours: number;
   points: number;
-  /** Следующий уровень (StudentProfile.nextLevel); null — достигнут максимальный */
+  /** Следующий уровень (StudentProfile.nextLevel); null - достигнут максимальный */
   nextLevel: ActivistLevel | null;
   /** Подпись внизу */
   caption?: string;
@@ -43,10 +43,10 @@ export function ActivitySummary({
   ];
 
   const hint = !nextLevel
-    ? "Это максимальный уровень — спасибо, что делаешь университет живым."
+    ? "Это максимальный уровень - спасибо, что делаешь университет живым."
     : !started
-      ? "Запишись на первое мероприятие — баллы начислят после подтверждения участия."
-      : `Ещё ${formatNumber(left)} ${plural(left, ["балл", "балла", "баллов"])} — и новый уровень. Участвуй, помогай и пробуй новое.`;
+      ? "Запишись на первое мероприятие - баллы начислят после подтверждения участия."
+      : `Ещё ${formatNumber(left)} ${plural(left, ["балл", "балла", "баллов"])} - и новый уровень. Участвуй, помогай и пробуй новое.`;
 
   return (
     <Card className={[styles.root, className].filter(Boolean).join(" ")}>

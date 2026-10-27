@@ -7,7 +7,7 @@ export interface ChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>,
   children: ReactNode;
 }
 
-/** Фильтр-«таблетка» высотой 36px; выбранный — синий */
+/** Фильтр-«таблетка» высотой 36px; выбранный - синий */
 export function Chip({ selected = false, className, type = "button", children, ...rest }: ChipProps) {
   return (
     <button

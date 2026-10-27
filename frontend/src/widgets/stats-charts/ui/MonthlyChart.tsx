@@ -19,14 +19,14 @@ const MONTHS_FULL = [
   "Декабрь",
 ];
 
-/** Шаг делений оси: 1, 2, 5, 10, 20, 50… — около четырёх делений */
+/** Шаг делений оси: 1, 2, 5, 10, 20, 50… - около четырёх делений */
 function niceStep(max: number): number {
   const raw = Math.max(1, max / 4);
   const power = 10 ** Math.floor(Math.log10(raw));
   return ([1, 2, 5, 10].find((m) => m * power >= raw) ?? 10) * power;
 }
 
-/** Все месяцы от первого до последнего, без пропусков (пустые — нулями) */
+/** Все месяцы от первого до последнего, без пропусков (пустые - нулями) */
 function fillMonths(rows: StatsOverview["byMonth"]): StatsOverview["byMonth"] {
   if (rows.length === 0) return [];
   const byKey = new Map(rows.map((r) => [r.month, r]));
@@ -55,8 +55,8 @@ const label = (key: string) => {
 };
 
 /**
- * «По месяцам»: пары столбиков — записались (серый) и пришли (синий); наведение или касание — подробности месяца.
- * Ниже — таблица для скринридеров.
+ * «По месяцам»: пары столбиков - записались (серый) и пришли (синий); наведение или касание - подробности месяца.
+ * Ниже - таблица для скринридеров.
  */
 export function MonthlyChart({ rows }: { rows: StatsOverview["byMonth"] }) {
   const [hover, setHover] = useState<number | null>(null);
@@ -130,7 +130,7 @@ export function MonthlyChart({ rows }: { rows: StatsOverview["byMonth"] }) {
         </div>
       )}
 
-      {/* Таблица не сжимается до 1px — прячем обёрткой, иначе она расширяет страницу на телефоне */}
+      {/* Таблица не сжимается до 1px - прячем обёрткой, иначе она расширяет страницу на телефоне */}
       <div className="visually-hidden">
         <table>
           <caption>Мероприятия по месяцам</caption>

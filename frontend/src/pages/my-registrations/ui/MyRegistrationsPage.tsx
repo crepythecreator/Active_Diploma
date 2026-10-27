@@ -16,7 +16,7 @@ const upcomingOf = (registrations: RegistrationDto[], now: Date): UpcomingRegist
 
 /**
  * «Мои записи»: предстоящие мероприятия с отменой и история участия по семестрам.
- * ПК (>1280px): история слева, «Ты в списке» справа; уже — сначала записи, потом история.
+ * ПК (>1280px): история слева, «Ты в списке» справа; уже - сначала записи, потом история.
  */
 export function MyRegistrationsPage() {
   const registrations = useGetMyRegistrationsQuery();
@@ -27,7 +27,7 @@ export function MyRegistrationsPage() {
     <PageTitle
       eyebrow={`Личный кабинет / ${season.name} ${season.year}`}
       title="Мои записи"
-      description="Предстоящие мероприятия и история участия — подтверждённое попадает в пропуск."
+      description="Предстоящие мероприятия и история участия - подтверждённое попадает в пропуск."
     />
   );
 
@@ -56,7 +56,7 @@ export function MyRegistrationsPage() {
 
   const now = new Date();
   const all = registrations.data ?? [];
-  // История — только начавшиеся; будущие записи — в «Ты в списке»
+  // История - только начавшиеся; будущие записи - в «Ты в списке»
   const past = all
     .filter((r) => new Date(r.event.startsAt) <= now)
     .map(toParticipationItem)
@@ -76,7 +76,7 @@ export function MyRegistrationsPage() {
         />
         <ParticipationOverview className={styles.history} items={past} now={now} />
         <p className={styles.support}>
-          Не хватает события в истории? <a href={SUPPORT_URL}>Напиши в студсовет</a> — поможем подтвердить участие.
+          Не хватает события в истории? <a href={SUPPORT_URL}>Напиши в студсовет</a> - поможем подтвердить участие.
         </p>
       </div>
     </div>

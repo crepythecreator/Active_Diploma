@@ -2,8 +2,8 @@ import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { Link, type LinkProps } from "react-router-dom";
 import styles from "./Button.module.css";
 
-// primary — синяя заливка, outline — прозрачная с обводкой,
-// white — белая заливка с обводкой, ghost — полностью прозрачная, text — синий текст без полей («Сохранить черновик»)
+// primary - синяя заливка, outline - прозрачная с обводкой,
+// white - белая заливка с обводкой, ghost - полностью прозрачная, text - синий текст без полей («Сохранить черновик»)
 export type ButtonVariant = "primary" | "outline" | "white" | "ghost" | "text";
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

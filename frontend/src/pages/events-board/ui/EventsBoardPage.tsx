@@ -23,12 +23,12 @@ export function EventsBoardPage() {
   const dispatch = useAppDispatch();
   const filters = useAppSelector(selectEventsFilters);
 
-  // Месяц хранится в фильтрах как dateFrom/dateTo; по умолчанию — текущий
+  // Месяц хранится в фильтрах как dateFrom/dateTo; по умолчанию - текущий
   const month = filters.dateFrom ? toMonthKey(new Date(filters.dateFrom)) : MONTHS[0].value;
   const range = monthRange(month);
 
-  // С сервера — только события месяца (один запрос на месяц, дальше кэш);
-  // категории для чипов, поиск и сортировка — по уже полученным карточкам, без запросов
+  // С сервера - только события месяца (один запрос на месяц, дальше кэш);
+  // категории для чипов, поиск и сортировка - по уже полученным карточкам, без запросов
   const monthEvents = useGetEventsQuery(range);
   const categories = categoriesOf(monthEvents.data ?? []);
   const sort = filters.sort ?? "date_asc";
@@ -47,7 +47,7 @@ export function EventsBoardPage() {
         onQueryChange={(q) => dispatch(filtersChanged({ q: q || undefined }))}
         month={month}
         months={MONTHS}
-        // В другом месяце выбранной категории может не быть — сбрасываем её
+        // В другом месяце выбранной категории может не быть - сбрасываем её
         onMonthChange={(m) => dispatch(filtersChanged({ ...monthRange(m), categoryId: undefined }))}
         categories={categories}
         categoryId={filters.categoryId ?? ALL_CATEGORIES}

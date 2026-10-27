@@ -7,7 +7,7 @@ export const SESSION_COOKIE = "rgup_session";
 
 const UNIT_SECONDS: Record<string, number> = { s: 1, m: 60, h: 3600, d: 86400 };
 
-/** «7d» → 604800; число без единицы — секунды */
+/** «7d» → 604800; число без единицы - секунды */
 function toSeconds(value: string): number {
   const [, amount, unit = "s"] = value.match(/^(\d+)([smhd]?)$/) ?? [];
   return Number(amount) * UNIT_SECONDS[unit];
@@ -31,7 +31,7 @@ export function verifySession(token: string): string | null {
 }
 
 // sameSite=lax: cookie не уходит с чужих сайтов в POST-запросах (защита от CSRF);
-// фронт и API на одном домене (dev — прокси Vite, прод — nginx)
+// фронт и API на одном домене (dev - прокси Vite, прод - nginx)
 const baseCookie: CookieOptions = { httpOnly: true, secure: env.COOKIE_SECURE, sameSite: "lax", path: "/" };
 
 export const sessionCookieOptions: CookieOptions = { ...baseCookie, maxAge: SESSION_TTL_SECONDS * 1000 };

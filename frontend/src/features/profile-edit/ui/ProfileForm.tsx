@@ -18,8 +18,8 @@ export interface ProfileFormProps {
 }
 
 /**
- * Личные данные: имя и фамилия; студенту — курс и группа, организатору — подразделение.
- * Email и логин только показываются — их не меняют. «Сохранить» активна, когда есть изменения.
+ * Личные данные: имя и фамилия; студенту - курс и группа, организатору - подразделение.
+ * Email и логин только показываются - их не меняют. «Сохранить» активна, когда есть изменения.
  */
 export function ProfileForm({ profile }: ProfileFormProps) {
   const [update, { isLoading }] = useUpdateProfileMutation();
@@ -47,7 +47,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
     if (Object.keys(validateProfile(values, profile)).length > 0) return;
     try {
       const next = await update(toProfileUpdate(values, profile)).unwrap();
-      // Сервер мог обрезать пробелы — показываем сохранённое
+      // Сервер мог обрезать пробелы - показываем сохранённое
       setValues(profileValues(next));
       setAttempted(false);
       setSaved(true);

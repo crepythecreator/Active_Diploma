@@ -20,7 +20,7 @@ export enum NotificationType {
   ORGANIZER_MESSAGE = "ORGANIZER_MESSAGE", // сообщение организатора всем участникам мероприятия
 }
 
-// Уведомления только внутри сайта (email/push — не нужны на этом этапе)
+// Уведомления только внутри сайта (email/push - не нужны на этом этапе)
 @Entity("notifications")
 @Index(["user", "isRead"]) // счётчик непрочитанных в колокольчике
 export class Notification {

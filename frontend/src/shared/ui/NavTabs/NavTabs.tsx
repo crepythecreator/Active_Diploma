@@ -8,7 +8,7 @@ export interface NavTabsProps {
   height?: number | string;
   /** Пункты делят ширину поровну (мобильная шапка) */
   stretch?: boolean;
-  /** Пунктирная линия снизу; в шапке выключается — там своя граница */
+  /** Пунктирная линия снизу; в шапке выключается - там своя граница */
   bordered?: boolean;
   /** На сколько px подчёркивание выступает за текст с каждой стороны */
   underlineExtend?: number;
@@ -96,7 +96,7 @@ export interface NavTabProps extends Omit<NavLinkProps, "className" | "children"
   children: string;
 }
 
-/** Пункт навигации на NavLink: активный — синий и жирный; подчёркивание рисует NavTabs */
+/** Пункт навигации на NavLink: активный - синий и жирный; подчёркивание рисует NavTabs */
 export function NavTab({ children, ...rest }: NavTabProps) {
   return (
     <NavLink {...rest} className={({ isActive }) => [styles.tab, isActive && styles.active].filter(Boolean).join(" ")}>

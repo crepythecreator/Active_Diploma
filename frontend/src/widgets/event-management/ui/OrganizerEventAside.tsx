@@ -13,7 +13,7 @@ export interface OrganizerEventAsideProps {
 
 /**
  * Правая колонка страницы своего события: управление, регистрация, посещаемость, участники и действия со списком.
- * У черновика — только управление (записи ещё нет).
+ * У черновика - только управление (записи ещё нет).
  */
 export function OrganizerEventAside({ event }: OrganizerEventAsideProps) {
   const published = event.status !== "DRAFT";

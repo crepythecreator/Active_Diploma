@@ -9,9 +9,9 @@ export const profileApi = baseApi.injectEndpoints({
     }),
     updateProfile: build.mutation<Profile, ProfileUpdate>({
       query: (data) => ({ url: "/profile", method: "PATCH", data }),
-      // Имя в шапке берётся из сессии (/auth/me) — обновляем и её
+      // Имя в шапке берётся из сессии (/auth/me) - обновляем и её
       invalidatesTags: ["Session"],
-      // Ответ сервера сразу кладём в кэш — без повторного GET
+      // Ответ сервера сразу кладём в кэш - без повторного GET
       async onQueryStarted(_, { dispatch, queryFulfilled }) {
         const { data } = await queryFulfilled;
         dispatch(profileApi.util.upsertQueryData("getProfile", undefined, data));

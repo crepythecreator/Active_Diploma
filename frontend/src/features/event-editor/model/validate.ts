@@ -1,7 +1,7 @@
 import { eventWindow, joinLocal, type EventForm, type EventWindow } from "./form";
 import { EVENT_EDITOR_STEPS, type EventEditorStepKey } from "./steps";
 
-/** Ошибки по полям; ключи — как в API («startsAt», «program.0.title»), чтобы ошибки сервера ложились туда же */
+/** Ошибки по полям; ключи - как в API («startsAt», «program.0.title»), чтобы ошибки сервера ложились туда же */
 export type EventFormErrors = Partial<Record<string, string>>;
 
 export const TITLE_MAX = 80;
@@ -12,12 +12,12 @@ function basics(form: EventForm): EventFormErrors {
   const errors: EventFormErrors = {};
   const title = form.title.trim();
   if (!title) errors.title = "Введите название";
-  else if (title.length < 3) errors.title = "Название — от 3 символов";
-  else if (title.length > TITLE_MAX) errors.title = `Название — до ${TITLE_MAX} символов`;
+  else if (title.length < 3) errors.title = "Название - от 3 символов";
+  else if (title.length > TITLE_MAX) errors.title = `Название - до ${TITLE_MAX} символов`;
 
   const description = form.description.trim();
   if (!description) errors.description = "Добавьте описание";
-  else if (description.length < DESCRIPTION_MIN) errors.description = "Хотя бы пару предложений — от 20 символов";
+  else if (description.length < DESCRIPTION_MIN) errors.description = "Хотя бы пару предложений - от 20 символов";
 
   if (!form.categoryId) errors.categoryId = "Выберите категорию";
   return errors;
@@ -41,7 +41,7 @@ function when(form: EventForm): EventFormErrors {
   return errors;
 }
 
-/** Пункт программы (поля start, end, title) — для формы пункта и для проверки всего шага */
+/** Пункт программы (поля start, end, title) - для формы пункта и для проверки всего шага */
 export function validateProgramItem(
   item: { start: string; end: string; title: string },
   window: EventWindow | null,
@@ -59,7 +59,7 @@ export function validateProgramItem(
   return errors;
 }
 
-/** Шаг необязательный: пустая программа — можно дальше; добавленные пункты должны быть корректны */
+/** Шаг необязательный: пустая программа - можно дальше; добавленные пункты должны быть корректны */
 function schedule(form: EventForm): EventFormErrors {
   const errors: EventFormErrors = {};
   const window = eventWindow(form);
@@ -101,11 +101,11 @@ const VALIDATORS: Record<EventEditorStepKey, (form: EventForm) => EventFormError
   design: () => ({}),
 };
 
-/** Проверка одного шага — перед «Далее» */
+/** Проверка одного шага - перед «Далее» */
 export const validateStep = (step: number, form: EventForm): EventFormErrors =>
   VALIDATORS[EVENT_EDITOR_STEPS[step].key](form);
 
-/** Минимум для сохранения черновика — как требует POST /events: название и категория */
+/** Минимум для сохранения черновика - как требует POST /events: название и категория */
 export function validateDraft(form: EventForm): EventFormErrors {
   const { title, categoryId } = basics(form);
   return Object.fromEntries(Object.entries({ title, categoryId }).filter(([, v]) => v));

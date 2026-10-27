@@ -3,8 +3,8 @@ import { StatusLabel, type StatusKind } from "@/shared/ui";
 import type { ParticipationItem, RegistrationStatus } from "../../model/types";
 import styles from "./ParticipationRow.module.css";
 
-// ATTENDED — посещение подтверждено организатором; REGISTERED — ждёт отметки;
-// MISSED (организатор отметил отсутствие) и CANCELED — участие не подтверждено
+// ATTENDED - посещение подтверждено организатором; REGISTERED - ждёт отметки;
+// MISSED (организатор отметил отсутствие) и CANCELED - участие не подтверждено
 const STATUS: Record<RegistrationStatus, StatusKind> = {
   ATTENDED: "confirmed",
   REGISTERED: "pending",
@@ -18,7 +18,7 @@ export interface ParticipationRowProps {
 
 /**
  * Строка истории участия. Раскладка зависит от ширины самой строки (container query):
- * широкая — колонки «дата | мероприятие | участие», узкая — карточка как на телефоне.
+ * широкая - колонки «дата | мероприятие | участие», узкая - карточка как на телефоне.
  */
 export function ParticipationRow({ item }: ParticipationRowProps) {
   const meta = [item.role, item.place].filter(Boolean).join(" · ");

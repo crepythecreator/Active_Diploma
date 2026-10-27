@@ -5,7 +5,7 @@ import { clearSessionCookieOptions, SESSION_COOKIE, sessionCookieOptions, signSe
 
 const startSession = (res: Response, userId: string) => res.cookie(SESSION_COOKIE, signSession(userId), sessionCookieOptions);
 
-/** POST /auth/register — создаёт студента и сразу входит */
+/** POST /auth/register - создаёт студента и сразу входит */
 export async function register(req: Request, res: Response) {
   const user = await authService.register(req.body);
   startSession(res, user.id);
@@ -19,7 +19,7 @@ export async function login(req: Request, res: Response) {
   res.json(user);
 }
 
-/** POST /auth/logout — работает и без сессии */
+/** POST /auth/logout - работает и без сессии */
 export function logout(_req: Request, res: Response) {
   res.clearCookie(SESSION_COOKIE, clearSessionCookieOptions);
   res.status(204).end();

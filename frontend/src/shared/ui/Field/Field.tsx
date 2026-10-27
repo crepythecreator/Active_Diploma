@@ -21,7 +21,7 @@ interface FieldOwnProps {
 }
 
 interface FieldProps extends FieldOwnProps {
-  /** id поля — связывает подпись, подсказку и ошибку с полем */
+  /** id поля - связывает подпись, подсказку и ошибку с полем */
   id: string;
   children: ReactElement;
 }
@@ -71,7 +71,7 @@ function useFieldIds(id: string | undefined, hint: ReactNode, error: ReactNode) 
 
 // ---------- Input ----------
 
-/** md — 48px (формы), lg — 52px (поиск и фильтры каталога) */
+/** md - 48px (формы), lg - 52px (поиск и фильтры каталога) */
 export type FieldSize = "md" | "lg";
 
 export interface InputProps extends FieldOwnProps, Omit<ComponentProps<"input">, "className" | "size"> {

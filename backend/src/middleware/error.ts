@@ -1,8 +1,8 @@
 import type { ErrorRequestHandler, RequestHandler } from "express";
 
 /**
- * Ошибка с HTTP-статусом. Ответ: { message, errors?: { поле: текст } } —
- * фронт показывает errors под полями формы (getFieldErrors), message — общим текстом.
+ * Ошибка с HTTP-статусом. Ответ: { message, errors?: { поле: текст } } -
+ * фронт показывает errors под полями формы (getFieldErrors), message - общим текстом.
  */
 export class HttpError extends Error {
   constructor(
@@ -19,7 +19,7 @@ export const notFound: RequestHandler = (_req, res) => {
   res.status(404).json({ message: "Не найдено" });
 };
 
-/** Последний обработчик: известные ошибки — их статус, остальное — 500 без подробностей наружу */
+/** Последний обработчик: известные ошибки - их статус, остальное - 500 без подробностей наружу */
 export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   if (err instanceof HttpError) {
     res.status(err.status).json({ message: err.message, ...(err.errors && { errors: err.errors }) });

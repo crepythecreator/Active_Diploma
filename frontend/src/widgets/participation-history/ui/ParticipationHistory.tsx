@@ -6,7 +6,7 @@ import styles from "./ParticipationHistory.module.css";
 export interface ParticipationHistoryProps {
   /** Загруженные записи (могут быть все или только первая порция) */
   items: ParticipationItem[];
-  /** Всего записей у студента; по умолчанию — items.length */
+  /** Всего записей у студента; по умолчанию - items.length */
   total?: number;
   /** Сколько строк видно в свёрнутом виде */
   collapsedCount?: number;
@@ -14,7 +14,7 @@ export interface ParticipationHistoryProps {
   onExpand?: () => void;
   /** Начальное состояние */
   defaultExpanded?: boolean;
-  /** Максимальная высота развёрнутого списка, px; дальше — прокрутка внутри карточки */
+  /** Максимальная высота развёрнутого списка, px; дальше - прокрутка внутри карточки */
   maxListHeight?: number;
   /** Текст, когда записей нет */
   emptyText?: string;
@@ -78,7 +78,7 @@ export function ParticipationHistory({
       viewportRef.current?.scrollTo({ top: 0 });
       setAtEnd(false);
       setExpanded(false);
-      // Если начало блока ушло за верх экрана — вернуть его в поле зрения
+      // Если начало блока ушло за верх экрана - вернуть его в поле зрения
       const top = rootRef.current?.getBoundingClientRect().top ?? 0;
       if (top < 0) rootRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
       return;

@@ -7,7 +7,7 @@ import { plural } from "@/shared/lib";
 import { Alert, ArrowLeftIcon, Avatar, Button, Skeleton } from "@/shared/ui";
 import styles from "./AdminStats.module.css";
 
-/** Студенты одной группы: записи, пришли, не пришли, явка (за период), баллы (всего); студент — карточка */
+/** Студенты одной группы: записи, пришли, не пришли, явка (за период), баллы (всего); студент - карточка */
 export function AdminGroupPage() {
   const { group = "" } = useParams();
   const { range, search } = useStatsPeriod();
@@ -26,7 +26,7 @@ export function AdminGroupPage() {
     <div className={styles.page}>
       <AdminHeader
         title={`Группа ${group}`}
-        description={`${data.length} ${plural(data.length, ["студент", "студента", "студентов"])}. Больше пришедших — выше.`}
+        description={`${data.length} ${plural(data.length, ["студент", "студента", "студентов"])}. Больше пришедших - выше.`}
         withPeriod
         back={
           <Link to={{ pathname: ROUTES.adminGroups, search }} className={styles.back}>

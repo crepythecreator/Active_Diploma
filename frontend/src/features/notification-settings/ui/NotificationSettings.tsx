@@ -5,7 +5,7 @@ import { getErrorMessage } from "@/shared/api";
 import { Alert, Switch } from "@/shared/ui";
 import styles from "./NotificationSettings.module.css";
 
-/** Пояснения к разделам; названия — как фильтры на странице «Уведомления» */
+/** Пояснения к разделам; названия - как фильтры на странице «Уведомления» */
 const TOPIC_DESCRIPTION: Record<NotificationTopic, string> = {
   messages: "Напоминания и новости от организаторов мероприятий, на которые вы записаны",
   registrations: "Подтверждение записи и отметка посещения с начисленными баллами",
@@ -20,7 +20,7 @@ export interface NotificationSettingsProps {
 
 /**
  * Разделы уведомлений на сайте: переключатель сохраняется сразу (до ответа сервера показывает новое
- * положение, при ошибке — возвращает). Отключённые уведомления сервер не создаёт. Уведомления об аккаунте — всегда.
+ * положение, при ошибке - возвращает). Отключённые уведомления сервер не создаёт. Уведомления об аккаунте - всегда.
  */
 export function NotificationSettings({ profile }: NotificationSettingsProps) {
   const [update] = useUpdateProfileMutation();
@@ -56,11 +56,11 @@ export function NotificationSettings({ profile }: NotificationSettingsProps) {
           </li>
         ))}
         <li className={styles.item}>
-          <Switch label={labelOf("account")} description="Выдача и снятие прав — приходят всегда" checked disabled onChange={() => {}} />
+          <Switch label={labelOf("account")} description="Выдача и снятие прав - приходят всегда" checked disabled onChange={() => {}} />
         </li>
       </ul>
       {error && <Alert>{error}</Alert>}
-      <p className={styles.note}>Уведомления приходят только на сайте — в колокольчик в шапке.</p>
+      <p className={styles.note}>Уведомления приходят только на сайте - в колокольчик в шапке.</p>
     </div>
   );
 }

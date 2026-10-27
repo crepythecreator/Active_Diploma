@@ -5,7 +5,7 @@ import styles from "./EventProgram.module.css";
 
 export interface EventProgramProps {
   items: EventProgramItem[];
-  /** Перестановка (страница организатора): пропсы ручки и ref пункта — из useDragReorder */
+  /** Перестановка (страница организатора): пропсы ручки и ref пункта - из useDragReorder */
   handleProps?: (index: number) => HTMLAttributes<HTMLButtonElement>;
   itemRef?: (index: number) => Ref<HTMLLIElement>;
   /** Какой пункт сейчас тянут */
@@ -13,8 +13,8 @@ export interface EventProgramProps {
 }
 
 /**
- * Программа: время слева (на узком — над пунктом), название, пояснение и ведущий; у организатора — ручка справа.
- * Узкая раскладка — по контейнеру event-details (страница и модалка события).
+ * Программа: время слева (на узком - над пунктом), название, пояснение и ведущий; у организатора - ручка справа.
+ * Узкая раскладка - по контейнеру event-details (страница и модалка события).
  */
 export function EventProgram({ items, handleProps, itemRef, dragging }: EventProgramProps) {
   return (

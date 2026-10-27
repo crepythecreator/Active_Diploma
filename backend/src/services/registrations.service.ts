@@ -26,7 +26,7 @@ export interface MyRegistrationDto {
 
 /**
  * Свои записи: посещённые и предстоящие/ожидающие отметки, новые мероприятия сверху.
- * Отменённые не показываем — студент сам отказался, в истории участия им не место.
+ * Отменённые не показываем - студент сам отказался, в истории участия им не место.
  */
 export async function listMine(userId: string): Promise<MyRegistrationDto[]> {
   const rows = await AppDataSource.getRepository(EventRegistration).find({
@@ -62,7 +62,7 @@ const OCCUPYING = OCCUPYING_STATUSES;
 
 /**
  * Мероприятие под блокировкой строки (SELECT … FOR UPDATE): записи на одно мероприятие идут по очереди,
- * поэтому двое не займут последнее место одновременно. Черновик чужого — как будто его нет.
+ * поэтому двое не займут последнее место одновременно. Черновик чужого - как будто его нет.
  */
 async function lockEvent(manager: EntityManager, eventId: string, userId: string): Promise<Event> {
   const event = await manager
@@ -122,14 +122,14 @@ export async function register(eventId: string, userId: string): Promise<void> {
   });
 }
 
-/** Отмена записи — только до начала мероприятия и пока посещение не отмечено */
+/** Отмена записи - только до начала мероприятия и пока посещение не отмечено */
 export async function cancel(eventId: string, userId: string): Promise<void> {
   await AppDataSource.transaction(async (manager) => {
     const event = await lockEvent(manager, eventId, userId);
     const existing = await findOwn(manager, eventId, userId);
     if (!existing || existing.status === RegistrationStatus.CANCELED) throw new HttpError(409, "Вы не записаны на это мероприятие");
-    if (existing.status !== RegistrationStatus.REGISTERED) throw new HttpError(409, "Посещение уже отмечено — отменить нельзя");
-    if (!event.startsAt || event.startsAt <= new Date()) throw new HttpError(409, "Мероприятие уже началось — отменить запись нельзя");
+    if (existing.status !== RegistrationStatus.REGISTERED) throw new HttpError(409, "Посещение уже отмечено - отменить нельзя");
+    if (!event.startsAt || event.startsAt <= new Date()) throw new HttpError(409, "Мероприятие уже началось - отменить запись нельзя");
 
     existing.status = RegistrationStatus.CANCELED;
     await manager.save(existing);
@@ -164,7 +164,7 @@ const toParticipant = (r: EventRegistration): ParticipantDto => ({
   registeredAt: r.createdAt,
 });
 
-/** Своё мероприятие организатора; чужое и несуществующее — «не найдено» */
+/** Своё мероприятие организатора; чужое и несуществующее - «не найдено» */
 async function ownEvent(manager: EntityManager, eventId: string, organizerId: string): Promise<Event> {
   const event = await manager.findOne(Event, { where: { id: eventId, organizer: { id: organizerId } } });
   if (!event) throw new HttpError(404, "Мероприятие не найдено");
@@ -192,8 +192,8 @@ function assertAttendanceOpen(event: Event): void {
 
 /**
  * Ставит статус посещения нескольким участникам в транзакции: пришёл (ATTENDED), не пришёл (MISSED) или
- * без отметки (REGISTERED). Переход в ATTENDED начисляет Event.points, уход из ATTENDED — снимает (не ниже 0). Строки записей блокируются — повторное нажатие не начислит дважды;
- * у кого статус уже такой — ничего не меняется. Не записан (или отменил) хоть один — 404, ничего не сохраняется.
+ * без отметки (REGISTERED). Переход в ATTENDED начисляет Event.points, уход из ATTENDED - снимает (не ниже 0). Строки записей блокируются - повторное нажатие не начислит дважды;
+ * у кого статус уже такой - ничего не меняется. Не записан (или отменил) хоть один - 404, ничего не сохраняется.
  */
 async function applyAttendance(
   manager: EntityManager,
@@ -213,7 +213,7 @@ async function applyAttendance(
 
   const changed = rows.filter((r) => r.status !== status);
   if (changed.length > 0) {
-    // Баллы меняются только у тех, кто попадает в ATTENDED или уходит из него (MISSED ↔ REGISTERED — без баллов)
+    // Баллы меняются только у тех, кто попадает в ATTENDED или уходит из него (MISSED ↔ REGISTERED - без баллов)
     const delta = status === RegistrationStatus.ATTENDED ? event.points : -event.points;
     const pointsIds = changed
       .filter((r) => (r.status === RegistrationStatus.ATTENDED) !== (status === RegistrationStatus.ATTENDED))
@@ -241,7 +241,7 @@ async function applyAttendance(
 
 /**
  * Отметка посещения одного участника: пришёл (начисляет баллы), не пришёл или снять отметку
- * (исправление ошибки организатора — баллы возвращаются). Открыта за 10 минут до начала и позже, в том числе после завершения.
+ * (исправление ошибки организатора - баллы возвращаются). Открыта за 10 минут до начала и позже, в том числе после завершения.
  */
 export async function setAttendance(
   eventId: string,
@@ -257,7 +257,7 @@ export async function setAttendance(
   });
 }
 
-/** Массовая отметка («Отметить всех», выбранных) — те же правила, что у одной, одной транзакцией */
+/** Массовая отметка («Отметить всех», выбранных) - те же правила, что у одной, одной транзакцией */
 export async function setAttendanceMany(
   eventId: string,
   userIds: string[],

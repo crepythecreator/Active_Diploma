@@ -8,7 +8,7 @@ export interface FormCardProps {
   children: ReactNode;
   /** Строка под формой, например «Нет аккаунта? Зарегистрироваться» */
   footer?: ReactNode;
-  /** Ширина карточки: sm — 440px (вход), md — 560px (регистрация) */
+  /** Ширина карточки: sm - 440px (вход), md - 560px (регистрация) */
   size?: "sm" | "md";
   className?: string;
 }

@@ -11,7 +11,7 @@ const FORMAT_OPTIONS: { value: EventFormat; label: string }[] = [
   { value: "HYBRID", label: "Очно и онлайн" },
 ];
 
-/** Событие по умолчанию — 2 часа; конец не позже 23:55 */
+/** Событие по умолчанию - 2 часа; конец не позже 23:55 */
 const DEFAULT_DURATION = 120;
 const LAST_TIME = toMinutes("23:55");
 
@@ -24,10 +24,10 @@ const asOptions = (times: string[]) => times.map((t) => ({ value: t, label: t })
 
 /**
  * Шаг 2 «Когда и где»: дата, начало и окончание (в один день), формат участия, место и как найти,
- * для онлайна — ссылка. Время — выпадающими списками с шагом 15 минут.
+ * для онлайна - ссылка. Время - выпадающими списками с шагом 15 минут.
  */
 export function WhenStep({ form, errors, setField }: EditorStepProps) {
-  // Подсказки места — где организатор уже проводил события
+  // Подсказки места - где организатор уже проводил события
   const { data: myEvents = [] } = useGetMyEventsQuery();
   const knownPlaces = [...new Set(myEvents.map((e) => e.location).filter((l): l is string => Boolean(l)))];
 
@@ -35,7 +35,7 @@ export function WhenStep({ form, errors, setField }: EditorStepProps) {
   const online = form.format !== "OFFLINE";
 
   // Новое начало: длительность сохраняется (или 2 часа, если окончания ещё нет)
-  // Срок записи после нового начала теряет смысл — возвращаем «до начала»
+  // Срок записи после нового начала теряет смысл - возвращаем «до начала»
   const resetLateDeadline = (date: string, time: string) => {
     const startsAt = joinLocal(date, time);
     if (form.registrationDeadline && startsAt && form.registrationDeadline > startsAt) setField("registrationDeadline", "");
@@ -77,7 +77,7 @@ export function WhenStep({ form, errors, setField }: EditorStepProps) {
           id="event-start"
           label="Начало"
           required
-          placeholder="—"
+          placeholder="-"
           options={asOptions(timeOptions("06:00", "23:45", 15, form.startTime || undefined))}
           error={errors.startsAt && form.startDate ? errors.startsAt : undefined}
           hint={form.program.length > 0 ? "Расписание сдвинется вместе с началом" : undefined}
@@ -88,7 +88,7 @@ export function WhenStep({ form, errors, setField }: EditorStepProps) {
           id="event-end"
           label="Окончание"
           required
-          placeholder="—"
+          placeholder="-"
           options={asOptions(timeOptions(endFrom, "23:55", 15, form.endTime || undefined))}
           error={errors.endsAt}
           value={form.endTime}
@@ -144,7 +144,7 @@ export function WhenStep({ form, errors, setField }: EditorStepProps) {
           type="url"
           inputMode="url"
           placeholder="https://…"
-          hint="Трансляция или видеовстреча — ссылка откроется участникам после записи"
+          hint="Трансляция или видеовстреча - ссылка откроется участникам после записи"
           error={errors.onlineUrl}
           value={form.onlineUrl}
           onChange={(e) => setField("onlineUrl", e.target.value)}

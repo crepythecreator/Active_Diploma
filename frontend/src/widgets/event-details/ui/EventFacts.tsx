@@ -10,7 +10,7 @@ export interface EventFactsProps {
   >;
 }
 
-/** Когда и где: дата с временем, место с уточнением (для онлайна — ссылка после записи) */
+/** Когда и где: дата с временем, место с уточнением (для онлайна - ссылка после записи) */
 export function EventFacts({ event }: EventFactsProps) {
   const registered = event.myRegistrationStatus === "REGISTERED" || event.myRegistrationStatus === "ATTENDED";
   const onlineHint =

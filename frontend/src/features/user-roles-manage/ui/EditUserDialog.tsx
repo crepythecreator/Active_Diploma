@@ -11,7 +11,7 @@ const ROLES: { role: Role; description: string }[] = [
 ];
 
 export interface EditUserDialogProps {
-  /** null — окно закрыто */
+  /** null - окно закрыто */
   user: AdminUser | null;
   /** id текущего администратора: себе нельзя снять права администратора и заблокировать себя */
   currentUserId: string | undefined;
@@ -45,7 +45,7 @@ function EditUserForm({ user, self, onDone }: { user: AdminUser; self: boolean; 
     setError(undefined);
   };
 
-  // Роль студента — только с профилем студента (курс и группа появляются при регистрации)
+  // Роль студента - только с профилем студента (курс и группа появляются при регистрации)
   const studentLocked = !user.studentProfile && !user.roles.includes("STUDENT");
   const departmentChanged = has("ORGANIZER") && department.trim() !== (user.organizerProfile?.department ?? "");
 
@@ -99,7 +99,7 @@ function EditUserForm({ user, self, onDone }: { user: AdminUser; self: boolean; 
             label={ROLE_LABEL[role]}
             description={
               role === "STUDENT" && studentLocked
-                ? "Нет профиля студента — курс и группа указываются при регистрации"
+                ? "Нет профиля студента - курс и группа указываются при регистрации"
                 : role === "ADMIN" && self
                   ? "Свои права администратора снять нельзя"
                   : description
@@ -117,7 +117,7 @@ function EditUserForm({ user, self, onDone }: { user: AdminUser; self: boolean; 
           hint={
             user.organizerProfile
               ? "Показывается на страницах мероприятий организатора"
-              : "Можно оставить пустым — организатор укажет его сам в настройках"
+              : "Можно оставить пустым - организатор укажет его сам в настройках"
           }
           value={department}
           onChange={(e) => setDepartment(e.target.value)}

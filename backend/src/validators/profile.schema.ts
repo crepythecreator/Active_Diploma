@@ -1,13 +1,13 @@
 import { z } from "zod";
 import { password } from "./auth.schema";
 
-/** PATCH /profile — любые из полей (и настройки уведомлений); лишние поля (email, логин, баллы) — ошибка */
+/** PATCH /profile - любые из полей (и настройки уведомлений); лишние поля (email, логин, баллы) - ошибка */
 export const updateProfileSchema = z.strictObject({
   firstName: z.string().trim().min(1, "Введите имя").max(100).optional(),
   lastName: z.string().trim().min(1, "Введите фамилию").max(100).optional(),
   studentProfile: z
     .strictObject({
-      course: z.number().int().min(1, "Курс — от 1 до 6").max(6, "Курс — от 1 до 6").optional(),
+      course: z.number().int().min(1, "Курс - от 1 до 6").max(6, "Курс - от 1 до 6").optional(),
       groupName: z.string().trim().min(1, "Введите группу").max(50).optional(),
     })
     .optional(),

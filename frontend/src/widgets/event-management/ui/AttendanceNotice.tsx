@@ -26,7 +26,7 @@ export function AttendanceNotice({ event, attended, total }: AttendanceNoticePro
       <p className={styles.noticeText}>
         {opensAt > new Date()
           ? `Отметка откроется ${formatDayMonthLong(opensAt)} в ${hhmm(opensAt)}. После подтверждения участия ${reward}.`
-          : `Отмечайте пришедших в списке участников — меню «⋯» у каждого. После отметки ${reward}.`}
+          : `Отмечайте пришедших в списке участников - меню «⋯» у каждого. После отметки ${reward}.`}
       </p>
     </section>
   );

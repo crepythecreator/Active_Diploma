@@ -7,8 +7,8 @@ import { getProfile, type ProfileDto } from "./profile.service";
 import { listMine, type MyRegistrationDto } from "./registrations.service";
 
 /*
- * Статистика администратора. Учитываются опубликованные мероприятия (ACTIVE и COMPLETED), период — по дате
- * начала [from, to). «Записались» — все, кроме отменивших; явка считается только по завершённым мероприятиям
+ * Статистика администратора. Учитываются опубликованные мероприятия (ACTIVE и COMPLETED), период - по дате
+ * начала [from, to). «Записались» - все, кроме отменивших; явка считается только по завершённым мероприятиям
  * (у будущих ещё никто не пришёл): пришли / записались на завершённые.
  */
 
@@ -46,7 +46,7 @@ export interface GroupStatsDto extends AttendanceCounts {
   students: number;
   /** Посетили хотя бы одно за период */
   activeStudents: number;
-  /** Баллы студентов группы — всего накоплено, не только за период */
+  /** Баллы студентов группы - всего накоплено, не только за период */
   points: number;
 }
 
@@ -66,7 +66,7 @@ export interface StudentStatsDto {
 
 const PUBLISHED = `('ACTIVE', 'COMPLETED')`;
 
-/** Условие периода по e."startsAt" и параметры к нему; номера параметров — после уже занятых */
+/** Условие периода по e."startsAt" и параметры к нему; номера параметров - после уже занятых */
 function periodWhere(period: StatsPeriod, params: unknown[], alias = "e"): string {
   const parts = [`${alias}.status IN ${PUBLISHED}`];
   if (period.from) {
@@ -80,7 +80,7 @@ function periodWhere(period: StatsPeriod, params: unknown[], alias = "e"): strin
   return parts.join(" AND ");
 }
 
-/** Агрегаты по записям: r — event_registrations, e — events */
+/** Агрегаты по записям: r - event_registrations, e - events */
 const COUNTS = `
   count(r.id) FILTER (WHERE r.status <> 'CANCELED')::int AS registered,
   count(r.id) FILTER (WHERE r.status = 'ATTENDED')::int AS attended,
@@ -142,7 +142,7 @@ export async function overview(period: StatsPeriod): Promise<OverviewDto> {
   return { totals: { ...events, ...regs, students }, byMonth, byCategory, topEvents, topOrganizers };
 }
 
-/** Группы: студенты и баллы (за всё время), записи и явка за период; больше пришедших — выше */
+/** Группы: студенты и баллы (за всё время), записи и явка за период; больше пришедших - выше */
 export async function groups(period: StatsPeriod): Promise<GroupStatsDto[]> {
   const params: unknown[] = [];
   const where = periodWhere(period, params);
@@ -170,7 +170,7 @@ export async function groups(period: StatsPeriod): Promise<GroupStatsDto[]> {
     .sort((a, b) => b.attended - a.attended || b.registered - a.registered || a.groupName.localeCompare(b.groupName, "ru"));
 }
 
-/** Студенты группы: записи и явка за период, баллы — всего; больше пришедших — выше */
+/** Студенты группы: записи и явка за период, баллы - всего; больше пришедших - выше */
 export async function groupStudents(input: GroupStudentsQuery): Promise<GroupStudentDto[]> {
   const params: unknown[] = [input.group];
   const where = periodWhere(input, params);

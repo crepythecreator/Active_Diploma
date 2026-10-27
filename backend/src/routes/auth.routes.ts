@@ -5,7 +5,7 @@ import { rateLimit } from "../middleware/rateLimit";
 import { validate } from "../middleware/validate";
 import { loginSchema, registerSchema } from "../validators/auth.schema";
 
-// Подбор пароля: 10 попыток за 15 минут на пару «IP + логин». Не просто на IP —
+// Подбор пароля: 10 попыток за 15 минут на пару «IP + логин». Не просто на IP -
 // студенты в сети вуза выходят в интернет с одного адреса
 const loginLimit = rateLimit({
   windowMs: 15 * 60 * 1000,

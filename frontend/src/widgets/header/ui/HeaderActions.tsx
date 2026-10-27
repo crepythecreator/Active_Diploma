@@ -7,7 +7,7 @@ export interface HeaderActionsProps {
   notifications: NotificationsBellProps;
 }
 
-/** Правая часть шапки: колокольчик | аватар, имя, стрелка (на телефоне — колокольчик и аватар) */
+/** Правая часть шапки: колокольчик | аватар, имя, стрелка (на телефоне - колокольчик и аватар) */
 export function HeaderActions({ user, notifications }: HeaderActionsProps) {
   return (
     <div className={styles.actions}>

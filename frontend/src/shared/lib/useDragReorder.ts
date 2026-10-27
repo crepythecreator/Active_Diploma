@@ -7,9 +7,9 @@ export interface UseDragReorderOptions {
 }
 
 /**
- * Перестановка элементов списка за «ручку»: мышью и пальцем (pointer events — работает и на телефоне,
+ * Перестановка элементов списка за «ручку»: мышью и пальцем (pointer events - работает и на телефоне,
  * в отличие от HTML5 drag and drop) и с клавиатуры (стрелки вверх/вниз на ручке).
- * itemRef(i) вешается на элемент списка — по середине соседей определяется, куда тянут.
+ * itemRef(i) вешается на элемент списка - по середине соседей определяется, куда тянут.
  * Движение слушаем на window: React переставляет узлы списка, и захват указателя на ручке при этом теряется.
  */
 export function useDragReorder<T extends HTMLElement = HTMLElement>({ count, onMove }: UseDragReorderOptions) {
@@ -32,7 +32,7 @@ export function useDragReorder<T extends HTMLElement = HTMLElement>({ count, onM
   const onWindowMove = (e: PointerEvent) => {
     const from = current.current;
     if (from === null) return;
-    // Перешли за середину соседа — меняемся с ним местами
+    // Перешли за середину соседа - меняемся с ним местами
     const above = items.current[from - 1]?.getBoundingClientRect();
     const below = items.current[from + 1]?.getBoundingClientRect();
     if (above && e.clientY < above.top + above.height / 2) moveTo(from - 1);
@@ -45,7 +45,7 @@ export function useDragReorder<T extends HTMLElement = HTMLElement>({ count, onM
     setDragging(null);
   };
 
-  // Ушли со страницы посреди перетаскивания — снимаем слушатели
+  // Ушли со страницы посреди перетаскивания - снимаем слушатели
   useEffect(() => () => stopListening.current(), []);
 
   const handleProps = (index: number) => ({

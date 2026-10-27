@@ -47,7 +47,7 @@ export function ProgramList({ items, errors, editingId, onEdit, onMove }: Progra
       )}
 
       <p className={styles.note}>
-        Не нужно расписание? Нажмите «Далее» — добавить его можно позже в кабинете организатора.
+        Не нужно расписание? Нажмите «Далее» - добавить его можно позже в кабинете организатора.
       </p>
     </div>
   );

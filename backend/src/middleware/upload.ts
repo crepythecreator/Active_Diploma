@@ -16,13 +16,13 @@ const EXTENSIONS: Record<string, string> = { "image/jpeg": ".jpg", "image/png": 
 const coverUpload = multer({
   storage: multer.diskStorage({
     destination: COVERS_DIR,
-    // Своё имя файла: случайное, с расширением по типу — имя от пользователя в путь не попадает
+    // Своё имя файла: случайное, с расширением по типу - имя от пользователя в путь не попадает
     filename: (_req, file, cb) => cb(null, `${randomUUID()}${EXTENSIONS[file.mimetype]}`),
   }),
   limits: { fileSize: MAX_COVER_BYTES, files: 1 },
   fileFilter: (_req, file, cb) => {
     if (EXTENSIONS[file.mimetype]) cb(null, true);
-    else cb(new HttpError(400, "Обложка — JPG, PNG или WebP"));
+    else cb(new HttpError(400, "Обложка - JPG, PNG или WebP"));
   },
 });
 

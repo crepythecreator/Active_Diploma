@@ -5,7 +5,7 @@ import { FormCard } from "@/shared/ui";
 
 /** Вход. Куда отправить после входа, решает GuestRoute (app/router) */
 export function LoginPage() {
-  // state ({ from }) передаём между входом и регистрацией — после любого из них вернём туда, куда шёл
+  // state ({ from }) передаём между входом и регистрацией - после любого из них вернём туда, куда шёл
   const location = useLocation();
 
   return (

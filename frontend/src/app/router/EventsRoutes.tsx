@@ -9,16 +9,16 @@ const EventDetailsPage = lazy(() => loadEventDetails().then((m) => ({ default: m
 const EventDetailsModal = lazy(() => loadEventDetails().then((m) => ({ default: m.EventDetailsModal })));
 
 /**
- * /events и /events/:id. «Подробнее» на доске ведёт на /events/:id со state OPEN_AS_MODAL —
+ * /events и /events/:id. «Подробнее» на доске ведёт на /events/:id со state OPEN_AS_MODAL -
  * доска остаётся под модалкой (не перемонтируется, прокрутка и фильтры на месте).
- * По прямой ссылке state нет — событие открывается отдельной страницей, без доски.
+ * По прямой ссылке state нет - событие открывается отдельной страницей, без доски.
  */
 export function EventsSection() {
   const location = useLocation();
   const details = useMatch(`${ROUTES.events}/:id`);
   const asPage = details && !isOpenedAsModal(location.state);
 
-  // Код модалки грузим заранее, пока пользователь смотрит доску, — по «Подробнее» она откроется без задержки
+  // Код модалки грузим заранее, пока пользователь смотрит доску, - по «Подробнее» она откроется без задержки
   useEffect(() => {
     void loadEventDetails();
   }, []);
@@ -32,7 +32,7 @@ export function EventsSection() {
   );
 }
 
-/** /events/:id — модалка или страница в зависимости от того, как открыли */
+/** /events/:id - модалка или страница в зависимости от того, как открыли */
 export function EventDetailsRoute() {
   const { state } = useLocation();
   return isOpenedAsModal(state) ? <EventDetailsModal /> : <EventDetailsPage />;

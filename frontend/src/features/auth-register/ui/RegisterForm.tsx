@@ -19,18 +19,18 @@ const EMPTY: RegisterValues = {
 const COURSES = [1, 2, 3, 4, 5, 6].map((n) => ({ value: String(n), label: `${n} курс` }));
 
 /**
- * Регистрация студента. Сервер создаёт аккаунт с ролью STUDENT и сразу входит —
+ * Регистрация студента. Сервер создаёт аккаунт с ролью STUDENT и сразу входит -
  * пользователь попадает в sessionSlice, куда перейти дальше, решает страница.
  */
 export function RegisterForm() {
   const [register, { isLoading }] = useRegisterMutation();
   const [values, setValues] = useState<RegisterValues>(EMPTY);
-  // Ошибки полей показываем после первой попытки отправить, дальше — по мере ввода
+  // Ошибки полей показываем после первой попытки отправить, дальше - по мере ввода
   const [attempt, setAttempt] = useState(0);
-  // Ошибки от сервера (например, «email уже занят») — пока поле не изменят
+  // Ошибки от сервера (например, «email уже занят») - пока поле не изменят
   const [serverErrors, setServerErrors] = useState<RegisterErrors>({});
   const [submitError, setSubmitError] = useState<string>();
-  // Растёт после каждой отправки с ошибками (своими или сервера) — тогда переводим фокус, но не при вводе
+  // Растёт после каждой отправки с ошибками (своими или сервера) - тогда переводим фокус, но не при вводе
   const [focusRequest, setFocusRequest] = useState(0);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -68,7 +68,7 @@ export function RegisterForm() {
       const fields = getFieldErrors(error);
       setServerErrors(fields);
       setFocusRequest((n) => n + 1);
-      // Если сервер указал поля — сообщение уже у них; общий текст — для остального
+      // Если сервер указал поля - сообщение уже у них; общий текст - для остального
       if (Object.keys(fields).length === 0) setSubmitError(getErrorMessage(error));
     }
   };

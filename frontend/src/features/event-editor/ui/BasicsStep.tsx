@@ -21,7 +21,7 @@ export function BasicsStep({ form, errors, setField }: EditorStepProps) {
         required
         maxLength={TITLE_MAX}
         placeholder="Например, «Лаборатория идей»"
-        hint={`Коротко и понятно — до ${TITLE_MAX} символов`}
+        hint={`Коротко и понятно - до ${TITLE_MAX} символов`}
         error={errors.title}
         value={form.title}
         onChange={(e) => setField("title", e.target.value)}

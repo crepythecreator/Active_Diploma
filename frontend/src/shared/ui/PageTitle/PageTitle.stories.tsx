@@ -10,7 +10,7 @@ const meta = {
   args: {
     eyebrow: "Личный кабинет / Осень 2026",
     title: "Карта / пропуск активиста",
-    description: "Твой вклад в жизнь университета — в одном месте.",
+    description: "Твой вклад в жизнь университета - в одном месте.",
     actions: <Button variant="white">Настройки профиля</Button>,
   },
 } satisfies Meta<typeof PageTitle>;

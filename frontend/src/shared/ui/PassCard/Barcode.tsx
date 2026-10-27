@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-/** Декоративный штрихкод: рисунок стабильно выводится из строки (одинаковый код — одинаковые полосы) */
+/** Декоративный штрихкод: рисунок стабильно выводится из строки (одинаковый код - одинаковые полосы) */
 export function Barcode({ value, className }: { value: string; className?: string }) {
   const { bars, width } = useMemo(() => {
     let seed = 0;

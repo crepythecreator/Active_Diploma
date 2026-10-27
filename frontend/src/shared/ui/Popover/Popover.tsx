@@ -20,7 +20,7 @@ export interface PopoverProps {
   width?: number;
   /** Подпись панели для скринридеров */
   label: string;
-  /** menu — для списков действий, dialog — для произвольного содержимого */
+  /** menu - для списков действий, dialog - для произвольного содержимого */
   kind?: "dialog" | "menu";
   className?: string;
 }
@@ -44,10 +44,10 @@ export function Popover({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
-  // На телефоне панель — шторка с затемнением: страницу под ней не прокручиваем (на ПК — обычное выпадающее меню)
+  // На телефоне панель - шторка с затемнением: страницу под ней не прокручиваем (на ПК - обычное выпадающее меню)
   const isSheet = useMediaQuery("(max-width: 640px)");
   useScrollLock(open && isSheet);
-  // Шторку можно смахнуть вниз; своей анимации закрытия у панели нет — доезжает вниз сама
+  // Шторку можно смахнуть вниз; своей анимации закрытия у панели нет - доезжает вниз сама
   useSwipeToClose(panelRef, { enabled: open && isSheet, onClose: () => onOpenChange(false), animateOut: true });
 
   useEffect(() => {

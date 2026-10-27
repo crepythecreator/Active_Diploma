@@ -15,7 +15,7 @@ export interface StudentProfile {
   /** Часы участия по посещённым мероприятиям (не больше 8 ч на день) */
   helpHours: number;
   level: ActivistLevel;
-  /** null — максимальный уровень */
+  /** null - максимальный уровень */
   nextLevel: ActivistLevel | null;
 }
 

@@ -15,8 +15,8 @@ export interface RoleRouteProps {
 }
 
 /**
- * Пускает пользователей с одной из ролей; остальным — «Нет доступа» (адрес не меняется).
- * Ставится внутри ProtectedRoute: вход уже проверен. Это только интерфейс — права проверяет сервер (middleware roles).
+ * Пускает пользователей с одной из ролей; остальным - «Нет доступа» (адрес не меняется).
+ * Ставится внутри ProtectedRoute: вход уже проверен. Это только интерфейс - права проверяет сервер (middleware roles).
  */
 export function RoleRoute({ roles }: RoleRouteProps) {
   const user = useAppSelector(selectSessionUser);

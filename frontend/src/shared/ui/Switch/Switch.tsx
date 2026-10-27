@@ -12,7 +12,7 @@ export interface SwitchProps {
   className?: string;
 }
 
-/** Переключатель «вкл/выкл» с подписью: строка целиком нажимается; для скринридера — role="switch" */
+/** Переключатель «вкл/выкл» с подписью: строка целиком нажимается; для скринридера - role="switch" */
 export function Switch({ checked, onChange, label, description, disabled, className }: SwitchProps) {
   const id = useId();
   return (

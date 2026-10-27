@@ -10,7 +10,7 @@ async function main() {
   });
   const scheduler = startScheduler();
 
-  // Docker останавливает контейнер SIGTERM — дожидаемся текущих запросов и закрываем БД
+  // Docker останавливает контейнер SIGTERM - дожидаемся текущих запросов и закрываем БД
   const shutdown = () => {
     void scheduler.stop();
     server.close(() => {

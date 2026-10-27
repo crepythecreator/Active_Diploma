@@ -4,14 +4,14 @@ import { joinLocal, type EventForm } from "../model/form";
 import type { EditorStepProps } from "./EditorStepProps";
 import styles from "./EditorStep.module.css";
 
-/** В списке «Запись до» пустое значение формы («до начала») — отдельным значением, чтобы не путать с placeholder */
+/** В списке «Запись до» пустое значение формы («до начала») - отдельным значением, чтобы не путать с placeholder */
 const UNTIL_START = "start";
 /** Варианты срока: за столько дней до события, в 23:59 */
 const DAYS_BEFORE = [1, 2, 3, 7];
 
 const deadlineLabel = (d: Date) => `${formatDayMonthLong(d)} ${d.getFullYear()} · 23:59`;
 
-/** «До начала · 7 ноября, 15:00», «6 ноября 2026 · 23:59», … — только сроки в будущем */
+/** «До начала · 7 ноября, 15:00», «6 ноября 2026 · 23:59», … - только сроки в будущем */
 function deadlineOptions(form: EventForm, now = new Date()) {
   const startsAt = joinLocal(form.startDate, form.startTime);
   if (!startsAt) return [];
@@ -21,7 +21,7 @@ function deadlineOptions(form: EventForm, now = new Date()) {
     d.setDate(d.getDate() - days);
     if (d > now) options.push({ value: d.toISOString(), label: deadlineLabel(d) });
   }
-  // Сохранённый срок не из списка (например, выбран, когда до события было дальше) — тоже показываем
+  // Сохранённый срок не из списка (например, выбран, когда до события было дальше) - тоже показываем
   if (form.registrationDeadline && !options.some((o) => o.value === form.registrationDeadline)) {
     const d = new Date(form.registrationDeadline);
     options.push({ value: form.registrationDeadline, label: `${formatDayMonthLong(d)} ${d.getFullYear()} · ${d.toTimeString().slice(0, 5)}` });
@@ -34,7 +34,7 @@ const digits = (value: string) => value.replace(/\D/g, "");
 
 /**
  * Шаг 4 «Участие»: вместимость, срок записи, стоимость, баллы актива и условия участия.
- * Запись автоматическая — подтверждать каждого не нужно, поэтому внизу пояснение.
+ * Запись автоматическая - подтверждать каждого не нужно, поэтому внизу пояснение.
  */
 export function ParticipationStep({ form, errors, setField }: EditorStepProps) {
   const deadlines = deadlineOptions(form);
@@ -59,7 +59,7 @@ export function ParticipationStep({ form, errors, setField }: EditorStepProps) {
           required
           disabled={deadlines.length === 0}
           placeholder={deadlines.length === 0 ? "Сначала укажите дату события" : undefined}
-          hint={deadlines.length === 0 ? "Дата — на шаге «Когда и где»" : undefined}
+          hint={deadlines.length === 0 ? "Дата - на шаге «Когда и где»" : undefined}
           options={deadlines}
           error={errors.registrationDeadline}
           value={deadlines.length === 0 ? "" : form.registrationDeadline || UNTIL_START}

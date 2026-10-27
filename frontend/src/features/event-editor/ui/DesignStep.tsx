@@ -8,7 +8,7 @@ import { PublishChecklist } from "./PublishChecklist";
 import styles from "./DesignStep.module.css";
 
 /**
- * Шаг 5 «Оформление»: превью обложки (как в каталоге) и загрузка своей, справа — сводка шагов
+ * Шаг 5 «Оформление»: превью обложки (как в каталоге) и загрузка своей, справа - сводка шагов
  * со ссылками «Изменить», организатор и что произойдёт после публикации.
  */
 export function DesignStep({ form, setField, goToStep, published }: EditorStepProps) {

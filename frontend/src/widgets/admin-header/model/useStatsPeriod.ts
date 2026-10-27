@@ -1,7 +1,7 @@
 import { useSearchParams } from "react-router-dom";
 import { isStatsPeriod, periodRange, type StatsPeriod } from "@/entities/stats";
 
-/** Период статистики в адресе (?period=year): переживает переходы между разделами; по умолчанию — семестр */
+/** Период статистики в адресе (?period=year): переживает переходы между разделами; по умолчанию - семестр */
 export function useStatsPeriod() {
   const [params, setParams] = useSearchParams();
   const raw = params.get("period");

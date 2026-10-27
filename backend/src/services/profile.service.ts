@@ -23,7 +23,7 @@ export interface ProfileDto {
   notificationSettings: Record<NotificationTopic, boolean>;
 }
 
-/** number — порядковый номер уровня с 1 («Активист · уровень 3») */
+/** number - порядковый номер уровня с 1 («Активист · уровень 3») */
 type LevelDto = Pick<ActivistLevel, "name" | "minPoints"> & { number: number };
 
 export interface StudentProfileDto {
@@ -35,7 +35,7 @@ export interface StudentProfileDto {
   /** Часы участия по посещённым мероприятиям, с точностью до 0,1 */
   helpHours: number;
   level: LevelDto;
-  /** null — максимальный уровень */
+  /** null - максимальный уровень */
   nextLevel: LevelDto | null;
 }
 
@@ -56,7 +56,7 @@ async function attendanceStats(userId: string): Promise<{ eventsCount: number; h
     relations: { event: true },
     select: { id: true, event: { id: true, startsAt: true, endsAt: true } },
   });
-  // Записаться можно только на опубликованное — у него даты есть всегда; проверка — для типов
+  // Записаться можно только на опубликованное - у него даты есть всегда; проверка - для типов
   const hours = attended.reduce(
     (sum, r) => sum + (r.event.startsAt && r.event.endsAt ? participationHours(r.event.startsAt, r.event.endsAt) : 0),
     0,
@@ -103,8 +103,8 @@ export async function getProfile(userId: string): Promise<ProfileDto> {
 }
 
 /**
- * Имя, фамилия, настройки уведомлений; курс и группа — только студенту; подразделение — только организатору.
- * Email, логин и баллы здесь не меняются (баллы — только отметкой посещения).
+ * Имя, фамилия, настройки уведомлений; курс и группа - только студенту; подразделение - только организатору.
+ * Email, логин и баллы здесь не меняются (баллы - только отметкой посещения).
  */
 export async function updateProfile(userId: string, input: UpdateProfileInput): Promise<ProfileDto> {
   await AppDataSource.transaction(async (manager) => {
@@ -119,14 +119,14 @@ export async function updateProfile(userId: string, input: UpdateProfileInput): 
     if (input.studentProfile) {
       if (!user.roles.includes(Role.STUDENT)) throw new HttpError(403, "У вас нет профиля студента");
       const profile = user.studentProfile;
-      if (!profile) throw new HttpError(409, "Профиль студента не найден — обратитесь к администратору");
+      if (!profile) throw new HttpError(409, "Профиль студента не найден - обратитесь к администратору");
       Object.assign(profile, input.studentProfile);
       await manager.save(StudentProfile, profile);
     }
 
     if (input.organizerProfile) {
       if (!user.roles.includes(Role.ORGANIZER)) throw new HttpError(403, "У вас нет профиля организатора");
-      // Роль могли выдать без подразделения — тогда профиль создаётся при первом заполнении
+      // Роль могли выдать без подразделения - тогда профиль создаётся при первом заполнении
       const profile = user.organizerProfile ?? manager.create(OrganizerProfile, { user });
       if (input.organizerProfile.department !== undefined) profile.department = input.organizerProfile.department;
       if (!profile.department) throw new HttpError(400, "Проверьте данные формы", { "organizerProfile.department": "Укажите подразделение" });

@@ -26,16 +26,16 @@ export interface EventStats {
   unmarked: number;
   canceled: number;
   capacity: number | null;
-  /** Пришли / записались; null — никто не записался */
+  /** Пришли / записались; null - никто не записался */
   attendanceRate: number | null;
-  /** Записались / мест; null — без лимита */
+  /** Записались / мест; null - без лимита */
   fillRate: number | null;
   pointsAwarded: number;
   /** Запись по дням: от первой записи до дня начала, без пропусков */
   byDay: DayPoint[];
-  /** По курсам, от 1-го; без курса — в конце (course: null) */
+  /** По курсам, от 1-го; без курса - в конце (course: null) */
   byCourse: (SegmentStats & { course: number | null })[];
-  /** По группам, больше записавшихся — выше */
+  /** По группам, больше записавшихся - выше */
   byGroup: (SegmentStats & { groupName: string | null })[];
 }
 
@@ -54,7 +54,7 @@ function segments<K>(participants: EventParticipantDto[], keyOf: (p: EventPartic
   return map;
 }
 
-/** Запись по дням: сколько добавилось и сколько всего — накопительно, дни без записей тоже есть */
+/** Запись по дням: сколько добавилось и сколько всего - накопительно, дни без записей тоже есть */
 function registrationsByDay(participants: EventParticipantDto[], startsAt: string | null): DayPoint[] {
   if (participants.length === 0) return [];
   const days = participants.map((p) => startOfDay(new Date(p.registeredAt)).getTime());
@@ -74,7 +74,7 @@ function registrationsByDay(participants: EventParticipantDto[], startsAt: strin
   return points;
 }
 
-/** Итоги мероприятия по списку участников (тот же кэш, что у отметки — цифры меняются сразу) */
+/** Итоги мероприятия по списку участников (тот же кэш, что у отметки - цифры меняются сразу) */
 export function eventStats(
   event: Pick<EventDto, "capacity" | "points" | "startsAt" | "canceledCount">,
   participants: EventParticipantDto[],

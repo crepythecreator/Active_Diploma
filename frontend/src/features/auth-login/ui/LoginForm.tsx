@@ -6,13 +6,13 @@ import { validateLogin, type LoginValues } from "../model/validateLogin";
 import styles from "./LoginForm.module.css";
 
 /**
- * Вход по email или логину и паролю. После успеха пользователь попадает в sessionSlice —
+ * Вход по email или логину и паролю. После успеха пользователь попадает в sessionSlice -
  * куда перейти дальше, решает страница.
  */
 export function LoginForm() {
   const [login, { isLoading }] = useLoginMutation();
   const [values, setValues] = useState<LoginValues>({ identifier: "", password: "" });
-  // Ошибки полей показываем после первой попытки отправить, дальше — по мере ввода
+  // Ошибки полей показываем после первой попытки отправить, дальше - по мере ввода
   const [attempt, setAttempt] = useState(0);
   const [submitError, setSubmitError] = useState<string>();
   const formRef = useRef<HTMLFormElement>(null);

@@ -1,7 +1,7 @@
 import { fromMinutes, toMinutes } from "@/shared/lib";
 import type { EventProgramItem } from "./types";
 
-/** Время пункта — в пределах суток: «24:10» не бывает */
+/** Время пункта - в пределах суток: «24:10» не бывает */
 const LAST_MINUTE = 23 * 60 + 59;
 const clock = (minutes: number) => fromMinutes(Math.min(Math.max(minutes, 0), LAST_MINUTE));
 

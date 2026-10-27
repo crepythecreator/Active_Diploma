@@ -11,7 +11,7 @@ export const notificationApi = baseApi.injectEndpoints({
       providesTags: ["Notification"],
     }),
 
-    /** Оптимистично: точка пропадает сразу, при ошибке сервера — откат */
+    /** Оптимистично: точка пропадает сразу, при ошибке сервера - откат */
     markNotificationRead: build.mutation<void, string>({
       query: (id) => ({ url: `/notifications/${id}/read`, method: "PATCH" }),
       async onQueryStarted(id, { dispatch, queryFulfilled }) {
@@ -24,7 +24,7 @@ export const notificationApi = baseApi.injectEndpoints({
         queryFulfilled.catch(patch.undo);
       },
     }),
-    /** Организатор: сообщение всем участникам своего мероприятия (уведомлением на сайте); sent — скольким отправлено */
+    /** Организатор: сообщение всем участникам своего мероприятия (уведомлением на сайте); sent - скольким отправлено */
     notifyEventParticipants: build.mutation<{ sent: number }, { eventId: string; message: string }>({
       query: ({ eventId, message }) => ({ url: `/events/${eventId}/notify`, method: "POST", data: { message } }),
     }),

@@ -1,7 +1,7 @@
 import { baseApi } from "@/shared/api";
 import type { AboutSummary, GroupStats, GroupStudent, StatsOverview, StatsPeriodRange, StudentStats } from "../model/types";
 
-/** Статистика: итоги для «О сервисе» (всем) и администратора — обзор, группы, студенты группы, карточка студента */
+/** Статистика: итоги для «О сервисе» (всем) и администратора - обзор, группы, студенты группы, карточка студента */
 export const statsApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     getAbout: build.query<AboutSummary, void>({

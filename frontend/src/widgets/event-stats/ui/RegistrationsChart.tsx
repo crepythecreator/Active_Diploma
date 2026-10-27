@@ -6,14 +6,14 @@ import styles from "./EventStats.module.css";
 const HEIGHT = 200;
 const PAD = { top: 16, right: 36, bottom: 28, left: 32 };
 
-/** Шаг делений оси: 1, 2, 5, 10, 20, 50… — чтобы делений было около трёх */
+/** Шаг делений оси: 1, 2, 5, 10, 20, 50… - чтобы делений было около трёх */
 function niceStep(max: number): number {
   const raw = Math.max(1, max / 3);
   const power = 10 ** Math.floor(Math.log10(raw));
   return ([1, 2, 5, 10].find((m) => m * power >= raw) ?? 10) * power;
 }
 
-/** Не больше count подписей дат, первая и последняя — всегда */
+/** Не больше count подписей дат, первая и последняя - всегда */
 function tickIndexes(length: number, count: number): number[] {
   if (length <= count) return Array.from({ length }, (_, i) => i);
   const step = (length - 1) / (count - 1);
@@ -23,8 +23,8 @@ function tickIndexes(length: number, count: number): number[] {
 const people = (n: number) => `${n} ${plural(n, ["человек", "человека", "человек"])}`;
 
 /**
- * «Как шла запись»: сколько человек записано к каждому дню (накопительно, без отменивших) — площадь с линией,
- * в конце — итог. Наведение (или касание) показывает день: сколько добавилось и сколько всего.
+ * «Как шла запись»: сколько человек записано к каждому дню (накопительно, без отменивших) - площадь с линией,
+ * в конце - итог. Наведение (или касание) показывает день: сколько добавилось и сколько всего.
  */
 export function RegistrationsChart({ days }: { days: DayPoint[] }) {
   const boxRef = useRef<HTMLDivElement>(null);
@@ -125,7 +125,7 @@ export function RegistrationsChart({ days }: { days: DayPoint[] }) {
             </div>
           )}
 
-          {/* Таблица не сжимается до 1px — прячем обёрткой, иначе она расширяет страницу на телефоне */}
+          {/* Таблица не сжимается до 1px - прячем обёрткой, иначе она расширяет страницу на телефоне */}
           <div className="visually-hidden">
             <table>
               <caption>Запись по дням</caption>

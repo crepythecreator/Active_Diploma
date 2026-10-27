@@ -6,18 +6,18 @@ export interface UseSwipeToCloseOptions {
   onClose: () => void;
   /**
    * Самому доехать шторкой вниз перед onClose (у Popover своей анимации закрытия нет).
-   * false — onClose запускает свою анимацию (Modal), она продолжится с того места, где отпустили
+   * false - onClose запускает свою анимацию (Modal), она продолжится с того места, где отпустили
    */
   animateOut?: boolean;
 }
 
-/** Протянули дальше — закрываем; меньше — шторка возвращается */
+/** Протянули дальше - закрываем; меньше - шторка возвращается */
 const DISTANCE = 100;
-/** Или смахнули быстро, px/мс (≈450 px/с — как у листов iOS) */
+/** Или смахнули быстро, px/мс (≈450 px/с - как у листов iOS) */
 const VELOCITY = 0.45;
 /** Сдвиг пальца, после которого это свайп, а не нажатие */
 const SLOP = 6;
-/** Скорость — по последним движениям: смахивание обычно начинается медленно и резко ускоряется */
+/** Скорость - по последним движениям: смахивание обычно начинается медленно и резко ускоряется */
 const VELOCITY_WINDOW_MS = 100;
 
 /** Касание внутри содержимого, прокрученного не до верха: свайп вниз сначала прокручивает его, а не закрывает */
@@ -30,8 +30,8 @@ function insideScrolledContent(target: EventTarget | null, root: HTMLElement): b
 }
 
 /**
- * Закрытие шторки свайпом вниз (телефон): шторка едет за пальцем, протянули больше 100px или смахнули —
- * закрывается, иначе возвращается. Вверх — обычная прокрутка содержимого. touchmove — не passive, чтобы
+ * Закрытие шторки свайпом вниз (телефон): шторка едет за пальцем, протянули больше 100px или смахнули -
+ * закрывается, иначе возвращается. Вверх - обычная прокрутка содержимого. touchmove - не passive, чтобы
  * во время свайпа не прокручивалась и не «тянулась» страница.
  */
 export function useSwipeToClose<T extends HTMLElement>(ref: RefObject<T | null>, options: UseSwipeToCloseOptions) {
@@ -67,7 +67,7 @@ export function useSwipeToClose<T extends HTMLElement>(ref: RefObject<T | null>,
       if (!tracking) return;
       const dy = e.touches[0].clientY - startY;
       if (!dragging) {
-        if (dy < -SLOP) tracking = false; // вверх — прокрутка содержимого
+        if (dy < -SLOP) tracking = false; // вверх - прокрутка содержимого
         if (dy < SLOP) return;
         dragging = true;
         el.style.transition = "none";
@@ -111,7 +111,7 @@ export function useSwipeToClose<T extends HTMLElement>(ref: RefObject<T | null>,
       el.removeEventListener("touchmove", onMove);
       el.removeEventListener("touchend", onEnd);
       el.removeEventListener("touchcancel", onCancel);
-      // Следующее открытие — с исходного положения
+      // Следующее открытие - с исходного положения
       el.style.transform = "";
       el.style.transition = "";
     };

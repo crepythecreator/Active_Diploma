@@ -2,7 +2,7 @@ import type { HttpError } from "./axiosBaseQuery";
 
 /**
  * Ответ API с ошибкой: { message, errors?: { поле: текст } }.
- * 400 — не прошла валидация, 409 — конфликт (например, email уже занят) — в errors по полям.
+ * 400 - не прошла валидация, 409 - конфликт (например, email уже занят) - в errors по полям.
  */
 interface ApiErrorBody {
   message?: string;
@@ -22,7 +22,7 @@ export function getFieldErrors(error: unknown): Record<string, string> {
 
 /**
  * Текст ошибки для пользователя: сначала свой текст по HTTP-коду, потом message сервера,
- * для сети и таймаута — понятная подсказка, иначе fallback
+ * для сети и таймаута - понятная подсказка, иначе fallback
  */
 export function getErrorMessage(
   error: unknown,

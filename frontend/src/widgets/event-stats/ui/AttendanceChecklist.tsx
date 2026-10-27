@@ -19,12 +19,12 @@ import {
 } from "@/shared/ui";
 import styles from "./EventStats.module.css";
 
-/** Столько строк видно на узком экране, пока список не развернули (число — и в EventStats.module.css) */
+/** Столько строк видно на узком экране, пока список не развернули (число - и в EventStats.module.css) */
 const PREVIEW = 8;
 
 type Filter = "all" | "unmarked" | "attended" | "missed";
 
-/** Массовая отметка: всем найденным без отметки — «пришли» или «не пришли» */
+/** Массовая отметка: всем найденным без отметки - «пришли» или «не пришли» */
 type BulkMark = Exclude<AttendanceMark, "REGISTERED">;
 
 export interface AttendanceChecklistProps {
@@ -45,9 +45,9 @@ const participantsCount = (n: number) => `${n} ${plural(n, ["участника"
 const pointsText = (n: number) => `${n} ${plural(n, ["балл", "балла", "баллов"])}`;
 
 /**
- * Отметка посещения списком: у строки две кнопки — «пришли» (✓) и «не пришли» (✕); нажатие на выбранную
+ * Отметка посещения списком: у строки две кнопки - «пришли» (✓) и «не пришли» (✕); нажатие на выбранную
  * снимает отметку. Сохраняется сразу (без ожидания ответа). Поиск по имени и группе, фильтры по отметке.
- * Внизу — массовая отметка найденных без отметки: «Пришли все» или «Остальные не пришли» (с подтверждением).
+ * Внизу - массовая отметка найденных без отметки: «Пришли все» или «Остальные не пришли» (с подтверждением).
  */
 export function AttendanceChecklist({ event, participants, isLoading, isError, onRetry }: AttendanceChecklistProps) {
   const [query, setQuery] = useState("");
@@ -66,7 +66,7 @@ export function AttendanceChecklist({ event, participants, isLoading, isError, o
   const toMark = found.filter((p) => p.status === "REGISTERED");
   const marked = attended.length + missed.length;
   const percent = participants.length > 0 ? (marked / participants.length) * 100 : 0;
-  // Поиск или фильтр сужают список — массовая отметка касается только найденных
+  // Поиск или фильтр сужают список - массовая отметка касается только найденных
   const narrowed = Boolean(query) || filter !== "all";
 
   const toggle = (p: EventParticipantDto, status: BulkMark) =>
@@ -89,7 +89,7 @@ export function AttendanceChecklist({ event, participants, isLoading, isError, o
         </div>
         <ProgressBar value={percent} aria-label="Отмечено участников" />
         <p className={styles.hint}>
-          ✓ — пришли{event.points > 0 && ` (начислится ${pointsText(event.points)})`}, ✕ — не пришли. Повторное нажатие
+          ✓ - пришли{event.points > 0 && ` (начислится ${pointsText(event.points)})`}, ✕ - не пришли. Повторное нажатие
           снимает отметку.
         </p>
         <Input
@@ -134,8 +134,8 @@ export function AttendanceChecklist({ event, participants, isLoading, isError, o
           {participants.length === 0
             ? "На мероприятие никто не записался."
             : filter === "unmarked" && !query
-              ? "Все отмечены — отличная работа."
-              : "Никого не нашли — проверьте запрос или фильтр."}
+              ? "Все отмечены - отличная работа."
+              : "Никого не нашли - проверьте запрос или фильтр."}
         </p>
       ) : (
         <ul className={[styles.checks, !expanded && styles.collapsed].filter(Boolean).join(" ")}>
@@ -199,7 +199,7 @@ export function AttendanceChecklist({ event, participants, isLoading, isError, o
           >
             Пришли {narrowed ? "найденные" : "все"} · {toMark.length}
           </Button>
-          {/* Кого-то уже отметили — «остальные»; иначе просто «не пришли» */}
+          {/* Кого-то уже отметили - «остальные»; иначе просто «не пришли» */}
           <Button
             variant="outline"
             fullWidth

@@ -12,7 +12,7 @@ export interface ParticipantsActionsProps {
   participants: EventParticipantDto[];
 }
 
-/** «Скачать список» (CSV для Excel) и «Написать всем» — уведомление на сайте каждому участнику */
+/** «Скачать список» (CSV для Excel) и «Написать всем» - уведомление на сайте каждому участнику */
 export function ParticipantsActions({ event, participants }: ParticipantsActionsProps) {
   const empty = participants.length === 0;
   const [writing, setWriting] = useState(false);
@@ -23,7 +23,7 @@ export function ParticipantsActions({ event, participants }: ParticipantsActions
         variant="white"
         rightIcon={<ArrowDownIcon />}
         disabled={empty}
-        onClick={() => downloadFile(participantsCsv(participants), `Участники — ${event.title}.csv`, "text/csv;charset=utf-8")}
+        onClick={() => downloadFile(participantsCsv(participants), `Участники - ${event.title}.csv`, "text/csv;charset=utf-8")}
       >
         Скачать список
       </Button>

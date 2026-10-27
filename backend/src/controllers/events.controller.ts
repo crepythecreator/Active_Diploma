@@ -4,7 +4,7 @@ import { parseOrThrow } from "../middleware/validate";
 import * as eventsService from "../services/events.service";
 import { eventsQuerySchema, myEventsQuerySchema, parseEventId } from "../validators/events.schema";
 
-/** GET /events — доска */
+/** GET /events - доска */
 export async function listEvents(req: Request, res: Response) {
   const query = parseOrThrow(eventsQuerySchema, req.query);
   res.json(await eventsService.listEvents(query, currentUser(req).id));
@@ -15,49 +15,49 @@ export async function getEvent(req: Request, res: Response) {
   res.json(await eventsService.getEvent(parseEventId(req.params.id), currentUser(req).id));
 }
 
-/** GET /events/mine — ORGANIZER */
+/** GET /events/mine - ORGANIZER */
 export async function listMine(req: Request, res: Response) {
   const query = parseOrThrow(myEventsQuerySchema, req.query);
   res.json(await eventsService.listMine(query, currentUser(req).id));
 }
 
-/** POST /events — ORGANIZER, новый черновик */
+/** POST /events - ORGANIZER, новый черновик */
 export async function createEvent(req: Request, res: Response) {
   res.status(201).json(await eventsService.createEvent(req.body, currentUser(req).id));
 }
 
-/** PATCH /events/:id — ORGANIZER, своё */
+/** PATCH /events/:id - ORGANIZER, своё */
 export async function updateEvent(req: Request, res: Response) {
   res.json(await eventsService.updateEvent(parseEventId(req.params.id), req.body, currentUser(req).id));
 }
 
-/** POST /events/:id/publish — ORGANIZER, свой черновик */
+/** POST /events/:id/publish - ORGANIZER, свой черновик */
 export async function publishEvent(req: Request, res: Response) {
   res.json(await eventsService.publishEvent(parseEventId(req.params.id), currentUser(req).id));
 }
 
-/** DELETE /events/:id — ORGANIZER, свой черновик */
+/** DELETE /events/:id - ORGANIZER, свой черновик */
 export async function deleteEvent(req: Request, res: Response) {
   await eventsService.deleteEvent(parseEventId(req.params.id), currentUser(req).id);
   res.status(204).end();
 }
 
-/** POST /events/:id/registration/close — ORGANIZER: закрыть запись досрочно */
+/** POST /events/:id/registration/close - ORGANIZER: закрыть запись досрочно */
 export async function closeRegistration(req: Request, res: Response) {
   res.json(await eventsService.closeRegistration(parseEventId(req.params.id), currentUser(req).id));
 }
 
-/** POST /events/:id/registration/open — ORGANIZER: открыть запись снова (до начала) */
+/** POST /events/:id/registration/open - ORGANIZER: открыть запись снова (до начала) */
 export async function reopenRegistration(req: Request, res: Response) {
   res.json(await eventsService.reopenRegistration(parseEventId(req.params.id), currentUser(req).id));
 }
 
-/** PUT /events/:id/pending — ORGANIZER: сохранить правки опубликованного в черновик (студенты их не видят) */
+/** PUT /events/:id/pending - ORGANIZER: сохранить правки опубликованного в черновик (студенты их не видят) */
 export async function savePendingChanges(req: Request, res: Response) {
   res.json(await eventsService.savePendingChanges(parseEventId(req.params.id), req.body, currentUser(req).id));
 }
 
-/** DELETE /events/:id/pending — ORGANIZER: отменить неопубликованные правки */
+/** DELETE /events/:id/pending - ORGANIZER: отменить неопубликованные правки */
 export async function discardPendingChanges(req: Request, res: Response) {
   res.json(await eventsService.discardPendingChanges(parseEventId(req.params.id), currentUser(req).id));
 }

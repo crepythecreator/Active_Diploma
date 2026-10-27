@@ -7,7 +7,7 @@ import styles from "./ParticipationOverview.module.css";
 export interface ParticipationOverviewProps {
   /** Прошедшие участия (подтверждённые и ждущие отметки) */
   items: ParticipationItem[];
-  /** «Сейчас» — от него считается текущий семестр и год */
+  /** «Сейчас» - от него считается текущий семестр и год */
   now?: Date;
   className?: string;
 }
@@ -16,7 +16,7 @@ type Period = "semester" | "year";
 
 /**
  * История участия с выбором периода: текущий семестр или текущий год.
- * В заголовке — сколько всего мероприятий за всё время.
+ * В заголовке - сколько всего мероприятий за всё время.
  */
 export function ParticipationOverview({ items, now = new Date(), className }: ParticipationOverviewProps) {
   const [period, setPeriod] = useState<Period>("semester");
@@ -59,7 +59,7 @@ export function ParticipationOverview({ items, now = new Date(), className }: Pa
         </div>
 
         <ParticipationHistory
-          // Новый период — список заново свёрнут
+          // Новый период - список заново свёрнут
           key={period}
           items={shown}
           emptyText={period === "semester" ? "В этом семестре мероприятий пока не было" : "В этом году мероприятий пока не было"}

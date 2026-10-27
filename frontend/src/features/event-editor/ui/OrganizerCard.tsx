@@ -2,7 +2,7 @@ import { useGetProfileQuery } from "@/entities/user";
 import { Skeleton } from "@/shared/ui";
 import styles from "./DesignStep.module.css";
 
-/** Кто проводит: подразделение, ответственный и почта — так их увидят студенты на странице события */
+/** Кто проводит: подразделение, ответственный и почта - так их увидят студенты на странице события */
 export function OrganizerCard() {
   const { data: profile, isLoading } = useGetProfileQuery();
 

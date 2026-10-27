@@ -9,7 +9,7 @@ export const sessionApi = baseApi.injectEndpoints({
     }),
     login: build.mutation<SessionUser, LoginRequest>({
       query: (data) => ({ url: "/auth/login", method: "POST", data }),
-      // Новый пользователь — кэш предыдущего не должен остаться
+      // Новый пользователь - кэш предыдущего не должен остаться
       async onQueryStarted(_, { dispatch, queryFulfilled }) {
         await queryFulfilled;
         dispatch(baseApi.util.invalidateTags(["Profile", "Registration", "Notification", "Event"]));

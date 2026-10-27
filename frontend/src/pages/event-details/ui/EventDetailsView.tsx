@@ -12,7 +12,7 @@ export interface EventDetailsViewProps {
   closeLabel: string;
 }
 
-/** Загрузка события и запись на него — общее для модалки и страницы */
+/** Загрузка события и запись на него - общее для модалки и страницы */
 export function EventDetailsView({ eventId, onClose, closeLabel }: EventDetailsViewProps) {
   const { data: event, isLoading, isError, error, refetch } = useGetEventQuery(eventId);
   const registration = useEventRegistration();
@@ -48,7 +48,7 @@ export function EventDetailsView({ eventId, onClose, closeLabel }: EventDetailsV
   const notFound = isError && "status" in error && error.status === 404;
   return (
     <div className={styles.state}>
-      <p>{notFound ? "Мероприятие не найдено — возможно, его сняли с публикации." : "Не удалось загрузить мероприятие."}</p>
+      <p>{notFound ? "Мероприятие не найдено - возможно, его сняли с публикации." : "Не удалось загрузить мероприятие."}</p>
       <div className={styles.actions}>
         {!notFound && <Button onClick={() => refetch()}>Повторить</Button>}
         <Button variant="outline" onClick={onClose}>

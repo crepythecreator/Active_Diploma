@@ -9,8 +9,8 @@ import { StudentEventView } from "./StudentEventView";
 import styles from "./EventPage.module.css";
 
 /**
- * Событие отдельной страницей — по прямой ссылке, из закладки, из «Моих записей» и «Моих событий».
- * Своё событие организатор видит с панелью управления; ?view=student — как его видят студенты.
+ * Событие отдельной страницей - по прямой ссылке, из закладки, из «Моих записей» и «Моих событий».
+ * Своё событие организатор видит с панелью управления; ?view=student - как его видят студенты.
  * С доски событие открывается модалкой (EventDetailsModal).
  */
 export function EventDetailsPage() {
@@ -35,7 +35,7 @@ export function EventDetailsPage() {
     const notFound = typeof error === "object" && error !== null && "status" in error && error.status === 404;
     return (
       <div className={styles.state}>
-        <p>{notFound ? "Мероприятие не найдено — возможно, его сняли с публикации." : "Не удалось загрузить мероприятие."}</p>
+        <p>{notFound ? "Мероприятие не найдено - возможно, его сняли с публикации." : "Не удалось загрузить мероприятие."}</p>
         {!notFound && <Button onClick={() => refetch()}>Повторить</Button>}
         <ButtonLink variant="outline" to={ROUTES.events}>
           Ко всем мероприятиям

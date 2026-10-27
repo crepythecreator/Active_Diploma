@@ -1,4 +1,4 @@
-/** Шаги мастера создания события; fields — ключи ошибок (как в API), по ним ошибка сервера открывает нужный шаг */
+/** Шаги мастера создания события; fields - ключи ошибок (как в API), по ним ошибка сервера открывает нужный шаг */
 export const EVENT_EDITOR_STEPS = [
   {
     key: "basics",
@@ -45,7 +45,7 @@ export const EVENT_EDITOR_STEPS = [
 export type EventEditorStep = (typeof EVENT_EDITOR_STEPS)[number];
 export type EventEditorStepKey = EventEditorStep["key"];
 
-/** Шаг, на котором поле: «program.2.title» → «Расписание»; неизвестное поле — первый шаг */
+/** Шаг, на котором поле: «program.2.title» → «Расписание»; неизвестное поле - первый шаг */
 export function stepOfField(field: string): number {
   const root = field.split(".")[0];
   const index = EVENT_EDITOR_STEPS.findIndex((s) => (s.fields as readonly string[]).includes(root));

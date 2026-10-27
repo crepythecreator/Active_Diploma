@@ -2,7 +2,7 @@ import { plural } from "./plural";
 
 const MONTHS_SHORT = ["янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
 
-/** «14 окт», «09 окт» — день двумя цифрами и короткий месяц без точки */
+/** «14 окт», «09 окт» - день двумя цифрами и короткий месяц без точки */
 export function formatDayMonth(value: Date | string): string {
   const date = typeof value === "string" ? new Date(value) : value;
   const day = String(date.getDate()).padStart(2, "0");
@@ -24,7 +24,7 @@ export function formatRelative(value: Date | string, now: Date = new Date()): st
   return formatDayMonth(date);
 }
 
-/** Учебный год: с сентября — «2026–2027», до сентября — «2025–2026» */
+/** Учебный год: с сентября - «2026–2027», до сентября - «2025–2026» */
 export function academicYear(now: Date = new Date()): string {
   const start = now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1;
   return `${start}–${start + 1}`;
@@ -45,7 +45,7 @@ export function formatDayMonthLong(value: Date | string): string {
   return `${d.getDate()} ${MONTHS_GENITIVE[d.getMonth()]}`;
 }
 
-/** «24 октября, сб · 16:00–19:00» (если конец в другой день — «… 16:00 – 25 октября, 12:00») */
+/** «24 октября, сб · 16:00–19:00» (если конец в другой день - «… 16:00 – 25 октября, 12:00») */
 export function formatEventDateTime(start: Date | string, end: Date | string): string {
   const s = toDate(start);
   const e = toDate(end);
@@ -68,7 +68,7 @@ export function formatDayMonthTime(value: Date | string): string {
   return `${formatDayMonthLong(d)}, ${hhmm(d)}`;
 }
 
-/** «16:00–19:00»; если конец в другой день — «10:00 – 28 октября, 18:00» */
+/** «16:00–19:00»; если конец в другой день - «10:00 – 28 октября, 18:00» */
 export function formatTimeRange(start: Date | string, end: Date | string): string {
   const s = toDate(start);
   const e = toDate(end);
@@ -102,7 +102,7 @@ export const fromMinutes = (minutes: number) =>
 
 /**
  * Варианты времени для выпадающего списка: от from до to включительно с шагом step минут.
- * extra — уже выбранное значение не по сетке (например, 16:42 из старых данных), чтобы оно не пропало.
+ * extra - уже выбранное значение не по сетке (например, 16:42 из старых данных), чтобы оно не пропало.
  */
 export function timeOptions(from = "00:00", to = "23:55", step = 5, extra?: string): string[] {
   const times: string[] = [];
@@ -158,7 +158,7 @@ export interface Semester {
   label: string;
 }
 
-/** Семестр по дате: осенний — сентябрь–январь, весенний — февраль–август */
+/** Семестр по дате: осенний - сентябрь–январь, весенний - февраль–август */
 export function semesterOf(value: Date | string = new Date()): Semester {
   const d = toDate(value);
   const month = d.getMonth();

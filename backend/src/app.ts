@@ -9,18 +9,18 @@ import { env } from "./config/env";
 import { errorHandler, notFound } from "./middleware/error";
 import { apiRouter } from "./routes";
 
-// Стандартные сообщения zod — по-русски (свои тексты в схемах их перекрывают);
-// пропущенное поле — «Обязательное поле», а не «ожидалось string, получено undefined»
+// Стандартные сообщения zod - по-русски (свои тексты в схемах их перекрывают);
+// пропущенное поле - «Обязательное поле», а не «ожидалось string, получено undefined»
 z.config(z.locales.ru());
 z.config({
   customError: (issue) => (issue.code === "invalid_type" && issue.input === undefined ? "Обязательное поле" : undefined),
 });
 
-/** Express-приложение без запуска сервера — удобно для тестов */
+/** Express-приложение без запуска сервера - удобно для тестов */
 export function createApp() {
   const app = express();
 
-  // За nginx: настоящий IP клиента — из X-Forwarded-For (для ограничения попыток входа)
+  // За nginx: настоящий IP клиента - из X-Forwarded-For (для ограничения попыток входа)
   app.set("trust proxy", 1);
   app.use(helmet());
   // Фронт ходит через прокси на тот же домен; CORS нужен только для запросов с другого адреса (CORS_ORIGIN)
@@ -28,7 +28,7 @@ export function createApp() {
   app.use(express.json({ limit: "100kb" }));
   app.use(cookieParser());
 
-  // Загруженные обложки: имена случайные и не меняются — кэшируем надолго (nginx проксирует /uploads сюда)
+  // Загруженные обложки: имена случайные и не меняются - кэшируем надолго (nginx проксирует /uploads сюда)
   app.use("/uploads", express.static(path.resolve(env.UPLOAD_DIR), { maxAge: "30d", immutable: true, index: false }));
 
   app.use("/api", apiRouter);

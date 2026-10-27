@@ -12,11 +12,11 @@ import { User } from "./User";
 export enum RegistrationStatus {
   REGISTERED = "REGISTERED", // записан
   ATTENDED = "ATTENDED", // посетил (организатор отметил)
-  MISSED = "MISSED", // не пришёл (организатор отметил отсутствие) — место занимал, баллов нет
+  MISSED = "MISSED", // не пришёл (организатор отметил отсутствие) - место занимал, баллов нет
   CANCELED = "CANCELED", // отменил запись
 }
 
-/** Заняли место: записан, пришёл или отмечено отсутствие (отменившие — нет) */
+/** Заняли место: записан, пришёл или отмечено отсутствие (отменившие - нет) */
 export const OCCUPYING_STATUSES = [RegistrationStatus.REGISTERED, RegistrationStatus.ATTENDED, RegistrationStatus.MISSED];
 
 /** Статусы, которые ставит отметка посещения: пришёл, не пришёл или «без отметки» (снять) */

@@ -3,9 +3,9 @@ import { Card } from "@/shared/ui";
 import styles from "./AchievementsCard.module.css";
 
 export interface AchievementsCardProps {
-  /** Полученные достижения; пусто — «Достижений ещё нет» */
+  /** Полученные достижения; пусто - «Достижений ещё нет» */
   items: Achievement[];
-  /** Сколько всего достижений можно получить — для «3 из 8»; не передано — счётчика нет */
+  /** Сколько всего достижений можно получить - для «3 из 8»; не передано - счётчика нет */
   total?: number;
   className?: string;
 }
@@ -29,7 +29,7 @@ export function AchievementsCard({ items, total, className }: AchievementsCardPr
         {items.length === 0 ? (
           <div className={styles.empty}>
             <p className={styles.emptyTitle}>Достижений ещё нет</p>
-            <p className={styles.emptyText}>Участвуй в мероприятиях — первые награды появятся здесь.</p>
+            <p className={styles.emptyText}>Участвуй в мероприятиях - первые награды появятся здесь.</p>
           </div>
         ) : (
           <ul className={styles.list}>

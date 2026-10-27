@@ -11,7 +11,7 @@ export interface DateInputProps
   hint?: ReactNode;
   error?: ReactNode;
   className?: string;
-  /** «2026-11-07»; пусто — не выбрано */
+  /** «2026-11-07»; пусто - не выбрано */
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
@@ -20,8 +20,8 @@ export interface DateInputProps
 }
 
 /**
- * Дата как выпадающий список: в поле — «7 ноября 2026, суббота», по нажатию — системный календарь
- * (на телефоне — родной выбор даты). Внутри прозрачный <input type="date"> поверх всего поля.
+ * Дата как выпадающий список: в поле - «7 ноября 2026, суббота», по нажатию - системный календарь
+ * (на телефоне - родной выбор даты). Внутри прозрачный <input type="date"> поверх всего поля.
  */
 export function DateInput({
   label,

@@ -1,4 +1,4 @@
-/* На широком экране кнопка есть в RegistrationPanel — панель не нужна */
+/* На широком экране кнопка есть в RegistrationPanel - панель не нужна */
 .bar {
   display: none;
 }

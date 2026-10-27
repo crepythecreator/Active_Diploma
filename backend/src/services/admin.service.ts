@@ -68,7 +68,7 @@ export async function listUsers(query: AdminUsersQuery): Promise<AdminUsersPage>
   }
   if (query.role) qb.andWhere(":role = ANY(u.roles)", { role: query.role });
 
-  // skip/take с join-ами TypeORM оборачивает в подзапрос — сортировка только по свойствам («u.lastName»), не по колонкам
+  // skip/take с join-ами TypeORM оборачивает в подзапрос - сортировка только по свойствам («u.lastName»), не по колонкам
   const [users, total] = await qb
     .orderBy("u.lastName", "ASC")
     .addOrderBy("u.firstName", "ASC")
@@ -89,9 +89,9 @@ function rolesChangeText(before: Role[], after: Role[]): string | null {
 }
 
 /**
- * Роли, блокировка и подразделение пользователя. Себе нельзя снять права администратора и заблокировать себя —
+ * Роли, блокировка и подразделение пользователя. Себе нельзя снять права администратора и заблокировать себя -
  * иначе можно остаться без администратора. Роль студента выдаётся только тому, у кого есть профиль студента
- * (курс и группа — из регистрации). Организатору без подразделения его можно указать здесь, иначе он заполнит
+ * (курс и группа - из регистрации). Организатору без подразделения его можно указать здесь, иначе он заполнит
  * его сам в настройках. Изменение ролей приходит пользователю уведомлением.
  */
 export async function updateUser(adminId: string, userId: string, input: UpdateUserInput): Promise<AdminUserDto> {
@@ -101,7 +101,7 @@ export async function updateUser(adminId: string, userId: string, input: UpdateU
 
     if (userId === adminId) {
       if (input.roles && !input.roles.includes(Role.ADMIN)) {
-        throw new HttpError(409, "Нельзя снять права администратора с себя — попросите другого администратора");
+        throw new HttpError(409, "Нельзя снять права администратора с себя - попросите другого администратора");
       }
       if (input.isBlocked) throw new HttpError(409, "Нельзя заблокировать себя");
     }
@@ -109,7 +109,7 @@ export async function updateUser(adminId: string, userId: string, input: UpdateU
     const before = user.roles;
     if (input.roles) {
       if (input.roles.includes(Role.STUDENT) && !before.includes(Role.STUDENT) && !user.studentProfile) {
-        throw new HttpError(409, "У пользователя нет профиля студента (курс и группа) — роль студента выдать нельзя", {
+        throw new HttpError(409, "У пользователя нет профиля студента (курс и группа) - роль студента выдать нельзя", {
           roles: "Нет профиля студента",
         });
       }
@@ -120,7 +120,7 @@ export async function updateUser(adminId: string, userId: string, input: UpdateU
 
     if (input.department !== undefined) {
       if (!user.roles.includes(Role.ORGANIZER)) {
-        throw new HttpError(400, "Проверьте данные формы", { department: "Подразделение — только у организатора" });
+        throw new HttpError(400, "Проверьте данные формы", { department: "Подразделение - только у организатора" });
       }
       const profile = user.organizerProfile ?? manager.create(OrganizerProfile, { user });
       profile.department = input.department;

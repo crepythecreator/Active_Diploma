@@ -25,7 +25,7 @@ function summaryOf(step: number, form: EventForm, categoryName?: string): string
     }
     case "schedule": {
       const n = form.program.length;
-      return n ? `${n} ${plural(n, ["пункт", "пункта", "пунктов"])} программы` : "Без программы — можно добавить позже";
+      return n ? `${n} ${plural(n, ["пункт", "пункта", "пунктов"])} программы` : "Без программы - можно добавить позже";
     }
     case "participation": {
       const seats = Number(form.capacity);
@@ -44,7 +44,7 @@ function summaryOf(step: number, form: EventForm, categoryName?: string): string
   }
 }
 
-/** «Проверьте перед публикацией»: шаги 1–4 со сводкой; незаполненный — красный, с тем, чего не хватает */
+/** «Проверьте перед публикацией»: шаги 1–4 со сводкой; незаполненный - красный, с тем, чего не хватает */
 export function PublishChecklist({ form, onEdit }: PublishChecklistProps) {
   const { data: categories = [] } = useGetCategoriesQuery();
   const categoryName = categories.find((c) => c.id === form.categoryId)?.name;
@@ -62,7 +62,7 @@ export function PublishChecklist({ form, onEdit }: PublishChecklistProps) {
             <div className={styles.checkBody}>
               <span className={styles.checkTitle}>
                 {step.title}
-                <span className="visually-hidden">{problem ? " — нужно заполнить" : " — готово"}</span>
+                <span className="visually-hidden">{problem ? " - нужно заполнить" : " - готово"}</span>
               </span>
               <span className={styles.checkSummary}>{problem ?? summaryOf(i, form, categoryName)}</span>
             </div>

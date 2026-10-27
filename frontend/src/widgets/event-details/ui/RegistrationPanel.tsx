@@ -22,13 +22,13 @@ const note = (participation: Participation, event: RegistrationPanelProps["event
     case "available":
       return `Запись до ${formatDayMonthTime(registrationClosesAt(event))}. Подтверждение появится в личном кабинете.`;
     case "registered":
-      return "Ты в списке участников. Планы изменились — отмени запись, чтобы место досталось другому.";
+      return "Ты в списке участников. Планы изменились - отмени запись, чтобы место досталось другому.";
     case "attended":
       return "Участие подтверждено организатором, баллы начислены.";
     case "missed":
-      return "Организатор отметил, что тебя не было на мероприятии, — баллы не начислены. Ошибка? Напиши организатору.";
+      return "Организатор отметил, что тебя не было на мероприятии, - баллы не начислены. Ошибка? Напиши организатору.";
     case "full":
-      return "Все места заняты. Загляни позже — кто-то может отменить запись.";
+      return "Все места заняты. Загляни позже - кто-то может отменить запись.";
     case "closed":
       return new Date(event.startsAt) <= new Date()
         ? "Запись закрыта: мероприятие уже началось."
@@ -67,7 +67,7 @@ export function RegistrationPanel({
           {cancelling ? "Отменяем…" : "Отменить запись"}
         </button>
       )}
-      {/* «Мест нет» / «Запись закрыта» уже видны на кнопке и в подсказке — ошибку не дублируем */}
+      {/* «Мест нет» / «Запись закрыта» уже видны на кнопке и в подсказке - ошибку не дублируем */}
       {error && participation !== "full" && participation !== "closed" && <Alert className={styles.error}>{error}</Alert>}
       <p className={styles.note}>{note(participation, event)}</p>
     </section>

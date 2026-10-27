@@ -8,8 +8,8 @@ import { ProgramList } from "./ProgramList";
 import styles from "./ScheduleStep.module.css";
 
 /**
- * Шаг 3 «Расписание» (необязательный): время события сверху, слева — пункты программы
- * (порядок перетаскиванием), справа — форма нового пункта или правки выбранного. На узком — одна колонка.
+ * Шаг 3 «Расписание» (необязательный): время события сверху, слева - пункты программы
+ * (порядок перетаскиванием), справа - форма нового пункта или правки выбранного. На узком - одна колонка.
  */
 export function ScheduleStep({ form, errors, setField, goToStep }: EditorStepProps) {
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -18,7 +18,7 @@ export function ScheduleStep({ form, errors, setField, goToStep }: EditorStepPro
   const editingIndex = program.findIndex((i) => i.id === editingId);
   const editing = editingIndex >= 0 ? program[editingIndex] : undefined;
 
-  // Новый пункт продолжает предыдущий и тянется до конца события; время кончилось — начало выбирают сами
+  // Новый пункт продолжает предыдущий и тянется до конца события; время кончилось - начало выбирают сами
   const continued = program.at(-1)?.end ?? window?.start ?? "";
   const defaultStart = window && continued >= window.end ? "" : continued;
   const defaults: ProgramItemDraft = {
@@ -53,7 +53,7 @@ export function ScheduleStep({ form, errors, setField, goToStep }: EditorStepPro
       <div className={styles.columns}>
         <ProgramList items={program} errors={errors} editingId={editingId} onEdit={setEditingId} onMove={move} />
         <ProgramItemEditor
-          // Новый ключ — свежие поля: после добавления и при переключении на другой пункт
+          // Новый ключ - свежие поля: после добавления и при переключении на другой пункт
           key={editingId ?? `new-${program.length}`}
           number={editing ? editingIndex + 1 : program.length + 1}
           item={editing}

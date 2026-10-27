@@ -1,6 +1,6 @@
 import type { Profile, ProfileUpdate } from "@/entities/user";
 
-/** Поля формы как строки; курс — "1"–"6" */
+/** Поля формы как строки; курс - "1"–"6" */
 export interface ProfileValues {
   firstName: string;
   lastName: string;
@@ -9,7 +9,7 @@ export interface ProfileValues {
   department: string;
 }
 
-/** Ключи — как в ошибках API («studentProfile.groupName»), чтобы ошибки сервера легли на те же поля */
+/** Ключи - как в ошибках API («studentProfile.groupName»), чтобы ошибки сервера легли на те же поля */
 export type ProfileErrors = Partial<Record<"firstName" | "lastName" | "studentProfile.course" | "studentProfile.groupName" | "organizerProfile.department", string>>;
 
 export const profileValues = (profile: Profile): ProfileValues => ({

@@ -5,7 +5,7 @@ import type { EventDto, EventInput, EventStatus, EventsQuery, OrganizerEventDto 
 const LIST = { type: "Event" as const, id: "LIST" };
 const MINE = { type: "Event" as const, id: "MINE" };
 
-/** Пустые значения фильтров не попадают в URL — один и тот же набор фильтров = один ключ кэша */
+/** Пустые значения фильтров не попадают в URL - один и тот же набор фильтров = один ключ кэша */
 const clean = (query: EventsQuery) =>
   Object.fromEntries(Object.entries(query).filter(([, v]) => v !== undefined && v !== ""));
 
@@ -14,7 +14,7 @@ export const eventApi = baseApi.injectEndpoints({
     /** Доска: кэшируется отдельно для каждого набора фильтров */
     getEvents: build.query<EventDto[], EventsQuery>({
       query: (filters) => ({ url: "/events", params: clean(filters) }),
-      // Ключ кэша — по очищенным фильтрам: { q: "" } и {} — один и тот же запрос
+      // Ключ кэша - по очищенным фильтрам: { q: "" } и {} - один и тот же запрос
       serializeQueryArgs: ({ queryArgs, ...rest }) => defaultSerializeQueryArgs({ ...rest, queryArgs: clean(queryArgs) }),
       providesTags: (result) => [LIST, ...(result ?? []).map((e) => ({ type: "Event" as const, id: e.id }))],
     }),
@@ -42,7 +42,7 @@ export const eventApi = baseApi.injectEndpoints({
       query: ({ id, ...data }) => ({ url: `/events/${id}`, method: "PATCH", data }),
       invalidatesTags: (_r, _e, { id }) => [{ type: "Event", id }, LIST, MINE],
     }),
-    /** Правки опубликованного — в черновик (студенты видят прежнюю версию до PATCH) */
+    /** Правки опубликованного - в черновик (студенты видят прежнюю версию до PATCH) */
     savePendingChanges: build.mutation<OrganizerEventDto, { id: string } & Partial<EventInput>>({
       query: ({ id, ...data }) => ({ url: `/events/${id}/pending`, method: "PUT", data }),
       invalidatesTags: (_r, _e, { id }) => [{ type: "Event", id }],
@@ -64,7 +64,7 @@ export const eventApi = baseApi.injectEndpoints({
         return { url: "/uploads/cover", method: "POST", data, headers: { "Content-Type": "multipart/form-data" } };
       },
     }),
-    /** Закрыть запись досрочно (срок записи — сейчас) / открыть снова до начала */
+    /** Закрыть запись досрочно (срок записи - сейчас) / открыть снова до начала */
     closeRegistration: build.mutation<EventDto, string>({
       query: (id) => ({ url: `/events/${id}/registration/close`, method: "POST" }),
       invalidatesTags: (_r, _e, id) => [{ type: "Event", id }, LIST, MINE],
@@ -96,5 +96,5 @@ export const {
   useReopenRegistrationMutation,
 } = eventApi;
 
-/** Подгрузить событие заранее (наведение на «Подробнее») — модалка откроется уже с данными */
+/** Подгрузить событие заранее (наведение на «Подробнее») - модалка откроется уже с данными */
 export const usePrefetchEvent = () => eventApi.usePrefetch("getEvent", { ifOlderThan: 60 });

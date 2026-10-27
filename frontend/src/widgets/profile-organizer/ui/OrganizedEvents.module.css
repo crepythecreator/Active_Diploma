@@ -1,4 +1,4 @@
-/* container-type обнуляет «естественную» ширину — тянем на всю ширину родителя явно */
+/* container-type обнуляет «естественную» ширину - тянем на всю ширину родителя явно */
 .root {
   container-type: inline-size;
   box-sizing: border-box;

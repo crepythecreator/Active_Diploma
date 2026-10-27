@@ -7,12 +7,12 @@ import styles from "./OrganizerEventsPage.module.css";
 
 const STATUS_LABEL: Record<EventStatus, string> = { DRAFT: "Черновик", ACTIVE: "Опубликовано", COMPLETED: "Завершено" };
 
-/** Куда ведёт строка: черновик — в редактор, опубликованное и завершённое — на страницу управления событием */
+/** Куда ведёт строка: черновик - в редактор, опубликованное и завершённое - на страницу управления событием */
 const hrefOf = (e: OrganizerEventDto) => (e.status === "DRAFT" ? eventEditPath(e.id) : eventPath(e.id));
 
 /**
- * «Мои события» организатора — пока простой список (черновики, опубликованные, завершённые)
- * со входом в редактор; полноценная страница — по макету.
+ * «Мои события» организатора - пока простой список (черновики, опубликованные, завершённые)
+ * со входом в редактор; полноценная страница - по макету.
  */
 export function OrganizerEventsPage() {
   const { data: events = [], isLoading, isError, refetch } = useGetMyEventsQuery();
@@ -24,11 +24,11 @@ export function OrganizerEventsPage() {
       <PageTitle
         eyebrow="Кабинет организатора"
         title="Мои события"
-        description="Черновики видите только вы, опубликованные — все студенты на доске."
+        description="Черновики видите только вы, опубликованные - все студенты на доске."
         actions={<ButtonLink to={ROUTES.eventNew}>Создать событие</ButtonLink>}
       />
 
-      {justPublished && <Alert variant="info">Событие опубликовано — оно уже на доске мероприятий.</Alert>}
+      {justPublished && <Alert variant="info">Событие опубликовано - оно уже на доске мероприятий.</Alert>}
 
       {isLoading ? (
         <div className={styles.list} aria-busy="true">
@@ -44,12 +44,12 @@ export function OrganizerEventsPage() {
           </button>
         </Alert>
       ) : events.length === 0 ? (
-        <p className={styles.empty}>Событий пока нет — создайте первое.</p>
+        <p className={styles.empty}>Событий пока нет - создайте первое.</p>
       ) : (
         <ul className={styles.list}>
           {events.map((e) => (
             <li key={e.id}>
-              {/* Вся карточка — ссылка: на телефоне попасть в заголовок трудно */}
+              {/* Вся карточка - ссылка: на телефоне попасть в заголовок трудно */}
               <Link to={hrefOf(e)} className={styles.row}>
                 <span className={styles.top}>
                   <span className={[styles.status, styles[e.status]].join(" ")}>{STATUS_LABEL[e.status]}</span>

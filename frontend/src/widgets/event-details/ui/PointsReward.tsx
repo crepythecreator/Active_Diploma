@@ -6,7 +6,7 @@ export interface PointsRewardProps {
   points: number;
 }
 
-/** «+40 баллов актива» — сколько начислят за участие */
+/** «+40 баллов актива» - сколько начислят за участие */
 export function PointsReward({ points }: PointsRewardProps) {
   return (
     <div className={styles.reward}>

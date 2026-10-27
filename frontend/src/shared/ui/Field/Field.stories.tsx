@@ -44,7 +44,7 @@ export const EventForm: Story = {
   ),
 };
 
-/** Отдельное поле — все свойства на панели Controls */
+/** Отдельное поле - все свойства на панели Controls */
 export const Default: Story = {
   decorators: [(Story) => <div style={{ maxWidth: 480 }}><Story /></div>],
 };
@@ -91,7 +91,7 @@ export const Password: Story = {
   ),
 };
 
-/** Дата как выпадающий список: «7 ноября 2026, суббота», по нажатию — календарь */
+/** Дата как выпадающий список: «7 ноября 2026, суббота», по нажатию - календарь */
 export const DateField: Story = {
   render: () => {
     const [value, setValue] = useState("2026-11-07");

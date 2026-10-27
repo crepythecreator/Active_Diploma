@@ -2,12 +2,12 @@ import { ArrowUpRightIcon, CheckCircleIcon } from "@/shared/ui";
 import styles from "./PortfolioNote.module.css";
 
 export interface PortfolioNoteProps {
-  /** Скачать портфолио; не передано — кнопка неактивна (выгрузки пока нет) */
+  /** Скачать портфолио; не передано - кнопка неактивна (выгрузки пока нет) */
   onDownload?: () => void;
   className?: string;
 }
 
-/** «Каждое участие имеет значение» и «Скачать портфолио»: на ПК — строка со ссылкой, на узком — кнопка во всю ширину */
+/** «Каждое участие имеет значение» и «Скачать портфолио»: на ПК - строка со ссылкой, на узком - кнопка во всю ширину */
 export function PortfolioNote({ onDownload, className }: PortfolioNoteProps) {
   return (
     <div className={[styles.root, className].filter(Boolean).join(" ")}>

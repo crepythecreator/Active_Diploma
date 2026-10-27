@@ -22,7 +22,7 @@ export interface HttpError {
   message: string;
 }
 
-/** baseQuery для RTK Query на axios: RTK Query отвечает за кэш, axios — за транспорт */
+/** baseQuery для RTK Query на axios: RTK Query отвечает за кэш, axios - за транспорт */
 export const axiosBaseQuery: BaseQueryFn<HttpRequest, unknown, HttpError> = async (request, { signal }) => {
   const config = typeof request === "string" ? { url: request } : request;
   try {

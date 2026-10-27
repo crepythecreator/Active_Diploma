@@ -23,7 +23,7 @@ export function filterEvents(events: EventDto[], { q, categoryId, sort = "date_a
   return filtered.sort((a, b) => direction * a.startsAt.localeCompare(b.startsAt));
 }
 
-/** Категории, которые есть среди событий (без повторов, по алфавиту) — для чипов фильтра без отдельного запроса */
+/** Категории, которые есть среди событий (без повторов, по алфавиту) - для чипов фильтра без отдельного запроса */
 export function categoriesOf(events: EventDto[]): EventDto["category"][] {
   const byId = new Map(events.map((e) => [e.category.id, e.category]));
   return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name, "ru"));

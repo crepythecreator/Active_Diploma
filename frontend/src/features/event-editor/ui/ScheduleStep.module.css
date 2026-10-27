@@ -23,7 +23,7 @@
   font-size: 13px;
 }
 
-/* Узкий: список, под ним форма; от 760px — две колонки */
+/* Узкий: список, под ним форма; от 760px - две колонки */
 .columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

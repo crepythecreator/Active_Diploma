@@ -6,11 +6,11 @@ import styles from "./EventArticle.module.css";
 
 export interface EventArticleProps {
   event: EventDto;
-  /** Своя программа (у организатора — с перестановкой); по умолчанию — EventProgram */
+  /** Своя программа (у организатора - с перестановкой); по умолчанию - EventProgram */
   program?: ReactNode;
   /** Действия у заголовка «Программа»: «+ Добавить пункт», «Изменить расписание» */
   programActions?: ReactNode;
-  /** Заголовок «Программа» и без пунктов — организатору, чтобы было где добавить */
+  /** Заголовок «Программа» и без пунктов - организатору, чтобы было где добавить */
   showEmptyProgram?: boolean;
   className?: string;
 }
@@ -18,7 +18,7 @@ export interface EventArticleProps {
 /** Абзацы разделены пустой строкой */
 const paragraphs = (text: string) => text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
 
-/** Где: место с уточнением или «Онлайн»; ссылка для онлайна — только записавшимся */
+/** Где: место с уточнением или «Онлайн»; ссылка для онлайна - только записавшимся */
 function placeOf(event: EventDto): { primary: string; secondary: ReactNode } {
   const registered = event.myRegistrationStatus === "REGISTERED" || event.myRegistrationStatus === "ATTENDED";
   const online =
@@ -34,8 +34,8 @@ function placeOf(event: EventDto): { primary: string; secondary: ReactNode } {
 }
 
 /**
- * Событие отдельной страницей — одинаково для студента и организатора: обложка, метки, заголовок,
- * когда и где, описание, программа, условия и организатор. Справа на странице — своя колонка у каждого.
+ * Событие отдельной страницей - одинаково для студента и организатора: обложка, метки, заголовок,
+ * когда и где, описание, программа, условия и организатор. Справа на странице - своя колонка у каждого.
  * Раскладка по ширине блока (container event-details, 720px).
  */
 export function EventArticle({ event, program, programActions, showEmptyProgram = false, className }: EventArticleProps) {

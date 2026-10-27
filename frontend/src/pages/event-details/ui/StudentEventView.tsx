@@ -6,7 +6,7 @@ import { ROUTES } from "@/shared/config";
 import { EventPageLayout } from "./EventPageLayout";
 import styles from "./EventPage.module.css";
 
-/** Событие глазами студента (и организатора чужого события): справа запись и баллы, на телефоне — панель снизу */
+/** Событие глазами студента (и организатора чужого события): справа запись и баллы, на телефоне - панель снизу */
 export function StudentEventView({ event }: { event: EventDto }) {
   const registration = useEventRegistration();
   const cancellation = useCancelRegistration();

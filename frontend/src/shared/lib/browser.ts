@@ -1,6 +1,6 @@
 /**
- * Скопировать текст. Clipboard API есть только в защищённом контексте (https, localhost) —
- * по http с телефона в локальной сети копируем через скрытое поле. false — не получилось.
+ * Скопировать текст. Clipboard API есть только в защищённом контексте (https, localhost) -
+ * по http с телефона в локальной сети копируем через скрытое поле. false - не получилось.
  */
 export async function copyText(text: string): Promise<boolean> {
   try {
@@ -9,7 +9,7 @@ export async function copyText(text: string): Promise<boolean> {
       return true;
     }
   } catch {
-    // ниже — запасной способ
+    // ниже - запасной способ
   }
   const field = document.createElement("textarea");
   field.value = text;

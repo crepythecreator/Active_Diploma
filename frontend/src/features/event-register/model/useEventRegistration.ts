@@ -3,7 +3,7 @@ import { getErrorMessage } from "@/shared/api";
 
 /**
  * Запись студента на мероприятие. RTK Query сам обновит карточку (счётчик мест, «Вы записаны»)
- * и список записей — мутация инвалидирует Event:id и Registration.
+ * и список записей - мутация инвалидирует Event:id и Registration.
  * Ошибку («Мест нет», «Запись закрыта…») показываем у того мероприятия, на которое записывались.
  */
 export function useEventRegistration() {

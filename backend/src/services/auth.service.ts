@@ -30,7 +30,7 @@ export const toSessionUser = (user: User): SessionUserDto => ({
 const EMAIL_TAKEN = "Этот email уже зарегистрирован";
 const LOGIN_TAKEN = "Этот логин уже занят";
 
-/** Логин сравниваем без учёта регистра: «Anya» и «anya» — один логин */
+/** Логин сравниваем без учёта регистра: «Anya» и «anya» - один логин */
 const findByLogin = (login: string) =>
   users().createQueryBuilder("u").where("LOWER(u.login) = LOWER(:login)", { login });
 
@@ -42,7 +42,7 @@ function takenFieldOf(error: unknown): "email" | "login" | null {
   return driver.detail?.includes("(email)") ? "email" : driver.detail?.includes("(login)") ? "login" : null;
 }
 
-/** Регистрация студента: пользователь с ролью STUDENT и профиль студента — в одной транзакции */
+/** Регистрация студента: пользователь с ролью STUDENT и профиль студента - в одной транзакции */
 export async function register(input: RegisterInput): Promise<SessionUserDto> {
   const errors: Record<string, string> = {};
   if (await users().exists({ where: { email: input.email } })) errors.email = EMAIL_TAKEN;
@@ -72,7 +72,7 @@ export async function register(input: RegisterInput): Promise<SessionUserDto> {
   }
 }
 
-/** Вход по email (если есть «@») или логину. Неверные данные — одна и та же ошибка, без подсказки, что именно не так */
+/** Вход по email (если есть «@») или логину. Неверные данные - одна и та же ошибка, без подсказки, что именно не так */
 export async function login({ identifier, password }: LoginInput): Promise<SessionUserDto> {
   const query = identifier.includes("@")
     ? users().createQueryBuilder("u").where("u.email = :email", { email: identifier.toLowerCase() })
@@ -86,7 +86,7 @@ export async function login({ identifier, password }: LoginInput): Promise<Sessi
   return toSessionUser(user);
 }
 
-/** Для middleware: роли и блокировка — из БД, поэтому выдача прав и блокировка действуют сразу */
+/** Для middleware: роли и блокировка - из БД, поэтому выдача прав и блокировка действуют сразу */
 export async function findActiveUser(id: string): Promise<Pick<User, "id" | "roles"> | null> {
   const user = await users().findOne({ where: { id }, select: { id: true, roles: true, isBlocked: true } });
   return user && !user.isBlocked ? user : null;

@@ -4,14 +4,14 @@ import { HttpError } from "./error";
 interface RateLimitOptions {
   windowMs: number;
   max: number;
-  /** По чему считать попытки; по умолчанию — IP */
+  /** По чему считать попытки; по умолчанию - IP */
   key?: (req: Request) => string;
   message?: string;
 }
 
 /**
  * Ограничение частоты запросов в памяти процесса (один экземпляр backend).
- * Если backend станет несколько — перенести счётчики в Redis.
+ * Если backend станет несколько - перенести счётчики в Redis.
  */
 export function rateLimit({ windowMs, max, key = (req) => req.ip ?? "unknown", message }: RateLimitOptions): RequestHandler {
   const hits = new Map<string, { count: number; resetAt: number }>();

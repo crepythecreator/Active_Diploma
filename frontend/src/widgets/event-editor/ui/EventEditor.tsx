@@ -26,14 +26,14 @@ const STEP_FIELDS: Record<EventEditorStepKey, ComponentType<EditorStepProps>> = 
 };
 
 export interface EventEditorProps {
-  /** Сохранённое мероприятие (черновик или опубликованное); нет — создаём новое */
+  /** Сохранённое мероприятие (черновик или опубликованное); нет - создаём новое */
   event?: OrganizerEventDto;
 }
 
 /**
- * Мастер создания и правки мероприятия: шапка со статусом, этапы (ПК — список слева, телефон — полоски сверху),
- * карточка текущего шага с кнопками. Логика — в features/event-editor (useEventEditor).
- * Раскладка — по ширине самого виджета (container query, 960px).
+ * Мастер создания и правки мероприятия: шапка со статусом, этапы (ПК - список слева, телефон - полоски сверху),
+ * карточка текущего шага с кнопками. Логика - в features/event-editor (useEventEditor).
+ * Раскладка - по ширине самого виджета (container query, 960px).
  */
 export function EventEditor({ event }: EventEditorProps) {
   const editor = useEventEditor(event);
@@ -42,7 +42,7 @@ export function EventEditor({ event }: EventEditorProps) {
   const Fields = STEP_FIELDS[current.key];
   const published = status !== "DRAFT";
   const isLast = step === steps.length - 1;
-  // «Далее» на шагах, на последнем — «Опубликовать» (у опубликованного — «Сохранить изменения»)
+  // «Далее» на шагах, на последнем - «Опубликовать» (у опубликованного - «Сохранить изменения»)
   const submit = () => (!isLast ? editor.next() : published ? editor.saveDraft() : editor.publish());
   const stepsNav = { steps, current: step, isAvailable: editor.isAvailable, isDone: editor.isDone, onSelect: editor.goTo };
 

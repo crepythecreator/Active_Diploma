@@ -18,5 +18,5 @@ const meta = {
 
 export default meta;
 
-/** Сузьте окно до 640px и меньше — мобильная раскладка в три строки */
+/** Сузьте окно до 640px и меньше - мобильная раскладка в три строки */
 export const Default: StoryObj<typeof meta> = {};

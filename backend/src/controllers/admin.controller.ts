@@ -15,7 +15,7 @@ export async function listUsers(req: Request, res: Response) {
   res.json(await adminService.listUsers(parseOrThrow(adminUsersQuerySchema, req.query)));
 }
 
-/** PATCH /admin/users/:id — роли, блокировка, подразделение */
+/** PATCH /admin/users/:id - роли, блокировка, подразделение */
 export async function updateUser(req: Request, res: Response) {
   res.json(await adminService.updateUser(currentUser(req).id, parseUserIdParam(req.params.id), req.body));
 }
@@ -30,12 +30,12 @@ export async function groups(req: Request, res: Response) {
   res.json(await statsService.groups(parseOrThrow(statsPeriodSchema, req.query)));
 }
 
-/** GET /admin/stats/students?group&from&to — студенты группы */
+/** GET /admin/stats/students?group&from&to - студенты группы */
 export async function groupStudents(req: Request, res: Response) {
   res.json(await statsService.groupStudents(parseOrThrow(groupStudentsQuerySchema, req.query)));
 }
 
-/** GET /admin/stats/students/:id — карточка студента */
+/** GET /admin/stats/students/:id - карточка студента */
 export async function student(req: Request, res: Response) {
   res.json(await statsService.student(parseUserIdParam(req.params.id)));
 }

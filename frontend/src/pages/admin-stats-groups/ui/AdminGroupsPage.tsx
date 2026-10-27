@@ -8,7 +8,7 @@ import styles from "./AdminStats.module.css";
 
 /**
  * Группы: студентов, сколько побывали хотя бы раз, записи, пришли, явка (за период) и баллы (всего).
- * Больше пришедших — выше; поиск по названию — на клиенте. Группа открывает список её студентов.
+ * Больше пришедших - выше; поиск по названию - на клиенте. Группа открывает список её студентов.
  */
 export function AdminGroupsPage() {
   const { range, search } = useStatsPeriod();
@@ -18,7 +18,7 @@ export function AdminGroupsPage() {
 
   return (
     <div className={styles.page}>
-      <AdminHeader title="Группы" description="Участие студентов по учебным группам. Баллы — накопленные за всё время." withPeriod />
+      <AdminHeader title="Группы" description="Участие студентов по учебным группам. Баллы - накопленные за всё время." withPeriod />
 
       <Input
         type="search"

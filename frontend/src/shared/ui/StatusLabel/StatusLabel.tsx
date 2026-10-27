@@ -12,7 +12,7 @@ const STATUSES: Record<StatusKind, { label: string; icon: ReactNode }> = {
 };
 
 export interface StatusLabelProps {
-  /** confirmed — зелёный, pending — синий, rejected — красный */
+  /** confirmed - зелёный, pending - синий, rejected - красный */
   status: StatusKind;
   className?: string;
 }

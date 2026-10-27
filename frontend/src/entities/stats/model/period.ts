@@ -12,8 +12,8 @@ export const STATS_PERIODS: { value: StatsPeriod; label: string }[] = [
 export const isStatsPeriod = (value: string | null): value is StatsPeriod => STATS_PERIODS.some((p) => p.value === value);
 
 /**
- * Границы периода (как semesterOf в shared/lib): осенний семестр — сентябрь–январь, весенний — февраль–август;
- * учебный год — с 1 сентября по 31 августа
+ * Границы периода (как semesterOf в shared/lib): осенний семестр - сентябрь–январь, весенний - февраль–август;
+ * учебный год - с 1 сентября по 31 августа
  */
 export function periodRange(period: StatsPeriod, now = new Date()): StatsPeriodRange {
   if (period === "all") return {};
@@ -29,9 +29,9 @@ export function periodRange(period: StatsPeriod, now = new Date()): StatsPeriodR
     : { from: new Date(y, 1, 1).toISOString(), to: new Date(y, 8, 1).toISOString() };
 }
 
-/** Явка по завершённым: пришли / записались на завершённые; null — завершённых с записью ещё нет */
+/** Явка по завершённым: пришли / записались на завершённые; null - завершённых с записью ещё нет */
 export const attendanceRate = (c: AttendanceCounts): number | null =>
   c.completedRegistered > 0 ? c.attended / c.completedRegistered : null;
 
-/** «70%» или «—» */
-export const formatRate = (rate: number | null) => (rate === null ? "—" : `${Math.round(rate * 100)}%`);
+/** «70%» или «-» */
+export const formatRate = (rate: number | null) => (rate === null ? "-" : `${Math.round(rate * 100)}%`);

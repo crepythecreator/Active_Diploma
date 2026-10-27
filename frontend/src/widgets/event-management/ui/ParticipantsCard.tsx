@@ -86,7 +86,7 @@ export function ParticipantsCard({ event, participants, isLoading, isError, onRe
         </div>
       ) : found.length === 0 ? (
         <p className={styles.participantsEmpty}>
-          {participants.length === 0 ? "Пока никто не записался." : "Никого не нашли — проверьте запрос или фильтр."}
+          {participants.length === 0 ? "Пока никто не записался." : "Никого не нашли - проверьте запрос или фильтр."}
         </p>
       ) : (
         <ul className={styles.participants}>

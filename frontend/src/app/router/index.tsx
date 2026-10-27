@@ -9,10 +9,10 @@ import { ProtectedRoute } from "./ProtectedRoute";
 import { RoleRoute } from "./RoleRoute";
 
 /**
- * Доступ задаётся вложенностью: GuestRoute — только гости, ProtectedRoute — только вошедшие,
- * внутри него RoleRoute — по ролям. Новую страницу кладём в нужную группу, отдельных проверок в страницах не нужно.
- * Макет — тоже по группе: гостям AuthLayout (без шапки и подвала), вошедшим RootLayout.
- * Страницы грузятся лениво — отдельными чанками при первом переходе.
+ * Доступ задаётся вложенностью: GuestRoute - только гости, ProtectedRoute - только вошедшие,
+ * внутри него RoleRoute - по ролям. Новую страницу кладём в нужную группу, отдельных проверок в страницах не нужно.
+ * Макет - тоже по группе: гостям AuthLayout (без шапки и подвала), вошедшим RootLayout.
+ * Страницы грузятся лениво - отдельными чанками при первом переходе.
  */
 export const router = createBrowserRouter([
   {
@@ -32,14 +32,14 @@ export const router = createBrowserRouter([
         ],
       },
 
-      // Всё остальное — только после входа
+      // Всё остальное - только после входа
       {
         Component: ProtectedRoute,
         children: [
           {
             Component: RootLayout,
             children: [
-              // Главная — доска мероприятий; старый адрес пропуска ведёт в профиль
+              // Главная - доска мероприятий; старый адрес пропуска ведёт в профиль
               { index: true, element: <Navigate to={ROUTES.events} replace /> },
               { path: ROUTES.pass, element: <Navigate to={ROUTES.profile} replace /> },
               { path: ROUTES.profile, lazy: () => import("@/pages/profile").then((m) => ({ Component: m.ProfilePage })) },
@@ -52,7 +52,7 @@ export const router = createBrowserRouter([
                 path: ROUTES.notifications,
                 lazy: () => import("@/pages/notifications").then((m) => ({ Component: m.NotificationsPage })),
               },
-              // Доска и событие (модалкой поверх доски или отдельной страницей) — см. EventsRoutes
+              // Доска и событие (модалкой поверх доски или отдельной страницей) - см. EventsRoutes
               {
                 path: ROUTES.events,
                 Component: EventsSection,
@@ -70,8 +70,8 @@ export const router = createBrowserRouter([
                 ],
               },
 
-              // Организаторы: свои мероприятия и редактор (новое и сохранённое — одна страница,
-              // после первого сохранения адрес меняется, редактор остаётся); дальше — organizer-stats
+              // Организаторы: свои мероприятия и редактор (новое и сохранённое - одна страница,
+              // после первого сохранения адрес меняется, редактор остаётся); дальше - organizer-stats
               {
                 element: <RoleRoute roles={["ORGANIZER"]} />,
                 children: [

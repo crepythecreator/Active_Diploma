@@ -16,7 +16,7 @@ type Story = StoryObj<typeof meta>;
 /** Сейчас: логики достижений ещё нет */
 export const Empty: Story = {};
 
-/** Как в макете — когда появится выдача достижений */
+/** Как в макете - когда появится выдача достижений */
 export const WithAchievements: Story = {
   args: {
     total: 8,

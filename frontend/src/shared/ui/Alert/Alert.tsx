@@ -3,7 +3,7 @@ import { InfoIcon } from "../icons";
 import styles from "./Alert.module.css";
 
 export interface AlertProps {
-  /** error — красная (ошибка отправки формы), info — нейтральная подсказка */
+  /** error - красная (ошибка отправки формы), info - нейтральная подсказка */
   variant?: "error" | "info";
   /** Своя иконка вместо «i» (например, галочка) */
   icon?: ReactNode;

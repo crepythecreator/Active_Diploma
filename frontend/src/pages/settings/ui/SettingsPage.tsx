@@ -32,8 +32,8 @@ function Section({ id, active, lead, children }: { id: SectionId; active: boolea
 }
 
 /**
- * Настройки по разделам: личные данные, безопасность, уведомления. Открыт один раздел, он же — в адресе
- * (`?section=security`, без параметра — первый). На ПК разделы слева столбиком, на телефоне — строкой над карточкой.
+ * Настройки по разделам: личные данные, безопасность, уведомления. Открыт один раздел, он же - в адресе
+ * (`?section=security`, без параметра - первый). На ПК разделы слева столбиком, на телефоне - строкой над карточкой.
  */
 export function SettingsPage() {
   const { data: profile, isLoading, isError, refetch } = useGetProfileQuery();
@@ -41,7 +41,7 @@ export function SettingsPage() {
   const requested = params.get("section");
   const active: SectionId = isSection(requested) ? requested : SECTIONS[0].id;
 
-  // Телефон: строка разделов шире экрана — докручиваем её до открытого (страницу не трогаем)
+  // Телефон: строка разделов шире экрана - докручиваем её до открытого (страницу не трогаем)
   const navRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const nav = navRef.current;

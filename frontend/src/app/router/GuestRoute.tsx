@@ -5,8 +5,8 @@ import { useAppSelector } from "@/shared/lib";
 import { PageLoader } from "@/shared/ui";
 
 /**
- * Вход и регистрация — только для гостей. Вошедшего (в том числе сразу после входа)
- * отправляет туда, откуда его привёл ProtectedRoute, иначе — на главную.
+ * Вход и регистрация - только для гостей. Вошедшего (в том числе сразу после входа)
+ * отправляет туда, откуда его привёл ProtectedRoute, иначе - на главную.
  */
 export function GuestRoute() {
   const status = useAppSelector(selectSessionStatus);

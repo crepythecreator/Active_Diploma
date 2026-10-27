@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import styles from "./Tag.module.css";
 
 export interface TagProps {
-  /** accent — голубая (категория), light — белая (поверх фото), muted — серая (на белом) */
+  /** accent - голубая (категория), light - белая (поверх фото), muted - серая (на белом) */
   variant?: "accent" | "light" | "muted";
   children: ReactNode;
   className?: string;

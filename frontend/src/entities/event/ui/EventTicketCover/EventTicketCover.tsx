@@ -12,8 +12,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const hhmm = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
 /**
- * Обложка-«билет»: сверху своя картинка или синий фон с названием, снизу по линии отрыва — тип и время.
- * Без загруженной обложки событие выглядит так и в каталоге. Размеры текста — от ширины самого блока.
+ * Обложка-«билет»: сверху своя картинка или синий фон с названием, снизу по линии отрыва - тип и время.
+ * Без загруженной обложки событие выглядит так и в каталоге. Размеры текста - от ширины самого блока.
  */
 export function EventTicketCover({ event, className }: EventTicketCoverProps) {
   const start = event.startsAt ? new Date(event.startsAt) : null;

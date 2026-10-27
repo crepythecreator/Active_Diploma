@@ -41,7 +41,7 @@ export const Ghost: Story = {
   args: { variant: "ghost", children: "Отмена" },
 };
 
-/** Текстовая — второстепенное действие рядом с основной кнопкой */
+/** Текстовая - второстепенное действие рядом с основной кнопкой */
 export const Text: Story = {
   args: { variant: "text", children: "Сохранить черновик" },
 };

@@ -18,14 +18,14 @@ export interface EventDto {
   format: Event["format"];
   onlineUrl: string | null;
   coverUrl: string | null;
-  /** null — только у черновика, у опубликованных даты есть всегда */
+  /** null - только у черновика, у опубликованных даты есть всегда */
   startsAt: Date | null;
   endsAt: Date | null;
   points: number;
   capacity: number | null;
-  /** До какого момента запись; null — до начала */
+  /** До какого момента запись; null - до начала */
   registrationDeadline: Date | null;
-  /** Рубли; 0 — бесплатно */
+  /** Рубли; 0 - бесплатно */
   price: number;
   status: EventStatus;
   updatedAt: Date;
@@ -33,24 +33,24 @@ export interface EventDto {
   organizer: { id: string; firstName: string; lastName: string; department?: string | null; email?: string };
   /** Заняли место: REGISTERED + ATTENDED + MISSED (отменившие не считаются) */
   registeredCount: number;
-  /** Запись текущего пользователя; null — не записан */
+  /** Запись текущего пользователя; null - не записан */
   myRegistrationStatus: RegistrationStatus | null;
-  /** Неопубликованные правки — только своему организатору в GET /events/:id */
+  /** Неопубликованные правки - только своему организатору в GET /events/:id */
   pendingChanges?: Record<string, unknown> | null;
-  /** Посещение отмечено (ATTENDED) — только в GET /events/mine (явка в профиле организатора) */
+  /** Посещение отмечено (ATTENDED) - только в GET /events/mine (явка в профиле организатора) */
   attendedCount?: number;
-  /** Сколько отменили запись — только своему организатору в GET /events/:id (для итогов) */
+  /** Сколько отменили запись - только своему организатору в GET /events/:id (для итогов) */
   canceledCount?: number;
-  /** Скольким записавшимся ушло уведомление об изменениях — только в ответе PATCH /events/:id */
+  /** Скольким записавшимся ушло уведомление об изменениях - только в ответе PATCH /events/:id */
   notifiedCount?: number;
-  // Подробности — только в GET /events/:id
+  // Подробности - только в GET /events/:id
   tagline?: string | null;
   locationDetails?: string | null;
   program?: EventProgramItem[];
   requirements?: string | null;
 }
 
-/** Сколько мероприятий отдаём за раз: за месяц обычно десятки; если станут сотни — нужна пагинация */
+/** Сколько мероприятий отдаём за раз: за месяц обычно десятки; если станут сотни - нужна пагинация */
 const LIST_LIMIT = 500;
 
 const OCCUPYING = OCCUPYING_STATUSES;
@@ -61,7 +61,7 @@ const registrations = () => AppDataSource.getRepository(EventRegistration);
 /** Экранирование % и _ для ILIKE: «100%» ищется буквально */
 const likePattern = (text: string) => `%${text.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 
-/** Занятые места и запись текущего пользователя — двумя запросами на весь список */
+/** Занятые места и запись текущего пользователя - двумя запросами на весь список */
 async function registrationInfo(eventIds: string[], userId: string) {
   const counts = new Map<string, number>();
   const attended = new Map<string, number>();
@@ -148,7 +148,7 @@ export async function listEvents(query: EventsQuery, userId: string): Promise<Ev
     qb.andWhere("(e.title ILIKE :q OR e.description ILIKE :q OR e.location ILIKE :q)", { q: likePattern(query.q) });
   }
 
-  // Join-ы только «многие к одному» (строка на мероприятие) — хватает limit, без подзапроса take()
+  // Join-ы только «многие к одному» (строка на мероприятие) - хватает limit, без подзапроса take()
   const direction = query.sort === "date_desc" ? "DESC" : "ASC";
   const list = await qb.orderBy("e.startsAt", direction).addOrderBy("e.id", "ASC").limit(LIST_LIMIT).getMany();
 
@@ -157,7 +157,7 @@ export async function listEvents(query: EventsQuery, userId: string): Promise<Ev
 }
 
 /**
- * Одно мероприятие со всеми подробностями. Черновик (DRAFT) виден только его организатору —
+ * Одно мероприятие со всеми подробностями. Черновик (DRAFT) виден только его организатору -
  * остальным «не найдено», чтобы не раскрывать, что такое мероприятие есть.
  */
 export async function getEvent(id: string, userId: string): Promise<EventDto> {
@@ -183,7 +183,7 @@ export async function getEvent(id: string, userId: string): Promise<EventDto> {
 
 // ---------- Организатор: свои мероприятия ----------
 
-/** Свои мероприятия (все статусы): черновики без даты — первыми, дальше поздние сверху */
+/** Свои мероприятия (все статусы): черновики без даты - первыми, дальше поздние сверху */
 export async function listMine(query: MyEventsQuery, userId: string): Promise<EventDto[]> {
   const qb = events()
     .createQueryBuilder("e")
@@ -202,7 +202,7 @@ export async function listMine(query: MyEventsQuery, userId: string): Promise<Ev
   return list.map((e) => ({ ...toEventDto(e, info, false), attendedCount: info.attended.get(e.id) ?? 0 }));
 }
 
-/** Своё мероприятие; чужое — «не найдено», как и несуществующее */
+/** Своё мероприятие; чужое - «не найдено», как и несуществующее */
 async function findOwn(id: string, userId: string): Promise<Event> {
   const event = await events().findOne({ where: { id }, relations: { organizer: true, category: true } });
   if (!event || event.organizer.id !== userId) throw new HttpError(404, "Мероприятие не найдено");
@@ -215,7 +215,7 @@ async function findCategory(id: string): Promise<Category> {
   return category;
 }
 
-/** Поля из запроса → поля модели (categoryId — отдельно, через findCategory) */
+/** Поля из запроса → поля модели (categoryId - отдельно, через findCategory) */
 function assignFields(event: Event, { categoryId: _categoryId, ...fields }: UpdateEventInput) {
   Object.assign(event, Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined)));
 }
@@ -230,12 +230,12 @@ function checkDates(event: Event) {
 }
 
 /**
- * Чего не хватает для публикации: { поле: что сделать }. Ключи — поля API, по ним фронт открывает нужный шаг.
- * requireFuture — начало в будущем: при публикации да, при правке уже идущего мероприятия — нет.
+ * Чего не хватает для публикации: { поле: что сделать }. Ключи - поля API, по ним фронт открывает нужный шаг.
+ * requireFuture - начало в будущем: при публикации да, при правке уже идущего мероприятия - нет.
  */
 export function publishProblems(event: Event, requireFuture: boolean): Record<string, string> {
   const problems: Record<string, string> = {};
-  if (event.description.trim().length < 20) problems.description = "Добавьте описание — хотя бы пару предложений";
+  if (event.description.trim().length < 20) problems.description = "Добавьте описание - хотя бы пару предложений";
   if (!event.startsAt) problems.startsAt = "Укажите дату и время начала";
   else if (requireFuture && event.startsAt <= new Date()) problems.startsAt = "Начало должно быть в будущем";
   if (!event.endsAt) problems.endsAt = "Укажите время окончания";
@@ -264,7 +264,7 @@ export async function createEvent(input: CreateEventInput, userId: string): Prom
   return getEvent(saved.id, userId);
 }
 
-/** Что из изменённого важно записавшимся — для текста уведомления (вместимость, срок записи, обложка — нет) */
+/** Что из изменённого важно записавшимся - для текста уведомления (вместимость, срок записи, обложка - нет) */
 const NOTIFY_FIELDS: { label: string; fields: (keyof Event)[] }[] = [
   { label: "название", fields: ["title"] },
   { label: "дату и время", fields: ["startsAt", "endsAt"] },
@@ -277,11 +277,11 @@ const NOTIFY_FIELDS: { label: string; fields: (keyof Event)[] }[] = [
   { label: "баллы за участие", fields: ["points"] },
 ];
 
-/** Значение для сравнения «до/после»; даты — с точностью до минуты (форма редактора секунд не хранит) */
+/** Значение для сравнения «до/после»; даты - с точностью до минуты (форма редактора секунд не хранит) */
 const comparable = (value: unknown) =>
   JSON.stringify(value instanceof Date ? Math.floor(value.getTime() / 60_000) : (value ?? null));
 
-/** Что поменялось для студентов: «дату и время», «место» — по снимку полей до правки */
+/** Что поменялось для студентов: «дату и время», «место» - по снимку полей до правки */
 function changedForStudents(before: Record<string, string>, event: Event): string[] {
   return NOTIFY_FIELDS.filter((g) => g.fields.some((f) => before[f] !== comparable(event[f]))).map((g) => g.label);
 }
@@ -313,7 +313,7 @@ async function notifyAboutChanges(event: Event, changes: string[]): Promise<numb
 }
 
 /**
- * Правка своего мероприятия. Черновик — любые поля по частям. Опубликованное должно остаться полным
+ * Правка своего мероприятия. Черновик - любые поля по частям. Опубликованное должно остаться полным
  * (те же проверки, что при публикации) и вмещать уже записавшихся; после сохранения черновик правок
  * (pendingChanges) очищается, а записавшиеся получают уведомление о важных изменениях. Завершённое не меняется.
  */
@@ -331,13 +331,13 @@ export async function updateEvent(id: string, input: UpdateEventInput, userId: s
 
   const published = event.status === EventStatus.ACTIVE;
   if (published) {
-    // Перенести начало можно только в будущее; не трогали дату — уже начавшееся править можно
+    // Перенести начало можно только в будущее; не трогали дату - уже начавшееся править можно
     const problems = publishProblems(event, event.startsAt?.getTime() !== startsBefore);
     if (Object.keys(problems).length > 0) throw new HttpError(400, "Опубликованное мероприятие должно быть заполнено", problems);
     const { counts } = await registrationInfo([event.id], userId);
     const taken = counts.get(event.id) ?? 0;
     if (event.capacity !== null && event.capacity < taken) {
-      throw new HttpError(400, "Проверьте данные формы", { capacity: `Уже записались ${taken} — мест не может быть меньше` });
+      throw new HttpError(400, "Проверьте данные формы", { capacity: `Уже записались ${taken} - мест не может быть меньше` });
     }
     event.pendingChanges = null;
   }
@@ -353,15 +353,15 @@ export async function updateEvent(id: string, input: UpdateEventInput, userId: s
  */
 export async function savePendingChanges(id: string, input: UpdateEventInput, userId: string): Promise<EventDto> {
   const event = await findOwn(id, userId);
-  if (event.status !== EventStatus.ACTIVE) throw new HttpError(409, "Черновик правок — только у опубликованного мероприятия");
+  if (event.status !== EventStatus.ACTIVE) throw new HttpError(409, "Черновик правок - только у опубликованного мероприятия");
   if (input.categoryId) await findCategory(input.categoryId);
-  // Даты — строками ISO, как придут обратно в редактор
+  // Даты - строками ISO, как придут обратно в редактор
   event.pendingChanges = JSON.parse(JSON.stringify(input)) as Record<string, unknown>;
   await events().save(event);
   return getEvent(event.id, userId);
 }
 
-/** Отменить неопубликованные правки — остаётся опубликованная версия */
+/** Отменить неопубликованные правки - остаётся опубликованная версия */
 export async function discardPendingChanges(id: string, userId: string): Promise<EventDto> {
   const event = await findOwn(id, userId);
   event.pendingChanges = null;
@@ -369,7 +369,7 @@ export async function discardPendingChanges(id: string, userId: string): Promise
   return getEvent(event.id, userId);
 }
 
-/** Черновик → на доску (ACTIVE); не хватает данных — 400 с ошибками по полям */
+/** Черновик → на доску (ACTIVE); не хватает данных - 400 с ошибками по полям */
 export async function publishEvent(id: string, userId: string): Promise<EventDto> {
   const event = await findOwn(id, userId);
   if (event.status !== EventStatus.DRAFT) throw new HttpError(409, "Мероприятие уже опубликовано");
@@ -387,23 +387,23 @@ export async function deleteEvent(id: string, userId: string): Promise<void> {
   await events().remove(event);
 }
 
-/** Закрыть регистрацию досрочно: срок записи — сейчас. Уже записавшиеся остаются */
+/** Закрыть регистрацию досрочно: срок записи - сейчас. Уже записавшиеся остаются */
 export async function closeRegistration(id: string, userId: string): Promise<EventDto> {
   const event = await findOwn(id, userId);
   if (event.status !== EventStatus.ACTIVE || !event.startsAt) throw new HttpError(409, "Мероприятие не опубликовано");
   const now = new Date();
-  if (event.startsAt <= now) throw new HttpError(409, "Мероприятие уже началось — запись и так закрыта");
+  if (event.startsAt <= now) throw new HttpError(409, "Мероприятие уже началось - запись и так закрыта");
   if (event.registrationDeadline && event.registrationDeadline <= now) throw new HttpError(409, "Регистрация уже закрыта");
   event.registrationDeadline = now;
   await events().save(event);
   return getEvent(event.id, userId);
 }
 
-/** Снова открыть регистрацию — до начала мероприятия */
+/** Снова открыть регистрацию - до начала мероприятия */
 export async function reopenRegistration(id: string, userId: string): Promise<EventDto> {
   const event = await findOwn(id, userId);
   if (event.status !== EventStatus.ACTIVE || !event.startsAt) throw new HttpError(409, "Мероприятие не опубликовано");
-  if (event.startsAt <= new Date()) throw new HttpError(409, "Мероприятие уже началось — открыть запись нельзя");
+  if (event.startsAt <= new Date()) throw new HttpError(409, "Мероприятие уже началось - открыть запись нельзя");
   event.registrationDeadline = null;
   await events().save(event);
   return getEvent(event.id, userId);

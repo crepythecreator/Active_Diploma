@@ -1,7 +1,7 @@
 import { Category } from "../models/Category";
 import { AppDataSource } from "../config/data-source";
 
-// Направления мероприятий — фиксированный справочник
+// Направления мероприятий - фиксированный справочник
 export const CATEGORIES = [
   "Наука",
   "Творчество",

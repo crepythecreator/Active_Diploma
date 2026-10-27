@@ -1,7 +1,7 @@
 import "dotenv/config";
 import { z } from "zod";
 
-// Переменные окружения проверяются при старте: без нужных сервер не запустится (образец — .env.example)
+// Переменные окружения проверяются при старте: без нужных сервер не запустится (образец - .env.example)
 const schema = z.object({
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
   PORT: z.coerce.number().int().positive().default(4000),
@@ -9,12 +9,12 @@ const schema = z.object({
   JWT_SECRET: z.string().min(1),
   // Срок сессии: «7d», «12h», «30m» или число секунд
   JWT_EXPIRES_IN: z.string().regex(/^\d+[smhd]?$/, "Формат: 7d, 12h, 30m или секунды").default("7d"),
-  // Cookie только по HTTPS; по умолчанию — в production. Если прод пока без HTTPS — COOKIE_SECURE=false
-  // Пустая строка (так передаёт docker-compose незаданную переменную) — как «не задано»
+  // Cookie только по HTTPS; по умолчанию - в production. Если прод пока без HTTPS - COOKIE_SECURE=false
+  // Пустая строка (так передаёт docker-compose незаданную переменную) - как «не задано»
   COOKIE_SECURE: z.enum(["true", "false", ""]).optional(),
   CORS_ORIGIN: z.string().default("http://localhost:3000"),
   UPLOAD_DIR: z.string().default("uploads"),
-  // Часовой пояс университета: по нему статистика делит мероприятия по месяцам (сервер в Docker — в UTC)
+  // Часовой пояс университета: по нему статистика делит мероприятия по месяцам (сервер в Docker - в UTC)
   APP_TIMEZONE: z.string().default("Europe/Moscow"),
 });
 
