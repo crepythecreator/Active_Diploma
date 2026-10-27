@@ -11,6 +11,7 @@ import {
 } from "typeorm";
 import { Category } from "./Category";
 import { EventRegistration } from "./EventRegistration";
+import { EventStudentOrganizer } from "./EventStudentOrganizer";
 import { User } from "./User";
 
 export enum EventStatus {
@@ -144,6 +145,9 @@ export class Event {
 
   @OneToMany(() => EventRegistration, (r) => r.event)
   registrations!: EventRegistration[];
+
+  @OneToMany(() => EventStudentOrganizer, (o) => o.event)
+  studentOrganizers!: EventStudentOrganizer[];
 
   @CreateDateColumn({ type: "timestamptz" })
   createdAt!: Date;

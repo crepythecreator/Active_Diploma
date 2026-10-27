@@ -67,7 +67,7 @@ frontend/                   React + Vite + Feature-Sliced Design
                             event-editor (форма, шаги, проверки, useEventEditor; поля шагов), event-publish, event-complete,
                             event-register, event-cancel-registration, event-mark-attendance,
                             event-notify-participants, profile-edit, password-change, notification-settings,
-                            user-roles-manage
+                            user-roles-manage, event-student-organizers (команда мероприятия), event-report (скачать отчёт)
     entities/               user (+ adminUsersApi), event, category, registration, notification, session, achievement,
                             stats (статистика админа, периоды)
     shared/                 api (клиент), config, lib, ui, assets (картинки для историй Storybook)
@@ -77,7 +77,7 @@ backend/                    Express, MVC
     app.ts, server.ts       приложение и запуск
     config/                 env, data-source.ts (TypeORM)
     models/                 User, StudentProfile, OrganizerProfile, Event, EventRegistration,
-                            Category, Notification - «M»
+                            EventStudentOrganizer, Category, Notification - «M»
     controllers/            auth, profile, events, registrations, categories, notifications,
                             stats, uploads, admin - «C», только HTTP (req/res)
     services/               бизнес-логика и работа с БД (+ scheduler.service.ts)
@@ -176,7 +176,8 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
   (status: HTTP-код | `NETWORK_ERROR` | `TIMEOUT`). Не вызывать `fetch` напрямую.
 - Кэш: неиспользуемые данные живут 5 мин (`keepUnusedDataFor: 300`), категории - сутки.
   Ключ кэша доски - очищенные фильтры (`serializeQueryArgs`): `{ q: "" }` и `{}` - один запрос.
-- Теги: `Session`, `Profile`, `Event` (+ `LIST`, `MINE`, id), `Registration`, `Notification`, `Category`.
+- Теги: `Session`, `Profile`, `Event` (+ `LIST`, `MINE`, id), `Registration`, `Notification`, `Category`,
+  `AdminUser`, `Stats`, `StudentOrganizer` (id мероприятия).
   Мутация обязана инвалидировать всё, что меняет (запись → `Event:id` + `Registration`;
   отметка посещения → ещё и `Profile`, т.к. меняются баллы).
 - Уведомления: прочтение оптимистичное (`updateQueryData` + откат), опрос раз в 60 с
@@ -226,6 +227,8 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
   REGISTERED - записан, без отметки; ATTENDED - пришёл; MISSED - не пришёл (отметил организатор); CANCELED - отменил.
   Место занимают все, кроме CANCELED (`OCCUPYING_STATUSES` в models/EventRegistration): они в `registeredCount`,
   в списке участников, получают сообщения и уведомления об изменениях. Отменить запись можно только из REGISTERED.
+- `EventStudentOrganizer` Event × User, уникальная пара - организаторы-студенты (команда мероприятия), добавляет
+  организатор; попадают в отчёт.
 - `Notification` (user, type, title, body, event?/eventId, isRead); type: REGISTRATION_CONFIRMED, ATTENDANCE_MARKED,
   EVENT_UPDATED, EVENT_CANCELED, EVENT_COMPLETED, ROLE_CHANGED, ORGANIZER_MESSAGE
 
@@ -308,6 +311,17 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
   Часы - `utils/participation.ts` (общие с профилем). Страница `/achievements` (pages/achievements, студентам): сводка
   «N из 10» и «Ближе всего», фильтр, карточки `AchievementBadge` (entities/achievement); в профиле - `AchievementsCard`
   с последними полученными и ссылкой «Все достижения».
+- Организаторы-студенты: `GET /students?q=` - ORGANIZER, поиск студентов (имя и фамилия в любом порядке, группа, логин;
+  от 2 символов, до 20, без заблокированных). `GET/POST /events/:id/student-organizers` (`{ userId }`) и
+  `DELETE /events/:id/student-organizers/:userId` - ORGANIZER, своё (любой статус); ответ - команда целиком.
+  Карточка `StudentOrganizersCard` (features/event-student-organizers): на шаге «Участие» редактора, справа на странице
+  события (до завершения) и в «Итогах»; поиск с задержкой 300 мс, добавление и удаление сохраняются сразу.
+- `GET /events/:id/report` - ORGANIZER, своё завершённое (иначе 409): отчёт .xlsx (exceljs, `services/reports.service.ts`),
+  один лист, строка заголовков и одна строка: Мероприятие, Дата (`07.11.2026`, по `APP_TIMEZONE`), Организатор
+  (подразделение), Ответственный (ФИО организатора), Участники-студенты (кто пришёл - ATTENDED) и Организаторы-студенты
+  (нумерованные списки «Фамилия Имя, группа» в ячейке), Достижения (пусто - заполняют вручную). На фронте -
+  `DownloadReportButton` (features/event-report) в шапке завершённого события; файл - через `http` с `responseType: "blob"`
+  (`fetchEventReport` в entities/event), мимо RTK Query.
 - `GET /categories` - справочник направлений по алфавиту
 - `GET /about` - всем вошедшим: итоги за всё время (проведено мероприятий, посещений, студентов, баллов, организаторов)
   и уровни активиста из `config/levels.ts`. Страница «О сервисе» (`/about`, меню у аватара): обложка с демо-пропуском
@@ -404,7 +418,7 @@ Frontend работает: store, роутер с защитой по ролям
 Backend работает: миграции `Init`, `EventDrafts`, auth, профиль (уровень и часы), `GET /events`, `GET /events/:id`,
 запись и отмена, `GET /registrations/mine`, `GET /categories`, мероприятия организатора (mine, создание, правка,
 публикация, удаление черновика), загрузка обложек, участники, отметка посещения с баллами, закрытие/открытие записи. Миграции: `Init`, `EventDrafts`, `EventRegistrationTerms`, `OrganizerMessage`, `EventPendingChanges`, `NotificationSettings`,
-`RegistrationMissed`.
+`RegistrationMissed`, `EventStudentOrganizers`.
 уведомления (свои, прочтение, сообщение организатора участникам, об изменениях события), черновик правок опубликованного.
 автозавершение (планировщик), массовая отметка посещения.
 админка (пользователи и права, статистика).

@@ -22,6 +22,7 @@ export {
   usePrefetchEvent,
   useUploadCoverMutation,
 } from "./api/eventApi";
+export { fetchEventReport } from "./api/eventReport";
 export type {
   EventDto,
   EventInput,

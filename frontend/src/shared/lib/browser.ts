@@ -27,8 +27,8 @@ export async function copyText(text: string): Promise<boolean> {
   }
 }
 
-/** Отдать пользователю файл, собранный в браузере (например, CSV) */
-export function downloadFile(content: string, filename: string, type: string) {
+/** Отдать пользователю файл: собранный в браузере (например, CSV) или полученный с сервера (Blob) */
+export function downloadFile(content: string | Blob, filename: string, type: string) {
   const url = URL.createObjectURL(new Blob([content], { type }));
   const link = document.createElement("a");
   link.href = url;

@@ -2,12 +2,14 @@ import { Router } from "express";
 import * as events from "../controllers/events.controller";
 import * as notifications from "../controllers/notifications.controller";
 import * as registrations from "../controllers/registrations.controller";
+import * as students from "../controllers/students.controller";
 import { requireAuth } from "../middleware/auth";
 import { requireRole } from "../middleware/roles";
 import { validate } from "../middleware/validate";
 import { Role } from "../models/User";
 import { attendanceSchema, bulkAttendanceSchema, createEventSchema, updateEventSchema } from "../validators/events.schema";
 import { notifyParticipantsSchema } from "../validators/notifications.schema";
+import { addStudentOrganizerSchema } from "../validators/students.schema";
 
 // Приложение открыто только вошедшим; запись текущего пользователя нужна в каждом ответе
 export const eventsRoutes = Router()
@@ -28,5 +30,9 @@ export const eventsRoutes = Router()
   .post("/:id/notify", requireRole(Role.ORGANIZER), validate(notifyParticipantsSchema), notifications.notifyParticipants)
   .patch("/:id/registrations", requireRole(Role.ORGANIZER), validate(bulkAttendanceSchema), registrations.setAttendanceMany)
   .patch("/:id/registrations/:userId", requireRole(Role.ORGANIZER), validate(attendanceSchema), registrations.setAttendance)
+  .get("/:id/student-organizers", requireRole(Role.ORGANIZER), students.listStudentOrganizers)
+  .post("/:id/student-organizers", requireRole(Role.ORGANIZER), validate(addStudentOrganizerSchema), students.addStudentOrganizer)
+  .delete("/:id/student-organizers/:userId", requireRole(Role.ORGANIZER), students.removeStudentOrganizer)
+  .get("/:id/report", requireRole(Role.ORGANIZER), events.downloadReport)
   .post("/:id/register", requireRole(Role.STUDENT), registrations.register)
   .delete("/:id/register", requireRole(Role.STUDENT), registrations.cancel);

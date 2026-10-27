@@ -268,7 +268,7 @@
 
   .asideFooter {
     display: flex;
-    justify-content: flex-start;
+    justify-content: center;
     margin-top: 10px;
     padding-top: 8px;
     border-top: 1px solid var(--color-border, #dedfd8);

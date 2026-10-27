@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import { currentUser } from "../middleware/auth";
 import { parseOrThrow } from "../middleware/validate";
 import * as eventsService from "../services/events.service";
+import * as reportsService from "../services/reports.service";
 import { eventsQuerySchema, myEventsQuerySchema, parseEventId } from "../validators/events.schema";
 
 /** GET /events - доска */
@@ -60,4 +61,13 @@ export async function savePendingChanges(req: Request, res: Response) {
 /** DELETE /events/:id/pending - ORGANIZER: отменить неопубликованные правки */
 export async function discardPendingChanges(req: Request, res: Response) {
   res.json(await eventsService.discardPendingChanges(parseEventId(req.params.id), currentUser(req).id));
+}
+
+/** GET /events/:id/report - ORGANIZER, своё завершённое: отчёт .xlsx */
+export async function downloadReport(req: Request, res: Response) {
+  const report = await reportsService.eventReport(parseEventId(req.params.id), currentUser(req).id);
+  res
+    .type("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    .attachment(report.fileName)
+    .send(report.buffer);
 }

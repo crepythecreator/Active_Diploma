@@ -1,5 +1,6 @@
 import { Link, useSearchParams } from "react-router-dom";
 import type { EventDto, EventStatus } from "@/entities/event";
+import { DownloadReportButton } from "@/features/event-report";
 import { EventArticle } from "@/widgets/event-details";
 import { EditableProgram, OrganizerEventAside } from "@/widgets/event-management";
 import { EventResults } from "@/widgets/event-stats";
@@ -35,19 +36,22 @@ export function OrganizerEventView({ event }: { event: EventDto }) {
       <p className={styles.resultsMeta}>
         {[formatEventDateTime(event.startsAt, event.endsAt), event.location].filter(Boolean).join(" · ")}
       </p>
-      <nav className={styles.resultsTabs} aria-label="Разделы мероприятия">
-        {RESULTS_TABS.map((t) => (
-          <Link
-            key={t.value}
-            to={{ search: t.value === "results" ? "" : `?tab=${t.value}` }}
-            replace
-            className={styles.resultsTab}
-            aria-current={t.value === tab ? "page" : undefined}
-          >
-            {t.label}
-          </Link>
-        ))}
-      </nav>
+      <div className={styles.resultsBar}>
+        <nav className={styles.resultsTabs} aria-label="Разделы мероприятия">
+          {RESULTS_TABS.map((t) => (
+            <Link
+              key={t.value}
+              to={{ search: t.value === "results" ? "" : `?tab=${t.value}` }}
+              replace
+              className={styles.resultsTab}
+              aria-current={t.value === tab ? "page" : undefined}
+            >
+              {t.label}
+            </Link>
+          ))}
+        </nav>
+        <DownloadReportButton event={event} />
+      </div>
     </header>
   );
 

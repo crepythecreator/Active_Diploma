@@ -10,6 +10,7 @@ import {
   type EditorStepProps,
   type EventEditorStepKey,
 } from "@/features/event-editor";
+import { StudentOrganizersCard } from "@/features/event-student-organizers";
 import { Alert, Button, StepProgress, Stepper } from "@/shared/ui";
 import { EditorFooter } from "./EditorFooter";
 import { EditorHeader } from "./EditorHeader";
@@ -92,6 +93,11 @@ export function EventEditor({ event }: EventEditorProps) {
               goToStep={editor.goTo}
               published={published}
             />
+
+            {/* Команда сохраняется сразу, отдельно от формы шага; появляется, когда у события уже есть id */}
+            {current.key === "participation" && editor.eventId && (
+              <StudentOrganizersCard eventId={editor.eventId} plain />
+            )}
 
             {editor.saveError && <Alert className={styles.saveError}>{editor.saveError}</Alert>}
 

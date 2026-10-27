@@ -1,5 +1,6 @@
 import type { EventDto } from "@/entities/event";
 import { useGetEventParticipantsQuery } from "@/entities/registration";
+import { StudentOrganizersCard } from "@/features/event-student-organizers";
 import { AttendanceNotice } from "./AttendanceNotice";
 import { ManageCard } from "./ManageCard";
 import { ParticipantsActions } from "./ParticipantsActions";
@@ -13,7 +14,8 @@ export interface OrganizerEventAsideProps {
 
 /**
  * Правая колонка страницы своего события: управление, регистрация, посещаемость, участники и действия со списком.
- * У черновика - только управление (записи ещё нет).
+ * У черновика - только управление (записи ещё нет). Команда организаторов-студентов - до завершения
+ * (у завершённого она во вкладке «Итоги», рядом с отчётом).
  */
 export function OrganizerEventAside({ event }: OrganizerEventAsideProps) {
   const published = event.status !== "DRAFT";
@@ -23,6 +25,7 @@ export function OrganizerEventAside({ event }: OrganizerEventAsideProps) {
   return (
     <div className={styles.aside}>
       <ManageCard event={event} />
+      {event.status !== "COMPLETED" && <StudentOrganizersCard eventId={event.id} />}
       {published && (
         <>
           <RegistrationCard event={event} />

@@ -1,5 +1,6 @@
 import type { EventDto } from "@/entities/event";
 import { useGetEventParticipantsQuery } from "@/entities/registration";
+import { StudentOrganizersCard } from "@/features/event-student-organizers";
 import { Skeleton } from "@/shared/ui";
 import { eventStats } from "../lib/eventStats";
 import { AttendanceByCourse } from "./AttendanceByCourse";
@@ -15,8 +16,8 @@ export interface EventResultsProps {
 
 /**
  * Итоги завершённого мероприятия для организатора: цифры, как шла запись, явка по курсам и группам,
- * справа - отметка посещения списком. Всё считается по списку участников (кэш RTK Query), поэтому
- * отметка сразу меняет цифры и графики. На телефоне отметка - сразу после цифр.
+ * команда организаторов-студентов (для отчёта), справа - отметка посещения списком. Всё считается по списку
+ * участников (кэш RTK Query), поэтому отметка сразу меняет цифры и графики. На телефоне отметка - сразу после цифр.
  */
 export function EventResults({ event }: EventResultsProps) {
   const participants = useGetEventParticipantsQuery(event.id);
@@ -55,6 +56,7 @@ export function EventResults({ event }: EventResultsProps) {
               <GroupsTable rows={stats.byGroup} />
             </>
           )}
+          <StudentOrganizersCard eventId={event.id} />
         </div>
       </div>
     </div>

@@ -8,6 +8,7 @@ import { eventsRoutes } from "./events.routes";
 import { notificationsRoutes } from "./notifications.routes";
 import { profileRoutes } from "./profile.routes";
 import { registrationsRoutes } from "./registrations.routes";
+import { studentsRoutes } from "./students.routes";
 import { uploadsRoutes } from "./uploads.routes";
 
 /** Все маршруты API (префикс /api задаётся в app.ts) */
@@ -24,4 +25,5 @@ export const apiRouter = Router()
   .use("/notifications", notificationsRoutes)
   .use("/profile", profileRoutes)
   .use("/registrations", registrationsRoutes)
+  .use("/students", studentsRoutes)
   .use("/uploads", uploadsRoutes);
