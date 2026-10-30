@@ -14,6 +14,7 @@ export interface AdminUserDto {
   lastName: string;
   roles: Role[];
   isBlocked: boolean;
+  avatarUrl: string | null;
   createdAt: Date;
   studentProfile: { course: number; groupName: string; points: number } | null;
   organizerProfile: { department: string } | null;
@@ -44,6 +45,7 @@ const toDto = (u: User): AdminUserDto => ({
   lastName: u.lastName,
   roles: u.roles,
   isBlocked: u.isBlocked,
+  avatarUrl: u.avatarUrl,
   createdAt: u.createdAt,
   studentProfile: u.studentProfile
     ? { course: u.studentProfile.course, groupName: u.studentProfile.groupName, points: u.studentProfile.points }

@@ -82,7 +82,7 @@ function EditUserForm({ user, self, onDone }: { user: AdminUser; self: boolean; 
       }}
     >
       <div className={styles.person}>
-        <Avatar firstName={user.firstName} lastName={user.lastName} size={48} />
+        <Avatar firstName={user.firstName} lastName={user.lastName} photoUrl={user.avatarUrl} size={48} />
         <div className={styles.personText}>
           <h2 className={styles.name}>
             {user.firstName} {user.lastName}

@@ -144,7 +144,7 @@ export function AttendanceChecklist({ event, participants, isLoading, isError, o
             const meta = [p.groupName, p.course && `${p.course} курс`].filter(Boolean).join(" · ");
             return (
               <li key={p.userId} className={styles.check}>
-                <Avatar firstName={p.firstName} lastName={p.lastName} size={36} />
+                <Avatar firstName={p.firstName} lastName={p.lastName} photoUrl={p.avatarUrl} size={36} />
                 <span className={styles.checkText}>
                   <span className={styles.checkName}>
                     {p.lastName} {p.firstName}

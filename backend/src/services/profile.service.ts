@@ -1,14 +1,17 @@
+import { unlink } from "node:fs/promises";
+import path from "node:path";
 import { AppDataSource } from "../config/data-source";
 import { ACTIVIST_LEVELS, levelOf, type ActivistLevel } from "../config/levels";
 import { resolveNotificationSettings, type NotificationTopic } from "../config/notificationTopics";
 import { EventRegistration, RegistrationStatus } from "../models/EventRegistration";
 import { HttpError } from "../middleware/error";
+import { AVATARS_DIR } from "../middleware/upload";
 import { OrganizerProfile } from "../models/OrganizerProfile";
 import { StudentProfile } from "../models/StudentProfile";
-import { Role, User } from "../models/User";
+import { Role, User, type AvatarCrop } from "../models/User";
 import { participationHours } from "../utils/participation";
 import { hashPassword, verifyPassword } from "../utils/password";
-import type { ChangePasswordInput, UpdateProfileInput } from "../validators/profile.schema";
+import { avatarCropSchema, type ChangePasswordInput, type UpdateProfileInput } from "../validators/profile.schema";
 
 /** Свой профиль (Profile на фронте): общие поля + профиль студента и/или организатора */
 export interface ProfileDto {
@@ -18,6 +21,11 @@ export interface ProfileDto {
   firstName: string;
   lastName: string;
   roles: Role[];
+  /** Фото профиля; null - инициалы */
+  avatarUrl: string | null;
+  /** Исходник фото и кадр на нём - для «Изменить»; у старых фото исходника может не быть */
+  avatarOriginalUrl: string | null;
+  avatarCrop: AvatarCrop | null;
   studentProfile: StudentProfileDto | null;
   organizerProfile: { department: string } | null;
   /** Включены ли разделы уведомлений; отключённые не приходят */
@@ -80,6 +88,9 @@ const toProfile = async (user: User): Promise<ProfileDto> => ({
   firstName: user.firstName,
   lastName: user.lastName,
   roles: user.roles,
+  avatarUrl: user.avatarUrl,
+  avatarOriginalUrl: user.avatarOriginalUrl,
+  avatarCrop: user.avatarCrop,
   studentProfile: user.studentProfile ? await toStudentProfile(user.id, user.studentProfile) : null,
   organizerProfile: user.organizerProfile ? { department: user.organizerProfile.department } : null,
   notificationSettings: resolveNotificationSettings(user.notificationSettings),
@@ -136,4 +147,64 @@ export async function changePassword(userId: string, input: ChangePasswordInput)
     throw new HttpError(400, "Проверьте данные формы", { currentPassword: "Неверный текущий пароль" });
   }
   await users.update({ id: userId }, { passwordHash: await hashPassword(input.newPassword) });
+}
+
+const AVATAR_URL_PREFIX = "/uploads/avatars/";
+
+/** Удалить файл фото; чужие пути и уже удалённые файлы пропускаем */
+async function removeAvatarFile(url: string | null): Promise<void> {
+  if (!url?.startsWith(AVATAR_URL_PREFIX)) return;
+  await unlink(path.join(AVATARS_DIR, path.basename(url))).catch(() => undefined);
+}
+
+export interface AvatarFiles {
+  file?: Express.Multer.File[];
+  original?: Express.Multer.File[];
+}
+
+/**
+ * PUT /profile/avatar: новый кадр (file) и кадр на исходнике (crop). С original - новый исходник (загрузка фото),
+ * без него - перекадрирование прежнего. Заменённые файлы удаляются. Поля multipart приходят после записи файлов,
+ * поэтому кадр проверяется здесь: при ошибке загруженное сразу стирается.
+ */
+export async function setAvatar(userId: string, files: AvatarFiles | undefined, rawCrop: unknown): Promise<ProfileDto> {
+  const file = files?.file?.[0];
+  const original = files?.original?.[0];
+  const uploaded = [file, original].filter((f) => f !== undefined).map((f) => `${AVATAR_URL_PREFIX}${f.filename}`);
+  try {
+    if (!file) throw new HttpError(400, "Выберите фото");
+    const crop = avatarCropSchema.safeParse(rawCrop);
+    if (!crop.success) throw new HttpError(400, "Неверный кадр фото");
+
+    const users = AppDataSource.getRepository(User);
+    const user = await users.findOneBy({ id: userId });
+    if (!user) throw new HttpError(401, "Нужно войти");
+
+    const replaced = [user.avatarUrl, original ? user.avatarOriginalUrl : null];
+    await users.update(
+      { id: userId },
+      {
+        avatarUrl: `${AVATAR_URL_PREFIX}${file.filename}`,
+        avatarCrop: crop.data,
+        ...(original && { avatarOriginalUrl: `${AVATAR_URL_PREFIX}${original.filename}` }),
+      },
+    );
+    await Promise.all(replaced.map(removeAvatarFile));
+  } catch (error) {
+    await Promise.all(uploaded.map(removeAvatarFile));
+    throw error;
+  }
+  return getProfile(userId);
+}
+
+/** DELETE /profile/avatar: вернуть инициалы; кадр и исходник удаляются вместе с фото */
+export async function removeAvatar(userId: string): Promise<ProfileDto> {
+  const users = AppDataSource.getRepository(User);
+  const user = await users.findOneBy({ id: userId });
+  if (!user) throw new HttpError(401, "Нужно войти");
+  if (user.avatarUrl || user.avatarOriginalUrl) {
+    await users.update({ id: userId }, { avatarUrl: null, avatarOriginalUrl: null, avatarCrop: null });
+    await Promise.all([removeAvatarFile(user.avatarUrl), removeAvatarFile(user.avatarOriginalUrl)]);
+  }
+  return getProfile(userId);
 }

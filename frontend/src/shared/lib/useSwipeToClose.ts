@@ -55,7 +55,9 @@ export function useSwipeToClose<T extends HTMLElement>(ref: RefObject<T | null>,
     };
 
     const onStart = (e: TouchEvent) => {
-      tracking = e.touches.length === 1 && !insideScrolledContent(e.target, el);
+      // [data-no-swipe] - своё перетаскивание внутри (например, кадрирование фото): шторку не тянем
+      const ownGesture = e.target instanceof Element && e.target.closest("[data-no-swipe]") !== null;
+      tracking = e.touches.length === 1 && !ownGesture && !insideScrolledContent(e.target, el);
       dragging = false;
       delta = 0;
       if (!tracking) return;

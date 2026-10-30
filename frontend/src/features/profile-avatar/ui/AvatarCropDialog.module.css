@@ -1,0 +1,142 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 28px;
+  font-family: var(--font-body, system-ui, sans-serif);
+  color: var(--color-text, #20231f);
+}
+
+.title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 28px;
+}
+
+.lead {
+  margin: -6px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-muted, #71756f);
+}
+
+/* Квадратная сцена: фото двигается под круглой маской */
+.stage {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  aspect-ratio: 1;
+  align-self: center;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #1c1f1b;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.stage:active {
+  cursor: grabbing;
+}
+
+.stage:focus-visible {
+  outline: 2px solid var(--color-primary, #2854e8);
+  outline-offset: 3px;
+}
+
+.image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  pointer-events: none;
+}
+
+/* Затемнение вокруг круга; круг - то, что попадёт в аватар */
+.mask {
+  position: absolute;
+  inset: 0;
+  border: 2px solid rgb(255 255 255 / 0.9);
+  border-radius: 50%;
+  box-shadow: 0 0 0 9999px rgb(20 22 30 / 0.55);
+  pointer-events: none;
+}
+
+.zoom {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 360px;
+  align-self: center;
+}
+
+.zoomButton {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--color-border, #dedfd8);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--color-text, #20231f);
+  cursor: pointer;
+}
+
+.zoomButton:hover {
+  border-color: var(--color-primary, #2854e8);
+  color: var(--color-primary, #2854e8);
+}
+
+.zoomButton:focus-visible {
+  outline: 2px solid var(--color-primary, #2854e8);
+  outline-offset: 2px;
+}
+
+.minus {
+  width: 10px;
+  height: 1.6px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.slider {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--color-primary, #2854e8);
+}
+
+.error {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-danger, #c2412d);
+}
+
+.another {
+  align-self: center;
+  margin-top: -4px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 4px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border, #dedfd8);
+}
+
+@media (max-width: 640px) {
+  .body {
+    padding: 8px 20px 28px;
+  }
+
+  .actions {
+    flex-direction: column-reverse;
+  }
+}

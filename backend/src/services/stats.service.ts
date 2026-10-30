@@ -54,6 +54,7 @@ export interface GroupStudentDto extends AttendanceCounts {
   id: string;
   firstName: string;
   lastName: string;
+  avatarUrl: string | null;
   course: number;
   points: number;
   isBlocked: boolean;
@@ -175,7 +176,7 @@ export async function groupStudents(input: GroupStudentsQuery): Promise<GroupStu
   const params: unknown[] = [input.group];
   const where = periodWhere(input, params);
   return query<GroupStudentDto>(
-    `SELECT u.id, u."firstName", u."lastName", u."isBlocked", sp.course, sp.points,
+    `SELECT u.id, u."firstName", u."lastName", u."avatarUrl", u."isBlocked", sp.course, sp.points,
             count(r.id) FILTER (WHERE r.status <> 'CANCELED' AND e.id IS NOT NULL)::int AS registered,
             count(r.id) FILTER (WHERE r.status = 'ATTENDED' AND e.id IS NOT NULL)::int AS attended,
             count(r.id) FILTER (WHERE r.status = 'MISSED' AND e.id IS NOT NULL)::int AS missed,

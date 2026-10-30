@@ -27,6 +27,20 @@ export interface OrganizerProfile {
 export type NotificationTopic = "messages" | "registrations" | "events";
 
 /** Свой профиль (GET /profile): общие поля + профиль студента и/или организатора */
+/** Кадр фото: центр (доли ширины и высоты исходника) и увеличение (1 - квадрат во всю короткую сторону) */
+export interface AvatarCrop {
+  cx: number;
+  cy: number;
+  zoom: number;
+}
+
+/** PUT /profile/avatar: готовый кадр, исходник (без него - перекадрирование прежнего) и кадр на исходнике */
+export interface AvatarUpload {
+  file: Blob;
+  original?: Blob;
+  crop: AvatarCrop;
+}
+
 export interface Profile {
   id: string;
   email: string;
@@ -34,6 +48,11 @@ export interface Profile {
   firstName: string;
   lastName: string;
   roles: ("STUDENT" | "ORGANIZER" | "ADMIN")[];
+  /** Фото профиля; null - инициалы */
+  avatarUrl: string | null;
+  /** Исходник фото и кадр на нём - для «Изменить»; у старых фото исходника может не быть */
+  avatarOriginalUrl: string | null;
+  avatarCrop: AvatarCrop | null;
   studentProfile: StudentProfile | null;
   organizerProfile: OrganizerProfile | null;
   /** Включены ли разделы уведомлений; отключённые не приходят */

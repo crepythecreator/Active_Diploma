@@ -16,6 +16,8 @@ export interface SessionUserDto {
   firstName: string;
   lastName: string;
   roles: Role[];
+  /** Фото профиля; null - инициалы */
+  avatarUrl: string | null;
 }
 
 export const toSessionUser = (user: User): SessionUserDto => ({
@@ -25,6 +27,7 @@ export const toSessionUser = (user: User): SessionUserDto => ({
   firstName: user.firstName,
   lastName: user.lastName,
   roles: user.roles,
+  avatarUrl: user.avatarUrl,
 });
 
 const EMAIL_TAKEN = "Этот email уже зарегистрирован";

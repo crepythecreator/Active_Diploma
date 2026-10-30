@@ -81,7 +81,7 @@ export function AdminGroupPage() {
                     <tr key={s.id}>
                       <th scope="row">
                         <Link to={{ pathname: adminStudentPath(s.id), search }} className={styles.person}>
-                          <Avatar firstName={s.firstName} lastName={s.lastName} size={32} />
+                          <Avatar firstName={s.firstName} lastName={s.lastName} photoUrl={s.avatarUrl} size={32} />
                           <span className={styles.link}>
                             {s.lastName} {s.firstName}
                           </span>

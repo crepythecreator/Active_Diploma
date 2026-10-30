@@ -21,6 +21,7 @@ export interface EventParticipantDto {
   userId: string;
   firstName: string;
   lastName: string;
+  avatarUrl: string | null;
   email: string;
   course: number | null;
   groupName: string | null;

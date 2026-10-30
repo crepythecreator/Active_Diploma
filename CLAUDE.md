@@ -67,7 +67,8 @@ frontend/                   React + Vite + Feature-Sliced Design
                             event-editor (форма, шаги, проверки, useEventEditor; поля шагов), event-publish, event-complete,
                             event-register, event-cancel-registration, event-mark-attendance,
                             event-notify-participants, profile-edit, password-change, notification-settings,
-                            user-roles-manage, event-student-organizers (команда мероприятия), event-report (скачать отчёт)
+                            user-roles-manage, event-student-organizers (команда мероприятия), event-report (скачать отчёт),
+                            profile-avatar (фото профиля)
     entities/               user (+ adminUsersApi), event, category, registration, notification, session, achievement,
                             stats (статистика админа, периоды)
     shared/                 api (клиент), config, lib, ui, assets (картинки для историй Storybook)
@@ -203,7 +204,9 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 - `ADMIN` - управление пользователями и ролями, общая статистика
 
 ## Модель данных
-- `User` (email, login, passwordHash, firstName, lastName, roles[], isBlocked, notificationSettings) -
+- `User` (email, login, passwordHash, firstName, lastName, roles[], isBlocked, avatarUrl, avatarOriginalUrl, avatarCrop,
+  notificationSettings) - `avatarUrl` - фото профиля `/uploads/avatars/<uuid>.jpg` (null - инициалы), исходник и кадр - для
+  перекадрирования;
   `notificationSettings` (jsonb): отключённые разделы уведомлений `{ messages: false }`, нет ключа - включено
 - `StudentProfile` 1:1 User (course 1–6, groupName, points ≥ 0)
 - `OrganizerProfile` 1:1 User (department)
@@ -254,6 +257,18 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 - `GET/PATCH /profile` - свой профиль (имя, фамилия; курс и группа - студенту; подразделение - организатору;
   email, логин и баллы не меняются; `notificationSettings` - переданные разделы меняются, остальные как были),
   `POST /profile/password` (`currentPassword`, `newPassword`)
+- Фото профиля: `PUT /profile/avatar` (multipart: `file` - готовый кадр, `original` - исходник, необязателен, `crop` -
+  JSON `{ cx, cy, zoom }`: центр кадра в долях исходника и увеличение 1–10; JPG/PNG/WebP до 10 МБ → `UPLOAD_DIR/avatars`)
+  и `DELETE /profile/avatar` - ответ - профиль. С `original` - новое фото, без него - перекадрирование прежнего исходника.
+  Заменённые файлы удаляются; кадр проверяется после записи файлов (multipart), при ошибке загруженное стирается.
+  В `GET /profile` - `avatarUrl`, `avatarOriginalUrl`, `avatarCrop`; в остальных ответах - только `avatarUrl`
+  (`/auth/me` - шапка, участники мероприятия, пользователи и студенты группы в админке; `Avatar` с `photoUrl`).
+  Фронт (features/profile-avatar): в настройках над формой - `AvatarUploader` («Загрузить/Заменить фото», «Изменить»,
+  «Удалить», сохраняется сразу). Выбор файла и «Изменить» открывают `AvatarCropDialog`: фото двигается мышью или
+  пальцем под круглой маской, масштаб - ползунком, колёсиком, щипком, кнопками и +/−, стрелки - сдвиг; «Выбрать другое
+  фото». Обработка - в браузере (`avatarImage.ts`): исходник ≤1600px и кадр 512px - JPEG, поворот по EXIF учитывает
+  `createImageBitmap`; на сервере обработки картинок нет. У старых фото без исходника «Изменить» кадрирует само фото
+  и отправляет его как исходник.
 - Настройки уведомлений: разделы `messages` (ORGANIZER_MESSAGE), `registrations` (REGISTRATION_CONFIRMED,
   ATTENDANCE_MARKED), `events` (EVENT_UPDATED/CANCELED/COMPLETED) - `config/notificationTopics.ts`; об аккаунте
   (ROLE_CHANGED) отключить нельзя. Каждое новое уведомление создаётся только для `allowedRecipients`
@@ -392,7 +407,8 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
   при закрытии прокрутка возвращается; блокировки считаются (модалка поверх шторки). Новым окнам - тот же хук.
 - Шторки на телефоне (≤640px: `Modal` и `Popover`) закрываются свайпом вниз - `useSwipeToClose` (shared/lib):
   шторка едет за пальцем, закрытие - от 100px или смахиванием (от 0.45 px/мс по последним 100 мс), иначе возврат;
-  если содержимое прокручено не до верха - свайп прокручивает его. Modal доигрывает свою анимацию закрытия с места,
+  если содержимое прокручено не до верха - свайп прокручивает его; внутри `[data-no-swipe]` (своё перетаскивание,
+  например кадрирование фото) шторка не тянется. Modal доигрывает свою анимацию закрытия с места,
   где отпустили; Popover доезжает вниз сам (`animateOut`).
   Шапка: >1140px - одна строка; ≤1140px - две строки (вкладки на всю ширину); ≤640px - без имени у аватара;
   длинное имя обрезается многоточием.
@@ -423,7 +439,7 @@ Frontend работает: store, роутер с защитой по ролям
 Backend работает: миграции `Init`, `EventDrafts`, auth, профиль (уровень и часы), `GET /events`, `GET /events/:id`,
 запись и отмена, `GET /registrations/mine`, `GET /categories`, мероприятия организатора (mine, создание, правка,
 публикация, удаление черновика), загрузка обложек, участники, отметка посещения с баллами, закрытие/открытие записи. Миграции: `Init`, `EventDrafts`, `EventRegistrationTerms`, `OrganizerMessage`, `EventPendingChanges`, `NotificationSettings`,
-`RegistrationMissed`, `EventStudentOrganizers`.
+`RegistrationMissed`, `EventStudentOrganizers`, `UserAvatar`, `UserAvatarOriginal`.
 уведомления (свои, прочтение, сообщение организатора участникам, об изменениях события), черновик правок опубликованного.
 автозавершение (планировщик), массовая отметка посещения.
 админка (пользователи и права, статистика).

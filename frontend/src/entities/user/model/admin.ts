@@ -11,6 +11,7 @@ export interface AdminUser {
   lastName: string;
   roles: Role[];
   isBlocked: boolean;
+  avatarUrl: string | null;
   createdAt: string;
   studentProfile: { course: number; groupName: string; points: number } | null;
   organizerProfile: { department: string } | null;

@@ -129,7 +129,7 @@ export function AdminUsersTable() {
               {data.items.map((u) => (
                 <tr key={u.id}>
                   <td className={styles.userCell}>
-                    <Avatar firstName={u.firstName} lastName={u.lastName} size={36} />
+                    <Avatar firstName={u.firstName} lastName={u.lastName} photoUrl={u.avatarUrl} size={36} />
                     <span className={styles.userText}>
                       <span className={styles.userName}>
                         {u.lastName} {u.firstName}

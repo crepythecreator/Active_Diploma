@@ -8,6 +8,8 @@ export interface SessionUser {
   firstName: string;
   lastName: string;
   roles: Role[];
+  /** Фото профиля; null - инициалы */
+  avatarUrl: string | null;
 }
 
 export interface LoginRequest {

@@ -28,7 +28,7 @@ export function ParticipantRow({ participant: p, attendanceOpen, pending, onAtte
 
   return (
     <li className={styles.participant}>
-      <Avatar firstName={p.firstName} lastName={p.lastName} size={40} />
+      <Avatar firstName={p.firstName} lastName={p.lastName} photoUrl={p.avatarUrl} size={40} />
       <div className={styles.participantBody}>
         <span className={styles.participantName}>{name}</span>
         <span className={styles.participantMeta}>

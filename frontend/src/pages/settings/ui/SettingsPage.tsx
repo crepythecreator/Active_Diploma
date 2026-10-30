@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useGetProfileQuery } from "@/entities/user";
 import { NotificationSettings } from "@/features/notification-settings";
+import { AvatarUploader } from "@/features/profile-avatar";
 import { ChangePasswordForm } from "@/features/password-change";
 import { ProfileForm } from "@/features/profile-edit";
 import { Alert, BellIcon, Button, LockIcon, PageTitle, Skeleton, UserIcon } from "@/shared/ui";
@@ -89,6 +90,7 @@ export function SettingsPage() {
           ) : (
             <>
               <Section id="profile" active={active === "profile"} lead="Так вас видят организаторы и другие участники.">
+                <AvatarUploader profile={profile} />
                 <ProfileForm profile={profile} />
               </Section>
               <Section

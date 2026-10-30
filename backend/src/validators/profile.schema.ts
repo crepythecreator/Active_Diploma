@@ -34,3 +34,20 @@ export const changePasswordSchema = z.object({
 
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+
+/** PUT /profile/avatar: кадр приходит строкой JSON в multipart-поле crop */
+export const avatarCropSchema = z.preprocess(
+  (value) => {
+    if (typeof value !== "string") return value;
+    try {
+      return JSON.parse(value);
+    } catch {
+      return value;
+    }
+  },
+  z.strictObject({
+    cx: z.number().min(0).max(1),
+    cy: z.number().min(0).max(1),
+    zoom: z.number().min(1).max(10),
+  }),
+);

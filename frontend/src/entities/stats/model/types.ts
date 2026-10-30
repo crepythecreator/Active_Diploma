@@ -46,6 +46,7 @@ export interface GroupStudent extends AttendanceCounts {
   id: string;
   firstName: string;
   lastName: string;
+  avatarUrl: string | null;
   course: number;
   points: number;
   isBlocked: boolean;

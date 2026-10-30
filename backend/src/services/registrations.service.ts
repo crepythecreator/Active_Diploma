@@ -143,6 +143,7 @@ export interface ParticipantDto {
   userId: string;
   firstName: string;
   lastName: string;
+  avatarUrl: string | null;
   email: string;
   course: number | null;
   groupName: string | null;
@@ -157,6 +158,7 @@ const toParticipant = (r: EventRegistration): ParticipantDto => ({
   userId: r.user.id,
   firstName: r.user.firstName,
   lastName: r.user.lastName,
+  avatarUrl: r.user.avatarUrl,
   email: r.user.email,
   course: r.user.studentProfile?.course ?? null,
   groupName: r.user.studentProfile?.groupName ?? null,

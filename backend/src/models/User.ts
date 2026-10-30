@@ -19,6 +19,13 @@ export enum Role {
   ADMIN = "ADMIN",
 }
 
+/** Кадр фото: центр (доли ширины и высоты исходника) и увеличение (1 - квадрат во всю короткую сторону) */
+export interface AvatarCrop {
+  cx: number;
+  cy: number;
+  zoom: number;
+}
+
 @Entity("users")
 export class User {
   @PrimaryGeneratedColumn("uuid")
@@ -48,6 +55,17 @@ export class User {
 
   @Column({ type: "boolean", default: false })
   isBlocked!: boolean;
+
+  // Фото профиля: «/uploads/avatars/<uuid>.jpg» (PUT /profile/avatar); null - инициалы
+  @Column({ type: "varchar", length: 255, nullable: true })
+  avatarUrl!: string | null;
+
+  // Исходник фото (до 1600px) и кадр на нём - чтобы «Изменить» перекадрировало без потери качества
+  @Column({ type: "varchar", length: 255, nullable: true })
+  avatarOriginalUrl!: string | null;
+
+  @Column({ type: "jsonb", nullable: true })
+  avatarCrop!: AvatarCrop | null;
 
   // Отключённые разделы уведомлений: { messages: false }; нет ключа - включено (config/notificationTopics.ts)
   @Column({ type: "jsonb", default: {} })

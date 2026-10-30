@@ -56,6 +56,7 @@ export function RootLayout() {
             ? {
                 firstName: user.firstName,
                 lastName: user.lastName,
+                photoUrl: user.avatarUrl,
                 subtitle: user.roles.map((r) => ROLE_LABEL[r]).join(" · "),
                 onLogout: async () => {
                   await logout();

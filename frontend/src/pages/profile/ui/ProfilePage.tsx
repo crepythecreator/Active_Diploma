@@ -20,7 +20,12 @@ const passNumber = (id: string) => {
 
 /** Данные профиля → карточка-пропуск. Студенческий пропуск в приоритете, если ролей две */
 function toPassCard(profile: Profile): PassCardProps {
-  const base = { organization: ORGANIZATION_NAME, firstName: profile.firstName, lastName: profile.lastName };
+  const base = {
+    organization: ORGANIZATION_NAME,
+    firstName: profile.firstName,
+    lastName: profile.lastName,
+    photoUrl: profile.avatarUrl,
+  };
   const year = academicYear();
 
   if (profile.studentProfile) {
