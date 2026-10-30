@@ -7,7 +7,7 @@
   border-radius: 50%;
   background: var(--color-primary-soft, #e8ecfc);
   color: var(--color-primary, #2854e8);
-  font-family: var(--font-sans, system-ui, sans-serif);
+  font-family: var(--font-body, system-ui, sans-serif);
   font-weight: 600;
   line-height: 1;
 }

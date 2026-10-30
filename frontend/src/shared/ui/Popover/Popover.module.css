@@ -19,7 +19,7 @@
   border-radius: 16px;
   background: #fff;
   box-shadow: 0 12px 32px rgb(32 35 31 / 12%);
-  font-family: var(--font-sans, system-ui, sans-serif);
+  font-family: var(--font-body, system-ui, sans-serif);
   animation: pop-in 0.16s ease-out;
 }
 

@@ -1,7 +1,7 @@
 /* Строка сама является контейнером: раскладка зависит от её ширины, а не от экрана */
 .row {
   container-type: inline-size;
-  font-family: var(--font-sans, system-ui, sans-serif);
+  font-family: var(--font-body, system-ui, sans-serif);
 }
 
 /* ---------- Узкая (телефон) ---------- */

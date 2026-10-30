@@ -10,6 +10,7 @@
 }
 
 .brand {
+  font-family: var(--font-heading, system-ui, sans-serif);
   display: flex;
   justify-content: center;
   align-items: baseline;

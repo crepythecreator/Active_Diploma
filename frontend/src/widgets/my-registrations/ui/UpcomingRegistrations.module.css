@@ -1,5 +1,5 @@
 .root {
-  font-family: var(--font-sans, system-ui, sans-serif);
+  font-family: var(--font-body, system-ui, sans-serif);
   color: var(--color-text, #20231f);
 }
 
@@ -136,6 +136,7 @@
 }
 
 .emptyTitle {
+  font-family: var(--font-heading, system-ui, sans-serif);
   margin: 0;
   font-size: 18px;
   font-weight: 600;

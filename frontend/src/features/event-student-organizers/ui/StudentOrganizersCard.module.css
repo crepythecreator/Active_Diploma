@@ -7,7 +7,7 @@
   border: 1px solid var(--color-border, #dedfd8);
   border-radius: 16px;
   background: #fff;
-  font-family: var(--font-sans, system-ui, sans-serif);
+  font-family: var(--font-body, system-ui, sans-serif);
   color: var(--color-text, #20231f);
 }
 

@@ -1,7 +1,12 @@
-@import "@fontsource-variable/inter";
+@import "./fonts.css";
 
 :root {
-  --font-sans: "Inter Variable", "Inter", system-ui, sans-serif;
+  /*
+   * Два шрифта: --font-body - обычный текст (наследуется от body), --font-heading - заголовки h1-h6
+   * и «заголовочные» элементы без тега h (логотип, название на билете, промо).
+   */
+  --font-body: "Golos Text Variable", "Golos Text", system-ui, sans-serif;
+  --font-heading: "Onest Variable", "Onest", system-ui, sans-serif;
 
   /* Максимальная ширина страницы: шире 1440px контент не растягивается, фон - растягивается */
   --page-max-width: 1440px;
@@ -47,8 +52,18 @@
 
 body {
   margin: 0;
-  font-family: var(--font-sans);
+  font-family: var(--font-body);
   color: var(--color-text);
+}
+
+/* Классы компонентов шрифт заголовкам не задают - иначе это правило перебьётся */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
 }
 
 /* Текст только для скринридеров */

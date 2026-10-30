@@ -1,7 +1,7 @@
 /* Ширина задаётся родителем; шапка и отступы подстраиваются под ширину карточки */
 .root {
   container-type: inline-size;
-  font-family: var(--font-sans, system-ui, sans-serif);
+  font-family: var(--font-body, system-ui, sans-serif);
 }
 
 .frame {

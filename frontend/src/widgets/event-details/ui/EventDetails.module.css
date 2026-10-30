@@ -1,7 +1,7 @@
 .root {
   container: event-details / inline-size;
   background: #fff;
-  font-family: var(--font-sans, system-ui, sans-serif);
+  font-family: var(--font-body, system-ui, sans-serif);
   color: var(--color-text, #20231f);
 }
 

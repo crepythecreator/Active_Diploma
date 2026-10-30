@@ -1,6 +1,6 @@
 /* ---------- Stepper: вертикальный список ---------- */
 .stepper {
-  font-family: var(--font-sans, system-ui, sans-serif);
+  font-family: var(--font-body, system-ui, sans-serif);
   color: var(--color-text, #20231f);
 }
 
@@ -116,7 +116,7 @@
 
 /* ---------- StepProgress: полоски для телефона ---------- */
 .progress {
-  font-family: var(--font-sans, system-ui, sans-serif);
+  font-family: var(--font-body, system-ui, sans-serif);
 }
 
 .progressHead {

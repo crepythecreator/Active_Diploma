@@ -1,0 +1,7 @@
+/*
+ * Подключение шрифтов (variable, с кириллицей): Onest - заголовки, Golos Text - обычный текст.
+ * Чтобы заменить: поставить пакет @fontsource-variable/..., поменять импорт здесь
+ * и --font-heading / --font-body в globals.css.
+ */
+@import "@fontsource-variable/onest";
+@import "@fontsource-variable/golos-text";

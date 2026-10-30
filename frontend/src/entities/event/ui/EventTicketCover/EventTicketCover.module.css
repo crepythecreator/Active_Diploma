@@ -3,7 +3,7 @@
   container-type: inline-size;
   width: 100%;
   height: 100%;
-  font-family: var(--font-sans, system-ui, sans-serif);
+  font-family: var(--font-body, system-ui, sans-serif);
 }
 
 .ticket {
@@ -51,6 +51,7 @@
 }
 
 .title {
+  font-family: var(--font-heading, system-ui, sans-serif);
   display: -webkit-box;
   margin: auto 0 0;
   overflow: hidden;

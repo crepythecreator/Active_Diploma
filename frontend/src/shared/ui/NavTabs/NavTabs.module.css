@@ -11,7 +11,7 @@
   box-sizing: border-box;
   height: var(--tabs-height);
   border-bottom: 1px dashed var(--tab-active);
-  font: 500 16px/20px var(--font-sans, system-ui, sans-serif);
+  font: 500 16px/20px var(--font-body, system-ui, sans-serif);
 }
 
 .stretch {

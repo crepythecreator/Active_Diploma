@@ -1,7 +1,7 @@
 /* Контейнер event-details: по нему же прячется и показывается нижняя панель записи (MobileRegisterBar) */
 .root {
   container: event-details / inline-size;
-  font-family: var(--font-sans, system-ui, sans-serif);
+  font-family: var(--font-body, system-ui, sans-serif);
   color: var(--color-text, #20231f);
 }
 
