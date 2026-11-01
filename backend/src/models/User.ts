@@ -2,6 +2,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
@@ -27,6 +28,9 @@ export interface AvatarCrop {
 }
 
 @Entity("users")
+// Логин уникален без учёта регистра («Anya» и «anya» - один логин); по этому же индексу ищет вход.
+// Индекс по выражению TypeORM не описывает - создан в миграции, synchronize: false - не трогать при generate
+@Index("IDX_users_login_lower", { synchronize: false })
 export class User {
   @PrimaryGeneratedColumn("uuid")
   id!: string;

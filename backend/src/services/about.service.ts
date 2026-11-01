@@ -1,5 +1,6 @@
 import { AppDataSource } from "../config/data-source";
 import { ACTIVIST_LEVELS } from "../config/levels";
+import { cached } from "../utils/cache";
 
 /** Страница «О сервисе»: живые итоги за всё время и уровни активиста (те же, что в профиле) */
 export interface AboutDto {
@@ -17,15 +18,22 @@ export interface AboutDto {
   levels: { name: string; minPoints: number; description: string }[];
 }
 
-export async function about(): Promise<AboutDto> {
+/** Итоги за всё время открывает каждый пользователь, а считаются они по всем посещениям - кэш на 5 минут */
+const ABOUT_TTL_MS = 5 * 60_000;
+
+export function about(): Promise<AboutDto> {
+  return cached("about", ABOUT_TTL_MS, computeAbout);
+}
+
+async function computeAbout(): Promise<AboutDto> {
   const [totals] = (await AppDataSource.query(
     `SELECT
        (SELECT count(*) FROM events WHERE status = 'COMPLETED')::int AS events,
        count(r.id)::int AS attendances,
        count(DISTINCT r."userId")::int AS students,
-       coalesce(sum(e.points), 0)::int AS points,
+       coalesce(sum(r."pointsAwarded"), 0)::int AS points,
        (SELECT count(*) FROM users WHERE 'ORGANIZER' = ANY(roles) AND NOT "isBlocked")::int AS organizers
-     FROM event_registrations r JOIN events e ON e.id = r."eventId"
+     FROM event_registrations r
      WHERE r.status = 'ATTENDED'`,
   )) as AboutDto["totals"][];
   return { totals, levels: ACTIVIST_LEVELS.map(({ name, minPoints, description }) => ({ name, minPoints, description })) };

@@ -230,6 +230,9 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
   REGISTERED - записан, без отметки; ATTENDED - пришёл; MISSED - не пришёл (отметил организатор); CANCELED - отменил.
   Место занимают все, кроме CANCELED (`OCCUPYING_STATUSES` в models/EventRegistration): они в `registeredCount`,
   в списке участников, получают сообщения и уведомления об изменениях. Отменить запись можно только из REGISTERED.
+  `pointsAwarded` - сколько баллов начислено за эту запись (0, пока не ATTENDED): снятие отметки вычитает его, а не текущие
+  `Event.points` (баллы опубликованного можно поменять уже после отметки). Статистика, «О сервисе» и достижения
+  считают баллы по нему.
 - `EventStudentOrganizer` Event × User, уникальная пара - организаторы-студенты (команда мероприятия), добавляет
   организатор; попадают в отчёт.
 - `Notification` (user, type, title, body, event?/eventId, isRead); type: REGISTRATION_CONFIRMED, ATTENDANCE_MARKED,
@@ -241,8 +244,8 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 Активист 300, Лидер 600, Наставник 1000, Легенда университета 1500. `GET /profile` отдаёт в `studentProfile`
 `level`, `nextLevel` (null - максимальный), `eventsCount` (ATTENDED) и `helpHours` - сумму длительностей
 посещённых мероприятий, не больше 8 ч на каждые начатые сутки (двухдневный хакатон = 16 ч, а не 32).
-Баллы: при отметке ATTENDED `Event.points` прибавляется к `StudentProfile.points`
-(в одной транзакции; повторная отметка не начисляет повторно).
+Баллы: при отметке ATTENDED `Event.points` прибавляется к `StudentProfile.points` и запоминается в `pointsAwarded`
+(в одной транзакции; повторная отметка не начисляет повторно); `StudentProfile.points` = сумма `pointsAwarded`.
 
 ## Жизненный цикл мероприятия
 `DRAFT → ACTIVE → COMPLETED` (DRAFT виден только организатору; ACTIVE - на доске, запись открыта
@@ -376,6 +379,16 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
   без явного типа TypeORM падает с `ColumnTypeUndefinedError`.
 - Обязательные связи - `nullable: false` (по умолчанию в TypeORM ManyToOne допускает NULL).
 - Даты - только `timestamptz`.
+- Индексы под запросы (проверено на объёме ~20 тыс. студентов, 400 тыс. записей): `event_registrations` - уникальная
+  пара (userId, eventId) для записей студента и (eventId, status) для мест, участников, отчёта и статистики;
+  `notifications` - (userId, createdAt) и eventId (SET NULL при удалении мероприятия); `users` - уникальный
+  `lower(login)` (логин без учёта регистра, по нему же вход; создан в миграции, в модели `synchronize: false`).
+  Новый запрос по связи - проверить, что под него есть индекс (у FK в PostgreSQL индекса нет).
+- Пул и таймауты БД - только у сервера (`config/database.ts`, применяется в `server.ts`): пул `DB_POOL_MAX` (10),
+  `statement_timeout` `DB_STATEMENT_TIMEOUT_MS` (10 с), брошенная транзакция - 30 с, запросы дольше `DB_SLOW_QUERY_MS`
+  (200 мс) - в лог «Медленный запрос» (без параметров). Миграции и сид (CLI) идут без таймаутов.
+- Тяжёлые агрегаты - в кэше памяти процесса (`utils/cache.ts`, `cached(key, ttl, load)`): `/about` - 5 мин,
+  статистика админа (обзор, группы) - 1 мин по ключу периода. Сброса нет - данные отстают не больше TTL.
 - Миграции: `npm run migration:generate --name=<Имя>` (из `backend/`), `npm run migration:run`. Первая - `Init`.
 - UUID - `gen_random_uuid()` (`uuidExtension: "pgcrypto"`, `installExtensions: false`): расширения PostgreSQL
   не нужны, схема работает под обычным пользователем БД.
@@ -439,7 +452,7 @@ Frontend работает: store, роутер с защитой по ролям
 Backend работает: миграции `Init`, `EventDrafts`, auth, профиль (уровень и часы), `GET /events`, `GET /events/:id`,
 запись и отмена, `GET /registrations/mine`, `GET /categories`, мероприятия организатора (mine, создание, правка,
 публикация, удаление черновика), загрузка обложек, участники, отметка посещения с баллами, закрытие/открытие записи. Миграции: `Init`, `EventDrafts`, `EventRegistrationTerms`, `OrganizerMessage`, `EventPendingChanges`, `NotificationSettings`,
-`RegistrationMissed`, `EventStudentOrganizers`, `UserAvatar`, `UserAvatarOriginal`.
+`RegistrationMissed`, `EventStudentOrganizers`, `UserAvatar`, `UserAvatarOriginal`, `DbIndexesAndAwardedPoints`.
 уведомления (свои, прочтение, сообщение организатора участникам, об изменениях события), черновик правок опубликованного.
 автозавершение (планировщик), массовая отметка посещения.
 админка (пользователи и права, статистика).

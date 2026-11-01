@@ -27,7 +27,7 @@ export interface AchievementsDto {
 /** Посещённые мероприятия студента по дате начала - всё, что нужно условиям достижений */
 async function attendedEvents(userId: string): Promise<AttendedEvent[]> {
   const rows = (await AppDataSource.query(
-    `SELECT e."startsAt", e."endsAt", r."createdAt" AS "registeredAt", c.name AS category, e.points
+    `SELECT e."startsAt", e."endsAt", r."createdAt" AS "registeredAt", c.name AS category, r."pointsAwarded" AS points
      FROM event_registrations r
      JOIN events e ON e.id = r."eventId"
      JOIN categories c ON c.id = e."categoryId"

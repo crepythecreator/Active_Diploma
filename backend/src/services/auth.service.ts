@@ -42,7 +42,8 @@ function takenFieldOf(error: unknown): "email" | "login" | null {
   if (!(error instanceof QueryFailedError)) return null;
   const driver = error.driverError as { code?: string; detail?: string };
   if (driver.code !== "23505") return null;
-  return driver.detail?.includes("(email)") ? "email" : driver.detail?.includes("(login)") ? "login" : null;
+  // Логин уникален без учёта регистра - индекс по выражению: «Key (lower(login::text))=(anya) already exists»
+  return driver.detail?.includes("(email)") ? "email" : /\blogin\b/.test(driver.detail ?? "") ? "login" : null;
 }
 
 /** Регистрация студента: пользователь с ролью STUDENT и профиль студента - в одной транзакции */

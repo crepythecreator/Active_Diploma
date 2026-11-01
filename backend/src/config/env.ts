@@ -16,6 +16,10 @@ const schema = z.object({
   UPLOAD_DIR: z.string().default("uploads"),
   // Часовой пояс университета: по нему статистика делит мероприятия по месяцам (сервер в Docker - в UTC)
   APP_TIMEZONE: z.string().default("Europe/Moscow"),
+  // БД (config/database.ts): размер пула, предел на запрос и порог «медленного» запроса для лога, мс
+  DB_POOL_MAX: z.coerce.number().int().positive().default(10),
+  DB_STATEMENT_TIMEOUT_MS: z.coerce.number().int().positive().default(10_000),
+  DB_SLOW_QUERY_MS: z.coerce.number().int().positive().default(200),
 });
 
 const parsed = schema.safeParse(process.env);

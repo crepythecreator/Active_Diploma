@@ -2,6 +2,7 @@ import { AppDataSource } from "../config/data-source";
 import { env } from "../config/env";
 import { HttpError } from "../middleware/error";
 import { User } from "../models/User";
+import { cached, periodKey } from "../utils/cache";
 import type { GroupStudentsQuery, StatsPeriod } from "../validators/admin.schema";
 import { getProfile, type ProfileDto } from "./profile.service";
 import { listMine, type MyRegistrationDto } from "./registrations.service";
@@ -90,8 +91,15 @@ const COUNTS = `
 
 const query = <T>(sql: string, params: unknown[]) => AppDataSource.query(sql, params) as Promise<T[]>;
 
+/** Обзор и группы считаются по всем записям за период - кэш на минуту (utils/cache) */
+const STATS_TTL_MS = 60_000;
+
 /** Обзор: итоги, по месяцам, по направлениям, лучшие мероприятия и организаторы */
-export async function overview(period: StatsPeriod): Promise<OverviewDto> {
+export function overview(period: StatsPeriod): Promise<OverviewDto> {
+  return cached(`stats:overview:${periodKey(period)}`, STATS_TTL_MS, () => computeOverview(period));
+}
+
+async function computeOverview(period: StatsPeriod): Promise<OverviewDto> {
   const params: unknown[] = [];
   const where = periodWhere(period, params);
   const run = <T>(sql: string, extra: unknown[] = []) => query<T>(sql, [...params, ...extra]);
@@ -106,7 +114,7 @@ export async function overview(period: StatsPeriod): Promise<OverviewDto> {
     run<AttendanceCounts & { canceled: number; pointsAwarded: number; activeStudents: number }>(
       `SELECT ${COUNTS},
               count(r.id) FILTER (WHERE r.status = 'CANCELED')::int AS canceled,
-              coalesce(sum(e.points) FILTER (WHERE r.status = 'ATTENDED'), 0)::int AS "pointsAwarded",
+              coalesce(sum(r."pointsAwarded"), 0)::int AS "pointsAwarded",
               count(DISTINCT r."userId") FILTER (WHERE r.status = 'ATTENDED')::int AS "activeStudents"
        FROM events e JOIN event_registrations r ON r."eventId" = e.id WHERE ${where}`,
     ),
@@ -144,7 +152,11 @@ export async function overview(period: StatsPeriod): Promise<OverviewDto> {
 }
 
 /** Группы: студенты и баллы (за всё время), записи и явка за период; больше пришедших - выше */
-export async function groups(period: StatsPeriod): Promise<GroupStatsDto[]> {
+export function groups(period: StatsPeriod): Promise<GroupStatsDto[]> {
+  return cached(`stats:groups:${periodKey(period)}`, STATS_TTL_MS, () => computeGroups(period));
+}
+
+async function computeGroups(period: StatsPeriod): Promise<GroupStatsDto[]> {
   const params: unknown[] = [];
   const where = periodWhere(period, params);
   const [students, regs] = await Promise.all([

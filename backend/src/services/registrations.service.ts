@@ -4,7 +4,6 @@ import { HttpError } from "../middleware/error";
 import { Event, EventStatus } from "../models/Event";
 import { EventRegistration, OCCUPYING_STATUSES, RegistrationStatus, type AttendanceStatus } from "../models/EventRegistration";
 import { Notification, NotificationType } from "../models/Notification";
-import { StudentProfile } from "../models/StudentProfile";
 import { User } from "../models/User";
 import { allowedRecipients } from "./notifications.service";
 
@@ -194,7 +193,8 @@ function assertAttendanceOpen(event: Event): void {
 
 /**
  * Ставит статус посещения нескольким участникам в транзакции: пришёл (ATTENDED), не пришёл (MISSED) или
- * без отметки (REGISTERED). Переход в ATTENDED начисляет Event.points, уход из ATTENDED - снимает (не ниже 0). Строки записей блокируются - повторное нажатие не начислит дважды;
+ * без отметки (REGISTERED). Переход в ATTENDED начисляет Event.points (и запоминает в pointsAwarded), уход из ATTENDED -
+ * снимает ровно начисленное (не ниже 0). Строки записей блокируются - повторное нажатие не начислит дважды;
  * у кого статус уже такой - ничего не меняется. Не записан (или отменил) хоть один - 404, ничего не сохраняется.
  */
 async function applyAttendance(
@@ -214,24 +214,32 @@ async function applyAttendance(
   }
 
   const changed = rows.filter((r) => r.status !== status);
-  if (changed.length > 0) {
-    // Баллы меняются только у тех, кто попадает в ATTENDED или уходит из него (MISSED ↔ REGISTERED - без баллов)
-    const delta = status === RegistrationStatus.ATTENDED ? event.points : -event.points;
-    const pointsIds = changed
-      .filter((r) => (r.status === RegistrationStatus.ATTENDED) !== (status === RegistrationStatus.ATTENDED))
-      .map((r) => r.id);
-    if (delta !== 0 && pointsIds.length > 0) {
-      // Баллы не уходят в минус, даже если их уже меняли вручную
-      await manager
-        .createQueryBuilder()
-        .update(StudentProfile)
-        .set({ points: () => `GREATEST(0, "points" + :delta)` })
-        .where('"userId" IN (SELECT "userId" FROM event_registrations WHERE id IN (:...pointsIds))', { pointsIds })
-        .setParameter("delta", delta)
-        .execute();
-    }
-    await manager.update(EventRegistration, { id: In(changed.map((r) => r.id)) }, { status });
+  // Баллы меняются только у тех, кто попадает в ATTENDED (+ Event.points) или уходит из него (− начисленное
+  // этой записи); MISSED ↔ REGISTERED - без баллов
+  const leaving = changed.filter((r) => r.status === RegistrationStatus.ATTENDED);
+  const entering = status === RegistrationStatus.ATTENDED ? changed : [];
+
+  if (leaving.length > 0) {
+    // Сначала баллы (по ещё не обнулённому pointsAwarded), потом сама запись; не ниже 0 - на случай ручной правки
+    await manager.query(
+      `UPDATE student_profiles sp SET points = GREATEST(0, sp.points - r."pointsAwarded")
+       FROM event_registrations r WHERE r.id = ANY($1) AND sp."userId" = r."userId"`,
+      [leaving.map((r) => r.id)],
+    );
+    await manager.update(EventRegistration, { id: In(leaving.map((r) => r.id)) }, { status, pointsAwarded: 0 });
   }
+  if (entering.length > 0) {
+    if (event.points > 0) {
+      await manager.query(
+        `UPDATE student_profiles sp SET points = sp.points + $2
+         FROM event_registrations r WHERE r.id = ANY($1) AND sp."userId" = r."userId"`,
+        [entering.map((r) => r.id), event.points],
+      );
+    }
+    await manager.update(EventRegistration, { id: In(entering.map((r) => r.id)) }, { status, pointsAwarded: event.points });
+  }
+  const rest = changed.filter((r) => !leaving.includes(r) && !entering.includes(r));
+  if (rest.length > 0) await manager.update(EventRegistration, { id: In(rest.map((r) => r.id)) }, { status });
 
   const updated = await manager.find(EventRegistration, {
     where: { id: In(rows.map((r) => r.id)) },

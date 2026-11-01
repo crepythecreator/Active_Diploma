@@ -22,7 +22,7 @@ export enum NotificationType {
 
 // Уведомления только внутри сайта (email/push - не нужны на этом этапе)
 @Entity("notifications")
-@Index(["user", "isRead"]) // счётчик непрочитанных в колокольчике
+@Index(["user", "createdAt"]) // свои уведомления, новые сверху (колокольчик раз в минуту); «прочитать все» - тоже по user
 export class Notification {
   @PrimaryGeneratedColumn("uuid")
   id!: string;
@@ -41,6 +41,8 @@ export class Notification {
   @JoinColumn({ name: "eventId" })
   event!: Event | null;
 
+  // Индекс - для удаления мероприятия: SET NULL ищет его уведомления
+  @Index()
   @Column({ type: "uuid", nullable: true })
   eventId!: string | null;
 
