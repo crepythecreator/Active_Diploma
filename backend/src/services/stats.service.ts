@@ -3,6 +3,7 @@ import { env } from "../config/env";
 import { HttpError } from "../middleware/error";
 import { User } from "../models/User";
 import { cached, periodKey } from "../utils/cache";
+import { createLimiter } from "../utils/limit";
 import type { GroupStudentsQuery, StatsPeriod } from "../validators/admin.schema";
 import { getProfile, type ProfileDto } from "./profile.service";
 import { listMine, type MyRegistrationDto } from "./registrations.service";
@@ -91,18 +92,24 @@ const COUNTS = `
 
 const query = <T>(sql: string, params: unknown[]) => AppDataSource.query(sql, params) as Promise<T[]>;
 
-/** Обзор и группы считаются по всем записям за период - кэш на минуту (utils/cache) */
+/** Агрегаты обзора и групп идут по всем записям периода - не больше двух таких запросов сразу (пул - для пользователей) */
+const heavySlot = createLimiter(2);
+const heavyQuery = <T>(sql: string, params: unknown[]) => heavySlot(() => query<T>(sql, params));
+
+/** Обзор и группы считаются по всем записям за период: свежие - минуту, потом ещё 10 минут отдаются сразу,
+ *  а пересчитываются в фоне (utils/cache) */
 const STATS_TTL_MS = 60_000;
+const STATS_STALE_MS = 10 * 60_000;
 
 /** Обзор: итоги, по месяцам, по направлениям, лучшие мероприятия и организаторы */
 export function overview(period: StatsPeriod): Promise<OverviewDto> {
-  return cached(`stats:overview:${periodKey(period)}`, STATS_TTL_MS, () => computeOverview(period));
+  return cached(`stats:overview:${periodKey(period)}`, STATS_TTL_MS, () => computeOverview(period), STATS_STALE_MS);
 }
 
 async function computeOverview(period: StatsPeriod): Promise<OverviewDto> {
   const params: unknown[] = [];
   const where = periodWhere(period, params);
-  const run = <T>(sql: string, extra: unknown[] = []) => query<T>(sql, [...params, ...extra]);
+  const run = <T>(sql: string, extra: unknown[] = []) => heavyQuery<T>(sql, [...params, ...extra]);
 
   const [[events], [regs], [{ students }], byMonth, byCategory, topEvents, topOrganizers] = await Promise.all([
     run<{ events: number; completed: number; active: number }>(
@@ -118,7 +125,7 @@ async function computeOverview(period: StatsPeriod): Promise<OverviewDto> {
               count(DISTINCT r."userId") FILTER (WHERE r.status = 'ATTENDED')::int AS "activeStudents"
        FROM events e JOIN event_registrations r ON r."eventId" = e.id WHERE ${where}`,
     ),
-    query<{ students: number }>(`SELECT count(*)::int AS students FROM student_profiles`, []),
+    heavyQuery<{ students: number }>(`SELECT count(*)::int AS students FROM student_profiles`, []),
     run<OverviewDto["byMonth"][number]>(
       `SELECT to_char(e."startsAt" AT TIME ZONE $${params.length + 1}, 'YYYY-MM') AS month,
               count(DISTINCT e.id)::int AS events, ${COUNTS}
@@ -153,20 +160,20 @@ async function computeOverview(period: StatsPeriod): Promise<OverviewDto> {
 
 /** Группы: студенты и баллы (за всё время), записи и явка за период; больше пришедших - выше */
 export function groups(period: StatsPeriod): Promise<GroupStatsDto[]> {
-  return cached(`stats:groups:${periodKey(period)}`, STATS_TTL_MS, () => computeGroups(period));
+  return cached(`stats:groups:${periodKey(period)}`, STATS_TTL_MS, () => computeGroups(period), STATS_STALE_MS);
 }
 
 async function computeGroups(period: StatsPeriod): Promise<GroupStatsDto[]> {
   const params: unknown[] = [];
   const where = periodWhere(period, params);
   const [students, regs] = await Promise.all([
-    query<{ groupName: string; course: number; students: number; points: number }>(
+    heavyQuery<{ groupName: string; course: number; students: number; points: number }>(
       `SELECT "groupName", mode() WITHIN GROUP (ORDER BY course)::int AS course,
               count(*)::int AS students, coalesce(sum(points), 0)::int AS points
        FROM student_profiles GROUP BY "groupName"`,
       [],
     ),
-    query<AttendanceCounts & { groupName: string; activeStudents: number }>(
+    heavyQuery<AttendanceCounts & { groupName: string; activeStudents: number }>(
       `SELECT sp."groupName", ${COUNTS},
               count(DISTINCT r."userId") FILTER (WHERE r.status = 'ATTENDED')::int AS "activeStudents"
        FROM event_registrations r

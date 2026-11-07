@@ -1,7 +1,10 @@
-import bcrypt from "bcryptjs";
+import bcrypt from "bcrypt";
 
 const COST = 12;
 
+// Нативный bcrypt считает в пуле потоков libuv (размер - config/threadpool.ts), а не в главном потоке:
+// одновременный вход группы не замораживает сервер для остальных (bcryptjs на чистом JS держал event loop секундами).
+// Хеши bcryptjs ($2a$/$2b$) нативный bcrypt проверяет как есть - менять пароли не нужно
 export const hashPassword = (password: string) => bcrypt.hash(password, COST);
 
 // Хэш-заглушка: при входе с несуществующим логином всё равно сравниваем пароль -

@@ -18,11 +18,13 @@ export interface AboutDto {
   levels: { name: string; minPoints: number; description: string }[];
 }
 
-/** Итоги за всё время открывает каждый пользователь, а считаются они по всем посещениям - кэш на 5 минут */
+/** Итоги за всё время открывает каждый пользователь, а считаются они по всем посещениям: свежие - 5 минут,
+ *  потом ещё час отдаются сразу, а пересчитываются в фоне */
 const ABOUT_TTL_MS = 5 * 60_000;
+const ABOUT_STALE_MS = 60 * 60_000;
 
 export function about(): Promise<AboutDto> {
-  return cached("about", ABOUT_TTL_MS, computeAbout);
+  return cached("about", ABOUT_TTL_MS, computeAbout, ABOUT_STALE_MS);
 }
 
 async function computeAbout(): Promise<AboutDto> {

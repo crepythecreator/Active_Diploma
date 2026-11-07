@@ -31,6 +31,13 @@ export interface AvatarCrop {
 // Логин уникален без учёта регистра («Anya» и «anya» - один логин); по этому же индексу ищет вход.
 // Индекс по выражению TypeORM не описывает - создан в миграции, synchronize: false - не трогать при generate
 @Index("IDX_users_login_lower", { synchronize: false })
+// Поиск людей (админка, команда мероприятия) - ILIKE '%…%' по триграммам pg_trgm (миграция AdminSearchIndexes)
+@Index("IDX_users_name_trgm", { synchronize: false })
+@Index("IDX_users_name_reversed_trgm", { synchronize: false })
+@Index("IDX_users_login_trgm", { synchronize: false })
+@Index("IDX_users_email_trgm", { synchronize: false })
+// Список пользователей по фамилии: страница берётся из индекса, без сортировки всех
+@Index("IDX_users_name_order", ["lastName", "firstName", "id"])
 export class User {
   @PrimaryGeneratedColumn("uuid")
   id!: string;

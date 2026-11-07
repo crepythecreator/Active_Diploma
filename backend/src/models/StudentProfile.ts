@@ -2,6 +2,8 @@ import { Check, Column, Entity, Index, JoinColumn, OneToOne, PrimaryGeneratedCol
 import { User } from "./User";
 
 @Entity("student_profiles")
+// Поиск людей по группе - ILIKE '%…%' по триграммам pg_trgm (миграция AdminSearchIndexes)
+@Index("IDX_student_profiles_group_trgm", { synchronize: false })
 @Check(`"course" BETWEEN 1 AND 6`)
 @Check(`"points" >= 0`)
 export class StudentProfile {

@@ -1,8 +1,10 @@
+import { In } from "typeorm";
 import { AppDataSource } from "../config/data-source";
 import { HttpError } from "../middleware/error";
 import { Event } from "../models/Event";
 import { EventStudentOrganizer } from "../models/EventStudentOrganizer";
 import { Role, User } from "../models/User";
+import { likePattern, matchingUserIdsSql } from "../utils/search";
 
 /** Студент в поиске и в команде организаторов (StudentBrief на фронте) */
 export interface StudentBriefDto {
@@ -14,8 +16,6 @@ export interface StudentBriefDto {
 }
 
 const SEARCH_LIMIT = 20;
-
-const likePattern = (text: string) => `%${text.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 
 const toBrief = (u: User): StudentBriefDto => ({
   userId: u.id,
@@ -34,21 +34,22 @@ async function ownEvent(eventId: string, organizerId: string): Promise<Event> {
 
 /** Студенты по имени и фамилии (в любом порядке), логину или группе - для добавления в команду; без заблокированных */
 export async function searchStudents(q: string): Promise<StudentBriefDto[]> {
-  const users = await AppDataSource.getRepository(User)
-    .createQueryBuilder("u")
-    .innerJoinAndSelect("u.studentProfile", "sp")
-    .where(":role = ANY(u.roles)", { role: Role.STUDENT })
-    .andWhere("u.isBlocked = false")
-    .andWhere(
-      `(u."firstName" || ' ' || u."lastName" ILIKE :q OR u."lastName" || ' ' || u."firstName" ILIKE :q
-        OR u.login ILIKE :q OR sp."groupName" ILIKE :q)`,
-      { q: likePattern(q) },
-    )
-    .orderBy("u.lastName", "ASC")
-    .addOrderBy("u.firstName", "ASC")
-    .take(SEARCH_LIMIT)
-    .getMany();
-  return users.map(toBrief);
+  const rows = (await AppDataSource.query(
+    `SELECT u.id FROM users u
+     WHERE $2 = ANY(u.roles) AND NOT u."isBlocked" AND u.id IN (${matchingUserIdsSql("$1", { email: false })})
+     ORDER BY u."lastName", u."firstName", u.id LIMIT ${SEARCH_LIMIT}`,
+    [likePattern(q), Role.STUDENT],
+  )) as { id: string }[];
+  if (rows.length === 0) return [];
+  const users = await AppDataSource.getRepository(User).find({
+    where: { id: In(rows.map((r) => r.id)) },
+    relations: { studentProfile: true },
+  });
+  const byId = new Map(users.map((u) => [u.id, u]));
+  return rows
+    .map((r) => byId.get(r.id))
+    .filter((u): u is User => u?.studentProfile != null)
+    .map(toBrief);
 }
 
 /** Команда мероприятия по фамилии */

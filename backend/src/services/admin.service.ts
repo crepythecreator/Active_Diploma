@@ -1,8 +1,10 @@
+import { In } from "typeorm";
 import { AppDataSource } from "../config/data-source";
 import { HttpError } from "../middleware/error";
 import { Notification, NotificationType } from "../models/Notification";
 import { OrganizerProfile } from "../models/OrganizerProfile";
 import { Role, User } from "../models/User";
+import { likePattern, matchingUserIdsSql } from "../utils/search";
 import type { AdminUsersQuery, UpdateUserInput } from "../validators/admin.schema";
 
 /** Пользователь в списке админа (AdminUser на фронте) */
@@ -35,8 +37,6 @@ const ROLE_LABEL: Record<Role, string> = {
   [Role.ADMIN]: "администратор",
 };
 
-const likePattern = (text: string) => `%${text.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
-
 const toDto = (u: User): AdminUserDto => ({
   id: u.id,
   email: u.email,
@@ -55,30 +55,37 @@ const toDto = (u: User): AdminUserDto => ({
 
 const withProfiles = { studentProfile: true, organizerProfile: true } as const;
 
-/** Пользователи по фамилии: поиск по имени и фамилии (в любом порядке), логину, почте и группе; фильтр по роли */
+/**
+ * Пользователи по фамилии: поиск по имени и фамилии (в любом порядке), логину, почте и группе; фильтр по роли.
+ * Страница id - по индексу IDX_users_name_order, счётчик - отдельно (параллельно), профили - третьим запросом по id.
+ */
 export async function listUsers(query: AdminUsersQuery): Promise<AdminUsersPage> {
-  const qb = AppDataSource.getRepository(User)
-    .createQueryBuilder("u")
-    .leftJoinAndSelect("u.studentProfile", "sp")
-    .leftJoinAndSelect("u.organizerProfile", "op");
+  const params: unknown[] = [];
+  const conditions: string[] = [];
   if (query.q) {
-    qb.andWhere(
-      `(u."firstName" || ' ' || u."lastName" ILIKE :q OR u."lastName" || ' ' || u."firstName" ILIKE :q
-        OR u.login ILIKE :q OR u.email ILIKE :q OR sp."groupName" ILIKE :q)`,
-      { q: likePattern(query.q) },
-    );
+    params.push(likePattern(query.q));
+    conditions.push(`u.id IN (${matchingUserIdsSql(`$${params.length}`, { email: true })})`);
   }
-  if (query.role) qb.andWhere(":role = ANY(u.roles)", { role: query.role });
+  if (query.role) {
+    params.push(query.role);
+    conditions.push(`$${params.length} = ANY(u.roles)`);
+  }
+  const where = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
 
-  // skip/take с join-ами TypeORM оборачивает в подзапрос - сортировка только по свойствам («u.lastName»), не по колонкам
-  const [users, total] = await qb
-    .orderBy("u.lastName", "ASC")
-    .addOrderBy("u.firstName", "ASC")
-    .addOrderBy("u.id", "ASC")
-    .skip((query.page - 1) * PAGE_SIZE)
-    .take(PAGE_SIZE)
-    .getManyAndCount();
-  return { items: users.map(toDto), total, page: query.page, pageSize: PAGE_SIZE };
+  const [page, [{ total }]] = await Promise.all([
+    AppDataSource.query(
+      `SELECT u.id FROM users u ${where}
+       ORDER BY u."lastName", u."firstName", u.id LIMIT ${PAGE_SIZE} OFFSET $${params.length + 1}`,
+      [...params, (query.page - 1) * PAGE_SIZE],
+    ) as Promise<{ id: string }[]>,
+    AppDataSource.query(`SELECT count(*)::int AS total FROM users u ${where}`, params) as Promise<{ total: number }[]>,
+  ]);
+
+  const ids = page.map((r) => r.id);
+  const users = ids.length > 0 ? await AppDataSource.getRepository(User).find({ where: { id: In(ids) }, relations: withProfiles }) : [];
+  const byId = new Map(users.map((u) => [u.id, u]));
+  const items = ids.map((id) => byId.get(id)).filter((u) => u !== undefined).map(toDto);
+  return { items, total, page: query.page, pageSize: PAGE_SIZE };
 }
 
 /** «Выданы права: организатор. Сняты права: администратор.» */

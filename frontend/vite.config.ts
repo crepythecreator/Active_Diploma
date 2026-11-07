@@ -20,6 +20,8 @@ export default defineConfig(({ mode }) => {
       port: 3000,
       // в dev запросы /api и загруженные обложки (/uploads) идут на бэкенд, в проде это делает nginx
       proxy: { "/api": apiTarget, "/uploads": apiTarget },
+      // Показ через туннель (cloudflared): запросы приходят с адреса вида *.trycloudflare.com
+      allowedHosts: [".trycloudflare.com"],
     },
   };
 });

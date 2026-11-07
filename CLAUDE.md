@@ -34,7 +34,7 @@
 - **Frontend:** React + Vite + React Router + TypeScript, архитектура FSD - `frontend`
 - **Backend:** Node.js + Express + TypeScript, MVC - `backend`
 - **БД:** PostgreSQL + TypeORM (модели в `backend/src/models`, миграции в `backend/src/migrations`)
-- **Auth:** JWT (httpOnly cookie), пароли - bcryptjs
+- **Auth:** JWT (httpOnly cookie), пароли - нативный `bcrypt` (пул потоков libuv, не главный поток)
 - **Валидация:** zod (`backend/src/validators`)
 - **Состояние:** Redux Toolkit + RTK Query (`@reduxjs/toolkit`, `react-redux`); HTTP - axios
 - **UI-каталог:** Storybook 10 (`frontend/.storybook`), истории лежат рядом с компонентом: `*.stories.tsx`
@@ -382,16 +382,29 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 - Индексы под запросы (проверено на объёме ~20 тыс. студентов, 400 тыс. записей): `event_registrations` - уникальная
   пара (userId, eventId) для записей студента и (eventId, status) для мест, участников, отчёта и статистики;
   `notifications` - (userId, createdAt) и eventId (SET NULL при удалении мероприятия); `users` - уникальный
-  `lower(login)` (логин без учёта регистра, по нему же вход; создан в миграции, в модели `synchronize: false`).
+  `lower(login)` (логин без учёта регистра, по нему же вход; создан в миграции, в модели `synchronize: false`),
+  (lastName, firstName, id) - страница списка пользователей; поиск людей - триграммы `pg_trgm` (GIN) по имени
+  в обоих порядках, логину, почте и группе (миграция `AdminSearchIndexes`, в моделях `synchronize: false`).
+  Поиск людей - `matchingUserIdsSql` (utils/search): id по каждой таблице через UNION (OR через JOIN индексы
+  не использует), выражения - ровно как в индексах; страница id, счётчик и профили - отдельными запросами.
   Новый запрос по связи - проверить, что под него есть индекс (у FK в PostgreSQL индекса нет).
 - Пул и таймауты БД - только у сервера (`config/database.ts`, применяется в `server.ts`): пул `DB_POOL_MAX` (10),
   `statement_timeout` `DB_STATEMENT_TIMEOUT_MS` (10 с), брошенная транзакция - 30 с, запросы дольше `DB_SLOW_QUERY_MS`
   (200 мс) - в лог «Медленный запрос» (без параметров). Миграции и сид (CLI) идут без таймаутов.
-- Тяжёлые агрегаты - в кэше памяти процесса (`utils/cache.ts`, `cached(key, ttl, load)`): `/about` - 5 мин,
-  статистика админа (обзор, группы) - 1 мин по ключу периода. Сброса нет - данные отстают не больше TTL.
+- Тяжёлые агрегаты - в кэше памяти процесса (`utils/cache.ts`, `cached(key, ttl, load, staleMs)`): `/about` - 5 мин
+  (+ час устаревшего), статистика админа (обзор, группы) - 1 мин (+ 10 мин) по ключу периода. Устаревшее отдаётся сразу,
+  пересчёт - в фоне, один на ключ: ждёт только самый первый запрос. Запросы обзора и групп - не больше двух
+  одновременно (`createLimiter(2)`, utils/limit), чтобы пересчёт не занимал пул соединений.
+- Пароли - нативный `bcrypt` (cost 12, ~250 мс): считается в пуле потоков libuv, размер - `config/threadpool.ts`
+  (по числу ядер, 4-16; `UV_THREADPOOL_SIZE` из окружения важнее), импортируется в `server.ts` первым. Хеши bcryptjs
+  совместимы. bcryptjs (чистый JS) не возвращать: 50 одновременных входов останавливали сервер на 5+ с и давали 500.
+- Нагрузка (стенд: 20 тыс. студентов, 400 тыс. записей, один процесс Node): 50 пользователей - ~27 запросов/с,
+  p50 6-20 мс, CPU ~17% ядра; потолок ~950 запросов/с (упирается в одно ядро Node, не в БД); 50 одновременных
+  входов - p50 1,1 с, без ошибок и без замирания остальных.
 - Миграции: `npm run migration:generate --name=<Имя>` (из `backend/`), `npm run migration:run`. Первая - `Init`.
-- UUID - `gen_random_uuid()` (`uuidExtension: "pgcrypto"`, `installExtensions: false`): расширения PostgreSQL
-  не нужны, схема работает под обычным пользователем БД.
+- UUID - `gen_random_uuid()` (`uuidExtension: "pgcrypto"`, `installExtensions: false`) - встроено, без расширений.
+  Единственное расширение - `pg_trgm` (поиск людей, миграция `AdminSearchIndexes`): «доверенное», создаёт владелец БД,
+  суперпользователь не нужен.
 - Авторизация: в JWT только id пользователя (`sub`), cookie `rgup_session` (httpOnly, sameSite=lax, Secure - по
   `COOKIE_SECURE`, по умолчанию в production). `requireAuth` на каждом запросе читает роли и `isBlocked` из БД -
   выдача прав и блокировка действуют сразу. Текущий пользователь в контроллере - `currentUser(req)`.
@@ -452,7 +465,7 @@ Frontend работает: store, роутер с защитой по ролям
 Backend работает: миграции `Init`, `EventDrafts`, auth, профиль (уровень и часы), `GET /events`, `GET /events/:id`,
 запись и отмена, `GET /registrations/mine`, `GET /categories`, мероприятия организатора (mine, создание, правка,
 публикация, удаление черновика), загрузка обложек, участники, отметка посещения с баллами, закрытие/открытие записи. Миграции: `Init`, `EventDrafts`, `EventRegistrationTerms`, `OrganizerMessage`, `EventPendingChanges`, `NotificationSettings`,
-`RegistrationMissed`, `EventStudentOrganizers`, `UserAvatar`, `UserAvatarOriginal`, `DbIndexesAndAwardedPoints`.
+`RegistrationMissed`, `EventStudentOrganizers`, `UserAvatar`, `UserAvatarOriginal`, `DbIndexesAndAwardedPoints`, `AdminSearchIndexes`.
 уведомления (свои, прочтение, сообщение организатора участникам, об изменениях события), черновик правок опубликованного.
 автозавершение (планировщик), массовая отметка посещения.
 админка (пользователи и права, статистика).

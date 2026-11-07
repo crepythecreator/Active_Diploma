@@ -1,3 +1,5 @@
+// Первым: размер пула потоков libuv задаётся до его первого использования
+import "./config/threadpool";
 import { AppDataSource } from "./config/data-source";
 import { serverDatabaseOptions } from "./config/database";
 import { env } from "./config/env";

@@ -1,24 +1,52 @@
 /**
  * Кэш в памяти процесса для тяжёлых агрегатов (статистика, «О сервисе»): данные меняются медленно,
  * а считаются по всем записям. Одновременные запросы ждут один и тот же расчёт; ошибка не кэшируется.
- * Backend - один процесс; при нескольких копиях у каждой будет свой кэш (это допустимо: только TTL, без сброса).
+ * После ttl значение ещё staleMs отдаётся сразу, а пересчёт идёт в фоне (один на ключ) - пользователь
+ * не ждёт пересчёта, кроме самого первого. Backend - один процесс; при нескольких копиях кэш у каждой свой.
  */
-const store = new Map<string, { expires: number; value: Promise<unknown> }>();
+interface Entry {
+  value: Promise<unknown>;
+  freshUntil: number;
+  staleUntil: number;
+  refreshing: boolean;
+}
+
+const store = new Map<string, Entry>();
 
 /** Ключей у статистики немного (периоды), но from/to приходят из адреса - не даём кэшу расти бесконечно */
 const MAX_KEYS = 200;
 
-export function cached<T>(key: string, ttlMs: number, load: () => Promise<T>): Promise<T> {
+const entry = (value: Promise<unknown>, ttlMs: number, staleMs: number): Entry => {
+  const now = Date.now();
+  return { value, freshUntil: now + ttlMs, staleUntil: now + ttlMs + staleMs, refreshing: false };
+};
+
+export function cached<T>(key: string, ttlMs: number, load: () => Promise<T>, staleMs = 0): Promise<T> {
   const now = Date.now();
   const hit = store.get(key);
-  if (hit && hit.expires > now) return hit.value as Promise<T>;
+  if (hit && now < hit.freshUntil) return hit.value as Promise<T>;
+
+  // Устарело, но ещё годится: отдаём прежнее, пересчитываем в фоне; ошибка пересчёта - прежнее остаётся
+  if (hit && now < hit.staleUntil) {
+    if (!hit.refreshing) {
+      hit.refreshing = true;
+      load().then(
+        (value) => store.set(key, entry(Promise.resolve(value), ttlMs, staleMs)),
+        (error: unknown) => {
+          hit.refreshing = false;
+          console.error(`Кэш: не удалось пересчитать «${key}»`, error instanceof Error ? error.message : error);
+        },
+      );
+    }
+    return hit.value as Promise<T>;
+  }
 
   if (store.size >= MAX_KEYS) {
-    for (const [k, entry] of store) if (entry.expires <= now) store.delete(k);
+    for (const [k, e] of store) if (e.staleUntil <= now) store.delete(k);
     if (store.size >= MAX_KEYS) store.clear();
   }
   const value = load();
-  store.set(key, { expires: now + ttlMs, value });
+  store.set(key, entry(value, ttlMs, staleMs));
   value.catch(() => {
     if (store.get(key)?.value === value) store.delete(key);
   });

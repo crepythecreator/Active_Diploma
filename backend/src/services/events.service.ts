@@ -1,5 +1,6 @@
 import { In } from "typeorm";
 import { AppDataSource } from "../config/data-source";
+import { likePattern } from "../utils/search";
 import { HttpError } from "../middleware/error";
 import { Category } from "../models/Category";
 import { Event, EventFormat, EventStatus, type EventKind, type EventProgramItem } from "../models/Event";
@@ -57,9 +58,6 @@ const OCCUPYING = OCCUPYING_STATUSES;
 
 const events = () => AppDataSource.getRepository(Event);
 const registrations = () => AppDataSource.getRepository(EventRegistration);
-
-/** Экранирование % и _ для ILIKE: «100%» ищется буквально */
-const likePattern = (text: string) => `%${text.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 
 /** Занятые места и запись текущего пользователя - двумя запросами на весь список */
 async function registrationInfo(eventIds: string[], userId: string) {
