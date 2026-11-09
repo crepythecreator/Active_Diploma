@@ -28,4 +28,6 @@ export interface RegisterRequest {
   /** 1–6 */
   course: number;
   groupName: string;
+  /** Согласие на обработку персональных данных - сервер принимает только true */
+  personalDataConsent: true;
 }

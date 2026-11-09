@@ -18,6 +18,8 @@ export const registerSchema = z.object({
   password,
   course: z.number().int().min(1, "Курс - от 1 до 6").max(6, "Курс - от 1 до 6"),
   groupName: z.string().trim().min(1, "Введите группу").max(50),
+  // Без согласия на обработку персональных данных аккаунт не создаётся
+  personalDataConsent: z.literal(true, { error: "Нужно согласие на обработку персональных данных" }),
 });
 
 /** POST /auth/login - identifier: email или логин */

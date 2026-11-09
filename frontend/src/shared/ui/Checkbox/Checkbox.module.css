@@ -1,0 +1,91 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--font-body, system-ui, sans-serif);
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+}
+
+/* Нативный флажок прозрачный, но остаётся в потоке фокуса; видимая отметка - .mark */
+.input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.mark {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid #b9bab3;
+  border-radius: 5px;
+  background: #fff;
+  color: #fff;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.row:hover .mark {
+  border-color: var(--color-primary, #2854e8);
+}
+
+.input:checked + .mark {
+  border-color: var(--color-primary, #2854e8);
+  background: var(--color-primary, #2854e8);
+}
+
+.input:focus-visible + .mark {
+  outline: 2px solid var(--color-primary, #2854e8);
+  outline-offset: 2px;
+}
+
+.invalid .mark {
+  border-color: var(--color-danger, #c2412d);
+}
+
+.label {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text, #20231f);
+}
+
+.label a {
+  color: var(--color-primary, #2854e8);
+}
+
+/* Как у полей Field */
+.required {
+  color: var(--color-text, #20231f);
+}
+
+.error {
+  padding-left: 30px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-danger, #c2412d);
+}
+
+.disabled .row {
+  cursor: default;
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark {
+    transition: none;
+  }
+}

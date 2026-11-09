@@ -36,5 +36,7 @@ export { Skeleton } from "./Skeleton";
 export type { SkeletonProps } from "./Skeleton";
 export { StepProgress, Stepper } from "./Stepper";
 export type { StepProgressProps, StepperProps, StepperStep } from "./Stepper";
+export { Checkbox } from "./Checkbox";
+export type { CheckboxProps } from "./Checkbox";
 export { Switch } from "./Switch";
 export type { SwitchProps } from "./Switch";

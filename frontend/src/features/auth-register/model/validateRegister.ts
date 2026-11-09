@@ -8,6 +8,8 @@ export interface RegisterValues {
   groupName: string;
   password: string;
   passwordConfirm: string;
+  /** Согласие на обработку персональных данных - без него аккаунт не создаётся */
+  personalDataConsent: boolean;
 }
 
 export type RegisterErrors = Partial<Record<keyof RegisterValues, string>>;
@@ -45,6 +47,8 @@ export function validateRegister(v: RegisterValues): RegisterErrors {
 
   if (!v.passwordConfirm) e.passwordConfirm = "Повторите пароль";
   else if (v.passwordConfirm !== v.password) e.passwordConfirm = "Пароли не совпадают";
+
+  if (!v.personalDataConsent) e.personalDataConsent = "Нужно согласие на обработку персональных данных";
 
   return e;
 }

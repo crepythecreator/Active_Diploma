@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRegisterMutation } from "@/entities/session";
 import { getErrorMessage, getFieldErrors } from "@/shared/api";
-import { Alert, Button, Input, PasswordInput, Select } from "@/shared/ui";
+import { Alert, Button, Checkbox, Input, PasswordInput, Select } from "@/shared/ui";
 import { PASSWORD_MIN, validateRegister, type RegisterErrors, type RegisterValues } from "../model/validateRegister";
 import styles from "./RegisterForm.module.css";
 
@@ -14,6 +14,7 @@ const EMPTY: RegisterValues = {
   groupName: "",
   password: "",
   passwordConfirm: "",
+  personalDataConsent: false,
 };
 
 const COURSES = [1, 2, 3, 4, 5, 6].map((n) => ({ value: String(n), label: `${n} курс` }));
@@ -47,6 +48,12 @@ export function RegisterForm() {
     setSubmitError(undefined);
   };
 
+  const changeConsent = (checked: boolean) => {
+    setValues((v) => ({ ...v, personalDataConsent: checked }));
+    setServerErrors(({ personalDataConsent: _, ...rest }) => rest);
+    setSubmitError(undefined);
+  };
+
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setAttempt((n) => n + 1);
@@ -63,6 +70,7 @@ export function RegisterForm() {
         course: Number(values.course),
         groupName: values.groupName.trim(),
         password: values.password,
+        personalDataConsent: true,
       }).unwrap();
     } catch (error) {
       const fields = getFieldErrors(error);
@@ -73,7 +81,7 @@ export function RegisterForm() {
     }
   };
 
-  const field = (name: keyof RegisterValues) => ({
+  const field = (name: Exclude<keyof RegisterValues, "personalDataConsent">) => ({
     name,
     value: values[name],
     onChange: change(name),
@@ -109,6 +117,14 @@ export function RegisterForm() {
           {...field("password")}
         />
         <PasswordInput label="Повторите пароль" required autoComplete="new-password" {...field("passwordConfirm")} />
+        <Checkbox
+          name="personalDataConsent"
+          required
+          checked={values.personalDataConsent}
+          onChange={changeConsent}
+          error={errors.personalDataConsent}
+          label="Даю согласие на обработку моих персональных данных (имя, фамилия, email, курс и группа) для участия в мероприятиях университета"
+        />
       </div>
 
       {submitError && <Alert>{submitError}</Alert>}

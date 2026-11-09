@@ -64,6 +64,7 @@ export async function register(input: RegisterInput): Promise<SessionUserDto> {
           firstName: input.firstName,
           lastName: input.lastName,
           roles: [Role.STUDENT],
+          personalDataConsentAt: new Date(),
         }),
       );
       await manager.save(manager.create(StudentProfile, { course: input.course, groupName: input.groupName, user }));

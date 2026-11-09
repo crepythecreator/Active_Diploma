@@ -78,6 +78,10 @@ export class User {
   @Column({ type: "jsonb", nullable: true })
   avatarCrop!: AvatarCrop | null;
 
+  // Когда дано согласие на обработку персональных данных (галочка при регистрации); null - аккаунт создан до неё
+  @Column({ type: "timestamptz", nullable: true })
+  personalDataConsentAt!: Date | null;
+
   // Отключённые разделы уведомлений: { messages: false }; нет ключа - включено (config/notificationTopics.ts)
   @Column({ type: "jsonb", default: {} })
   notificationSettings!: NotificationSettings;
