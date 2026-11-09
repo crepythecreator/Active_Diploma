@@ -1,10 +1,12 @@
 import { ArrowUpRightIcon } from "@/shared/ui";
 import { EVENT_FORMAT_LABEL, EVENT_KIND_LABEL } from "../../model/participation";
+import { POLL_LABEL } from "../../model/poll";
 import type { EventDto } from "../../model/types";
 import styles from "./EventTicketCover.module.css";
 
 export interface EventTicketCoverProps {
-  event: Pick<EventDto, "title" | "kind" | "format" | "coverUrl"> & { startsAt: string | null; endsAt: string | null };
+  event: Pick<EventDto, "title" | "kind" | "format" | "coverUrl"> &
+    Partial<Pick<EventDto, "type">> & { startsAt: string | null; endsAt: string | null };
   className?: string;
 }
 
@@ -18,7 +20,8 @@ const hhmm = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 export function EventTicketCover({ event, className }: EventTicketCoverProps) {
   const start = event.startsAt ? new Date(event.startsAt) : null;
   const end = event.endsAt ? new Date(event.endsAt) : null;
-  const label = event.kind ? EVENT_KIND_LABEL[event.kind] : EVENT_FORMAT_LABEL[event.format];
+  const poll = event.type === "POLL";
+  const label = poll ? POLL_LABEL : event.kind ? EVENT_KIND_LABEL[event.kind] : EVENT_FORMAT_LABEL[event.format];
 
   return (
     <div className={[styles.root, className].filter(Boolean).join(" ")}>
@@ -45,9 +48,10 @@ export function EventTicketCover({ event, className }: EventTicketCoverProps) {
         </div>
         <div className={styles.bottom}>
           <span className={styles.kind}>{label}</span>
+          {/* Голосование - до какого числа, мероприятие - время */}
           {start && end && (
             <span>
-              {hhmm(start)}–{hhmm(end)}
+              {poll ? `до ${pad(end.getDate())}.${pad(end.getMonth() + 1)}, ${hhmm(end)}` : `${hhmm(start)}–${hhmm(end)}`}
             </span>
           )}
         </div>

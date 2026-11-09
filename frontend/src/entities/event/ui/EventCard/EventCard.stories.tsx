@@ -14,6 +14,8 @@ const inDays = (days: number, hours: number) => {
 
 const EVENT: EventCardData = {
   id: "e1",
+  type: "EVENT",
+  status: "ACTIVE",
   title: "Университет, который мы создаём",
   description: "Воркшоп о том, как сделать университет удобнее. Соберём идеи и превратим лучшие в реальные проекты.",
   coverUrl: cover,
@@ -74,6 +76,40 @@ export const Registered: Story = { args: { event: { ...EVENT, myRegistrationStat
 export const Full: Story = { args: { event: { ...EVENT, registeredCount: 100 } }, decorators: [desktop] };
 export const NoCover: Story = { args: { event: { ...EVENT, coverUrl: null } }, decorators: [mobile] };
 export const Unlimited: Story = { args: { event: { ...EVENT, capacity: null } }, decorators: [desktop] };
+
+const POLL: EventCardData = {
+  ...EVENT,
+  id: "p1",
+  type: "POLL",
+  title: "Куда едем на выездную школу актива",
+  description: "Выбираем площадку вместе: итоги объявим на собрании студсовета.",
+  coverUrl: null,
+  startsAt: inDays(-1, 10),
+  endsAt: inDays(3, 18),
+  location: null,
+  capacity: null,
+  registeredCount: 0,
+  poll: {
+    question: "Куда поедем?",
+    options: [
+      { id: "o1", text: "Казань", votes: null },
+      { id: "o2", text: "Санкт-Петербург", votes: null },
+    ],
+    multiple: false,
+    anonymous: true,
+    resultsHidden: false,
+    votersCount: 128,
+    myOptionIds: [],
+    resultsVisible: false,
+  },
+};
+
+/** Голосование: число голосов вместо мест, одна кнопка - на страницу голосования */
+export const Poll: Story = { args: { event: POLL, detailsHref: "/events/p1" }, decorators: [desktop] };
+export const PollVoted: Story = {
+  args: { event: { ...POLL, poll: { ...POLL.poll!, myOptionIds: ["o1"] } }, detailsHref: "/events/p1" },
+  decorators: [mobile],
+};
 
 /** Потяните за угол: карточка перестраивается при 720px */
 export const Resizable: Story = {

@@ -11,6 +11,8 @@ export interface EditorFooterProps {
   nextTitle?: string;
   /** Опубликованное: «Сохранить изменения» вместо «Сохранить черновик» и «Опубликовать» */
   published: boolean;
+  /** Голосование: «Опубликовать голосование» */
+  isPoll?: boolean;
   pending: EventEditorPending | null;
   onBack: () => void;
   onSave: () => void;
@@ -21,7 +23,7 @@ export interface EditorFooterProps {
  * Телефон: «Далее» на всю ширину, под ней «Назад» и «Сохранить черновик».
  * Основная кнопка - submit формы шага, поэтому срабатывает и Enter в поле.
  */
-export function EditorFooter({ step, total, prevTitle, nextTitle, published, pending, onBack, onSave }: EditorFooterProps) {
+export function EditorFooter({ step, total, prevTitle, nextTitle, published, isPoll = false, pending, onBack, onSave }: EditorFooterProps) {
   const busy = pending !== null;
   const saveLabel = published ? "Сохранить изменения" : "Сохранить черновик";
   const nextLabel =
@@ -29,6 +31,7 @@ export function EditorFooter({ step, total, prevTitle, nextTitle, published, pen
     : pending === "publish" ? "Публикуем…"
     : nextTitle ? `Далее: ${nextTitle}`
     : published ? saveLabel
+    : isPoll ? "Опубликовать голосование"
     : "Опубликовать событие";
 
   return (

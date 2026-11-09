@@ -24,7 +24,9 @@ function attendanceLine(e: OrganizerEventDto): string {
  * и кнопкой «Отчёт» - она открывает итоги (страница своего завершённого мероприятия).
  */
 export function OrganizedEvents({ className }: OrganizedEventsProps) {
-  const { data = [], isLoading, isError, refetch } = useGetMyEventsQuery("COMPLETED");
+  const { data: completed = [], isLoading, isError, refetch } = useGetMyEventsQuery("COMPLETED");
+  // Голосования - не мероприятия: явки у них нет, итоги - в «Моих событиях»
+  const data = completed.filter((e) => e.type !== "POLL");
   const attendedTotal = data.reduce((sum, e) => sum + (e.attendedCount ?? 0), 0);
   const shown = data.slice(0, PREVIEW);
 

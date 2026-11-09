@@ -1,6 +1,6 @@
 import { defaultSerializeQueryArgs } from "@reduxjs/toolkit/query/react";
 import { baseApi } from "@/shared/api";
-import type { EventDto, EventInput, EventStatus, EventsQuery, OrganizerEventDto } from "../model/types";
+import type { EventDto, EventInput, EventStatus, EventsQuery, OrganizerEventDto, PollResultsDto } from "../model/types";
 
 const LIST = { type: "Event" as const, id: "LIST" };
 const MINE = { type: "Event" as const, id: "MINE" };
@@ -73,6 +73,25 @@ export const eventApi = baseApi.injectEndpoints({
       query: (id) => ({ url: `/events/${id}/registration/open`, method: "POST" }),
       invalidatesTags: (_r, _e, id) => [{ type: "Event", id }, LIST, MINE],
     }),
+    /** Голос или переголосование: выбор целиком заменяет прежний; ответ - голосование с результатами */
+    vote: build.mutation<EventDto, { id: string; optionIds: string[] }>({
+      query: ({ id, optionIds }) => ({ url: `/events/${id}/vote`, method: "PUT", data: { optionIds } }),
+      // Ответ сразу кладём в кэш страницы - результаты появляются без второго запроса; доска - перезапросом
+      async onQueryStarted({ id }, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          dispatch(eventApi.util.upsertQueryData("getEvent", id, data));
+        } catch {
+          // ошибку покажет компонент
+        }
+      },
+      invalidatesTags: [LIST],
+    }),
+    /** Итоги своего голосования (организатор) */
+    getPollResults: build.query<PollResultsDto, string>({
+      query: (id) => `/events/${id}/poll-results`,
+      providesTags: (_r, _e, id) => [{ type: "Event", id }],
+    }),
     publishEvent: build.mutation<OrganizerEventDto, string>({
       query: (id) => ({ url: `/events/${id}/publish`, method: "POST" }),
       invalidatesTags: (_r, _e, id) => [{ type: "Event", id }, LIST, MINE],
@@ -94,6 +113,8 @@ export const {
   usePublishEventMutation,
   useCloseRegistrationMutation,
   useReopenRegistrationMutation,
+  useVoteMutation,
+  useGetPollResultsQuery,
 } = eventApi;
 
 /** Подгрузить событие заранее (наведение на «Подробнее») - модалка откроется уже с данными */

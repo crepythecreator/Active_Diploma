@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { EVENT_FORMAT_LABEL, EVENT_KIND_LABEL, EventProgram, EventTicketCover, type EventDto } from "@/entities/event";
-import { formatDuration, formatFullDate, formatTimeRange } from "@/shared/lib";
+import { EVENT_FORMAT_LABEL, EVENT_KIND_LABEL, EventProgram, EventTicketCover, formatPollWindow, POLL_LABEL, type EventDto } from "@/entities/event";
+import { formatDayMonthTime, formatDuration, formatFullDate, formatTimeRange } from "@/shared/lib";
 import { Tag } from "@/shared/ui";
 import styles from "./EventArticle.module.css";
 
@@ -41,6 +41,7 @@ function placeOf(event: EventDto): { primary: string; secondary: ReactNode } {
 export function EventArticle({ event, program, programActions, showEmptyProgram = false, className }: EventArticleProps) {
   const place = placeOf(event);
   const hasProgram = Boolean(event.program?.length);
+  const isPoll = event.type === "POLL";
 
   return (
     <article className={[styles.root, className].filter(Boolean).join(" ")} aria-labelledby="event-article-title">
@@ -52,8 +53,9 @@ export function EventArticle({ event, program, programActions, showEmptyProgram 
         <div className={styles.tags}>
           <Tag>{event.category.name}</Tag>
           <Tag variant="muted">
-            {event.kind ? EVENT_KIND_LABEL[event.kind] : EVENT_FORMAT_LABEL[event.format]} ·{" "}
-            {formatDuration(event.startsAt, event.endsAt)}
+            {isPoll
+              ? POLL_LABEL
+              : `${event.kind ? EVENT_KIND_LABEL[event.kind] : EVENT_FORMAT_LABEL[event.format]} · ${formatDuration(event.startsAt, event.endsAt)}`}
           </Tag>
         </div>
 
@@ -61,6 +63,17 @@ export function EventArticle({ event, program, programActions, showEmptyProgram 
           {event.title}
         </h1>
 
+        {isPoll ? (
+          <dl className={styles.facts}>
+            <div>
+              <dt className={styles.label}>Сроки</dt>
+              <dd className={styles.primary}>{formatPollWindow(event)}</dd>
+              <dd className={styles.secondary}>
+                {formatDayMonthTime(event.startsAt)} – {formatDayMonthTime(event.endsAt)}
+              </dd>
+            </div>
+          </dl>
+        ) : (
         <dl className={styles.facts}>
           <div>
             <dt className={styles.label}>Дата и время</dt>
@@ -75,17 +88,20 @@ export function EventArticle({ event, program, programActions, showEmptyProgram 
             {place.secondary && <dd className={styles.secondary}>{place.secondary}</dd>}
           </div>
         </dl>
+        )}
 
+        {event.description && (
         <section className={styles.section}>
-          <h2 className={styles.heading}>{event.tagline || "О мероприятии"}</h2>
+          <h2 className={styles.heading}>{event.tagline || (isPoll ? "О голосовании" : "О мероприятии")}</h2>
           {paragraphs(event.description).map((p) => (
             <p key={p} className={styles.text}>
               {p}
             </p>
           ))}
         </section>
+        )}
 
-        {(hasProgram || showEmptyProgram) && (
+        {!isPoll && (hasProgram || showEmptyProgram) && (
           <section className={styles.section}>
             <div className={styles.sectionHead}>
               <h2 className={styles.heading}>Программа</h2>

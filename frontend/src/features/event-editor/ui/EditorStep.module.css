@@ -74,3 +74,67 @@
   font-size: 13px;
   line-height: 18px;
 }
+
+/* Голосование: варианты ответа - поле и кнопка удаления в строку */
+.pollOptions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pollOption {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.pollOption > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.pollRemove {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--color-border, #dedfd8);
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--color-text-muted, #71756f);
+  cursor: pointer;
+}
+
+.pollRemove:hover {
+  border-color: var(--color-danger, #c2412d);
+  color: var(--color-danger, #c2412d);
+}
+
+.pollAdd {
+  align-self: flex-start;
+}
+
+.groupError {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-danger, #c2412d);
+}
+
+.groupHint,
+.groupValue {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-text-muted, #71756f);
+}
+
+.groupValue {
+  font-size: 15px;
+  color: var(--color-text, #20231f);
+}

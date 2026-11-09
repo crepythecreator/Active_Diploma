@@ -14,6 +14,8 @@ export interface EditorHeaderProps {
   status: EventStatus;
   /** Ещё не сохраняли: «Новое событие» */
   isNew: boolean;
+  /** Голосование - свои заголовки */
+  isPoll?: boolean;
   /** Когда сохранили в этот раз: «· сохранено в 14:32» */
   savedAt: Date | null;
   /** Опубликованное: есть правки, которые студенты ещё не видят */
@@ -25,8 +27,9 @@ export interface EditorHeaderProps {
 const timeOf = (d: Date) => d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
 
 /** Шапка редактора: «← Мои события», раздел, заголовок, статус публикации и пояснение */
-export function EditorHeader({ status, isNew, savedAt, hasUnpublishedChanges = false, onDiscard }: EditorHeaderProps) {
+export function EditorHeader({ status, isNew, isPoll = false, savedAt, hasUnpublishedChanges = false, onDiscard }: EditorHeaderProps) {
   const published = status !== "DRAFT";
+  const noun = isPoll ? "голосование" : "событие";
   return (
     <header className={styles.header}>
       <Link to={ROUTES.organizerEvents} className={styles.back}>
@@ -34,9 +37,9 @@ export function EditorHeader({ status, isNew, savedAt, hasUnpublishedChanges = f
         Мои события
       </Link>
       <p className={styles.eyebrow}>
-        Кабинет организатора / {published ? "Редактирование" : isNew ? "Новое событие" : "Черновик"}
+        Кабинет организатора / {published ? "Редактирование" : isNew ? (isPoll ? "Новое голосование" : "Новое событие") : "Черновик"}
       </p>
-      <h1 className={styles.title}>{published ? "Редактировать событие" : "Создать событие"}</h1>
+      <h1 className={styles.title}>{published ? `Редактировать ${noun}` : `Создать ${noun}`}</h1>
       <p className={styles.status}>
         <span className={styles.badge}>{STATUS[status].badge}</span>
         <span className={styles.statusNote} aria-live="polite">
@@ -50,9 +53,13 @@ export function EditorHeader({ status, isNew, savedAt, hasUnpublishedChanges = f
         )}
       </p>
       <p className={styles.lead}>
-        {published
-          ? "Событие уже в каталоге. Правки сохраняются в черновик - студенты увидят их после «Сохранить изменения»."
-          : "Расскажите о встрече. До публикации событие видит только ваша команда."}
+        {isPoll
+          ? published
+            ? "Голосование уже в каталоге. Правки сохраняются в черновик - студенты увидят их после «Сохранить изменения»."
+            : "Задайте вопрос и варианты. До публикации голосование видите только вы."
+          : published
+            ? "Событие уже в каталоге. Правки сохраняются в черновик - студенты увидят их после «Сохранить изменения»."
+            : "Расскажите о встрече. До публикации событие видит только ваша команда."}
       </p>
       <p className={styles.requiredNote}>* Обязательные поля</p>
     </header>

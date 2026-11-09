@@ -30,7 +30,7 @@ export function about(): Promise<AboutDto> {
 async function computeAbout(): Promise<AboutDto> {
   const [totals] = (await AppDataSource.query(
     `SELECT
-       (SELECT count(*) FROM events WHERE status = 'COMPLETED')::int AS events,
+       (SELECT count(*) FROM events WHERE status = 'COMPLETED' AND type = 'EVENT')::int AS events,
        count(r.id)::int AS attendances,
        count(DISTINCT r."userId")::int AS students,
        coalesce(sum(r."pointsAwarded"), 0)::int AS points,

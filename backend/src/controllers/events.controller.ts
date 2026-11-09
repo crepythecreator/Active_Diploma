@@ -1,7 +1,9 @@
 import type { Request, Response } from "express";
 import { currentUser } from "../middleware/auth";
 import { parseOrThrow } from "../middleware/validate";
+import { env } from "../config/env";
 import * as eventsService from "../services/events.service";
+import * as pollsService from "../services/polls.service";
 import * as reportsService from "../services/reports.service";
 import { eventsQuerySchema, myEventsQuerySchema, parseEventId } from "../validators/events.schema";
 
@@ -61,6 +63,16 @@ export async function savePendingChanges(req: Request, res: Response) {
 /** DELETE /events/:id/pending - ORGANIZER: отменить неопубликованные правки */
 export async function discardPendingChanges(req: Request, res: Response) {
   res.json(await eventsService.discardPendingChanges(parseEventId(req.params.id), currentUser(req).id));
+}
+
+/** PUT /events/:id/vote - STUDENT: голос или переголосование */
+export async function vote(req: Request, res: Response) {
+  res.json(await pollsService.vote(parseEventId(req.params.id), req.body, currentUser(req).id));
+}
+
+/** GET /events/:id/poll-results - ORGANIZER, своё голосование: итоги */
+export async function pollResults(req: Request, res: Response) {
+  res.json(await pollsService.pollResults(parseEventId(req.params.id), currentUser(req).id, env.APP_TIMEZONE));
 }
 
 /** GET /events/:id/report - ORGANIZER, своё завершённое: отчёт .xlsx */

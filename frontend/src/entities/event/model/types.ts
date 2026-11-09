@@ -13,9 +13,64 @@ export type EventKind =
   | "CAMPAIGN"
   | "FESTIVAL";
 
+/** Мероприятие с записью или голосование (один вопрос, голосуют студенты) */
+export type EventType = "EVENT" | "POLL";
+
+/** Вариант ответа; id выдаёт сервер */
+export interface PollOption {
+  id: string;
+  text: string;
+}
+
+/** Настройки голосования - как хранит сервер и как приходят в PATCH */
+export interface PollSettings {
+  question: string;
+  /** У нового варианта id нет - сервер выдаст */
+  options: { id?: string; text: string }[];
+  /** Можно выбрать несколько вариантов */
+  multiple: boolean;
+  /** Организатор не видит, кто за что голосовал */
+  anonymous: boolean;
+  /** Результаты скрыты от студентов до завершения */
+  resultsHidden: boolean;
+}
+
+/**
+ * Голосование в ответах API. votes - null, пока результаты не видны: они видны организатору, всем после
+ * завершения и проголосовавшим, если не скрыты до итогов.
+ */
+export interface PollDto {
+  question: string;
+  options: (PollOption & { votes: number | null })[];
+  multiple: boolean;
+  anonymous: boolean;
+  resultsHidden: boolean;
+  votersCount: number;
+  /** За что голосовал текущий пользователь; [] - не голосовал */
+  myOptionIds: string[];
+  resultsVisible: boolean;
+}
+
+/** Итоги своего голосования для организатора (GET /events/:id/poll-results) */
+export interface PollResultsDto {
+  votersCount: number;
+  options: (PollOption & { votes: number })[];
+  /** id варианта → голосов */
+  byCourse: { course: number; voters: number; votes: Record<string, number> }[];
+  /** Сколько проголосовало в каждый день (по последнему голосу); «2026-11-07» */
+  byDay: { day: string; voters: number }[];
+  /** Поимённо - только у открытого голосования */
+  voters:
+    | { userId: string; firstName: string; lastName: string; groupName: string | null; course: number | null; optionIds: string[]; votedAt: string }[]
+    | null;
+}
+
 /** Мероприятие в ответах API */
 export interface EventDto {
   id: string;
+  type: EventType;
+  /** Только у голосования */
+  poll?: PollDto;
   title: string;
   description: string;
   location: string | null;
@@ -100,6 +155,10 @@ export type OrganizerEventDto = Omit<EventDto, "startsAt" | "endsAt"> & {
  * Черновик сохраняется по шагам: незаполненное - null; полноту проверяет публикация.
  */
 export interface EventInput {
+  /** Только при создании */
+  type?: EventType;
+  /** Только у голосования */
+  poll?: PollSettings;
   title: string;
   categoryId: string;
   description?: string;

@@ -1,10 +1,10 @@
-import { EVENT_FORMAT_LABEL, EVENT_KIND_LABEL, type EventDto } from "@/entities/event";
-import { formatDuration } from "@/shared/lib";
+import { EVENT_FORMAT_LABEL, EVENT_KIND_LABEL, POLL_LABEL, type EventDto } from "@/entities/event";
+import { formatDayMonthLong, formatDuration } from "@/shared/lib";
 import { CloseIcon, Tag } from "@/shared/ui";
 import styles from "./EventCover.module.css";
 
 export interface EventCoverProps {
-  event: Pick<EventDto, "coverUrl" | "category" | "kind" | "format" | "startsAt" | "endsAt">;
+  event: Pick<EventDto, "coverUrl" | "category" | "kind" | "format" | "startsAt" | "endsAt"> & Partial<Pick<EventDto, "type">>;
   /** Кнопка-крестик в углу; без обработчика не показывается */
   onClose?: () => void;
 }
@@ -24,7 +24,9 @@ export function EventCover({ event, onClose }: EventCoverProps) {
       <div className={styles.tags}>
         <Tag>{event.category.name}</Tag>
         <Tag variant="light">
-          {event.kind ? EVENT_KIND_LABEL[event.kind] : EVENT_FORMAT_LABEL[event.format]} · {formatDuration(event.startsAt, event.endsAt)}
+          {event.type === "POLL"
+            ? `${POLL_LABEL} · до ${formatDayMonthLong(event.endsAt)}`
+            : `${event.kind ? EVENT_KIND_LABEL[event.kind] : EVENT_FORMAT_LABEL[event.format]} · ${formatDuration(event.startsAt, event.endsAt)}`}
         </Tag>
       </div>
       {onClose && (

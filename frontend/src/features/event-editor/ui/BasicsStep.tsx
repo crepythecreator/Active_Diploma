@@ -11,16 +11,17 @@ const KIND_OPTIONS = Object.entries(EVENT_KIND_LABEL).map(([value, label]) => ({
 /** Шаг 1 «Основное»: название, описание, категория-направление и тип встречи */
 export function BasicsStep({ form, errors, setField }: EditorStepProps) {
   const categories = useGetCategoriesQuery();
+  const isPoll = form.type === "POLL";
   const categoryOptions = (categories.data ?? []).map((c) => ({ value: c.id, label: c.name }));
 
   return (
     <div className={styles.fields}>
       <Input
         id="event-title"
-        label="Название события"
+        label={isPoll ? "Название голосования" : "Название события"}
         required
         maxLength={TITLE_MAX}
-        placeholder="Например, «Лаборатория идей»"
+        placeholder={isPoll ? "Например, «Выбираем направление выездной школы»" : "Например, «Лаборатория идей»"}
         hint={`Коротко и понятно - до ${TITLE_MAX} символов`}
         error={errors.title}
         value={form.title}
@@ -28,10 +29,10 @@ export function BasicsStep({ form, errors, setField }: EditorStepProps) {
       />
       <Textarea
         id="event-description"
-        label="Описание"
-        required
+        label={isPoll ? "Пояснение" : "Описание"}
+        required={!isPoll}
         rows={5}
-        placeholder="Что будет на встрече и кому она пригодится"
+        placeholder={isPoll ? "Зачем голосуем и что будет с итогами" : "Что будет на встрече и кому она пригодится"}
         error={errors.description}
         value={form.description}
         onChange={(e) => setField("description", e.target.value)}
@@ -47,6 +48,7 @@ export function BasicsStep({ form, errors, setField }: EditorStepProps) {
           value={form.categoryId}
           onChange={(e) => setField("categoryId", e.target.value)}
         />
+        {!isPoll && (
         <Select
           id="event-kind"
           label="Формат"
@@ -56,6 +58,7 @@ export function BasicsStep({ form, errors, setField }: EditorStepProps) {
           value={form.kind}
           onChange={(e) => setField("kind", e.target.value as EventKind | "")}
         />
+        )}
       </div>
     </div>
   );

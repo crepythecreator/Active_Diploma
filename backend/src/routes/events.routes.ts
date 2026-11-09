@@ -7,7 +7,7 @@ import { requireAuth } from "../middleware/auth";
 import { requireRole } from "../middleware/roles";
 import { validate } from "../middleware/validate";
 import { Role } from "../models/User";
-import { attendanceSchema, bulkAttendanceSchema, createEventSchema, updateEventSchema } from "../validators/events.schema";
+import { attendanceSchema, bulkAttendanceSchema, createEventSchema, updateEventSchema, voteSchema } from "../validators/events.schema";
 import { notifyParticipantsSchema } from "../validators/notifications.schema";
 import { addStudentOrganizerSchema } from "../validators/students.schema";
 
@@ -34,5 +34,7 @@ export const eventsRoutes = Router()
   .post("/:id/student-organizers", requireRole(Role.ORGANIZER), validate(addStudentOrganizerSchema), students.addStudentOrganizer)
   .delete("/:id/student-organizers/:userId", requireRole(Role.ORGANIZER), students.removeStudentOrganizer)
   .get("/:id/report", requireRole(Role.ORGANIZER), events.downloadReport)
+  .get("/:id/poll-results", requireRole(Role.ORGANIZER), events.pollResults)
+  .put("/:id/vote", requireRole(Role.STUDENT), validate(voteSchema), events.vote)
   .post("/:id/register", requireRole(Role.STUDENT), registrations.register)
   .delete("/:id/register", requireRole(Role.STUDENT), registrations.cancel);

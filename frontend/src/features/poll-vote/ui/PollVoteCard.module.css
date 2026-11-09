@@ -1,0 +1,265 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px;
+  border: 1px solid var(--color-border, #dedfd8);
+  border-radius: 16px;
+  background: #fff;
+  font-family: var(--font-body, system-ui, sans-serif);
+}
+
+.window {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--color-primary, #2854e8);
+}
+
+.question {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 26px;
+  overflow-wrap: anywhere;
+}
+
+.modes {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-text-muted, #71756f);
+}
+
+.form,
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.option {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border, #dedfd8);
+  border-radius: 12px;
+  font-size: 15px;
+  line-height: 20px;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.option:hover {
+  border-color: var(--color-primary, #2854e8);
+}
+
+.checked {
+  border-color: var(--color-primary, #2854e8);
+  background: var(--color-primary-soft, #e8ecfc);
+}
+
+/* Нативный input - для клавиатуры и экранных дикторов; видимая отметка - .mark */
+.input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.option:has(.input:focus-visible) {
+  outline: 2px solid var(--color-primary, #2854e8);
+  outline-offset: 2px;
+}
+
+.mark {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--color-text-muted, #71756f);
+  background: #fff;
+  color: #fff;
+}
+
+.round {
+  border-radius: 50%;
+}
+
+.square {
+  border-radius: 5px;
+}
+
+.checked .mark {
+  border-color: var(--color-primary, #2854e8);
+  background: var(--color-primary, #2854e8);
+}
+
+.optionText {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.textButton {
+  align-self: center;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-muted, #71756f);
+  cursor: pointer;
+}
+
+.textButton:hover {
+  color: var(--color-text, #20231f);
+}
+
+.done {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-success, #3d7a4f);
+}
+
+.plainOptions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.plainOptions li {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--color-page, #f4f3ef);
+  overflow-wrap: anywhere;
+}
+
+.plainOptions .plainMine {
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--color-primary, #2854e8);
+}
+
+.note,
+.total {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-text-muted, #71756f);
+}
+
+/* ---------- Крупно: главный блок страницы голосования ---------- */
+/* Ширину для @container задаёт обёртка снаружи (колонка страницы голосования) */
+.lg {
+  gap: 18px;
+  padding: 28px;
+  border-radius: 20px;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-primary, #2854e8);
+}
+
+.lg .question {
+  font-size: 26px;
+  line-height: 32px;
+  letter-spacing: -0.01em;
+}
+
+.lg .form,
+.lg .result {
+  gap: 18px;
+}
+
+.lg .options {
+  gap: 10px;
+}
+
+.lg .option {
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  font-size: 17px;
+  line-height: 24px;
+}
+
+.lg .mark {
+  width: 24px;
+  height: 24px;
+}
+
+.lg .square {
+  border-radius: 6px;
+}
+
+.lg .plainOptions li {
+  padding: 14px 16px;
+  border-radius: 12px;
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.lg .done,
+.lg .total,
+.lg .note {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* Широкий главный блок: кнопка не растягивается на всю ширину */
+@container (min-width: 560px) {
+  .card.lg {
+    padding: 36px 40px;
+  }
+
+  .lg .question {
+    font-size: 32px;
+    line-height: 38px;
+  }
+
+  .lg .form > button[type="submit"],
+  .lg .result > button {
+    align-self: flex-start;
+    width: auto;
+    min-width: 240px;
+  }
+
+  .lg .textButton {
+    align-self: flex-start;
+  }
+}

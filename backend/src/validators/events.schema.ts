@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { HttpError } from "../middleware/error";
-import { EventFormat, EventKind, EventStatus } from "../models/Event";
+import { EventFormat, EventKind, EventStatus, EventType } from "../models/Event";
 
 /** GET /events - фильтры доски; всё необязательно, пустые строки считаются отсутствием фильтра */
 export const eventsQuerySchema = z.object({
@@ -70,6 +70,27 @@ const programItem = z
   })
   .refine((item) => item.end > item.start, { message: "Конец позже начала", path: ["end"] });
 
+export const POLL_OPTIONS_MAX = 10;
+
+/**
+ * Голосование. Черновик сохраняется по шагам: вопрос и варианты могут быть пустыми, полноту проверяет публикация.
+ * id варианта - тот, что выдал сервер; у нового нет (или неизвестный) - сервер выдаст.
+ */
+const pollSettings = z.strictObject({
+  question: z.string().trim().max(300, "Вопрос - до 300 символов"),
+  options: z
+    .array(
+      z.strictObject({
+        id: z.string().max(64).optional(),
+        text: z.string().trim().max(200, "Вариант - до 200 символов"),
+      }),
+    )
+    .max(POLL_OPTIONS_MAX, `Не больше ${POLL_OPTIONS_MAX} вариантов`),
+  multiple: z.boolean(),
+  anonymous: z.boolean(),
+  resultsHidden: z.boolean(),
+});
+
 /**
  * Поля мероприятия. Черновик сохраняется по шагам, поэтому кроме названия и категории всё необязательно;
  * полноту для публикации проверяет сервис (publishProblems). null - очистить поле.
@@ -94,15 +115,30 @@ const eventFields = {
   capacity: z.number().int("Целое число").min(1, "Хотя бы одно место").max(100000).nullable(),
   registrationDeadline: z.coerce.date({ error: "Некорректная дата" }).nullable(),
   price: z.number().int("Целое число").min(0, "Не меньше 0").max(100000, "Не больше 100 000 ₽"),
+  // Только у голосования (у мероприятия - игнорируется)
+  poll: pollSettings,
 };
 
-/** POST /events - новый черновик: нужны только название и категория */
-export const createEventSchema = z.strictObject(eventFields).partial().required({ title: true, categoryId: true });
+/** POST /events - новый черновик: нужны только название и категория; type - только при создании */
+export const createEventSchema = z
+  .strictObject({ ...eventFields, type: z.enum(EventType) })
+  .partial()
+  .required({ title: true, categoryId: true });
 
 /** PATCH /events/:id - любые из полей */
 export const updateEventSchema = z.strictObject(eventFields).partial();
+
+/** PUT /events/:id/vote - свой выбор целиком (переголосовать - тот же запрос с новым выбором) */
+export const voteSchema = z.strictObject({
+  optionIds: z
+    .array(z.uuid({ error: "Неизвестный вариант" }))
+    .min(1, "Выберите вариант")
+    .max(POLL_OPTIONS_MAX),
+});
 
 export type EventsQuery = z.infer<typeof eventsQuerySchema>;
 export type MyEventsQuery = z.infer<typeof myEventsQuerySchema>;
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
+export type PollSettingsInput = z.infer<typeof pollSettings>;
+export type VoteInput = z.infer<typeof voteSchema>;

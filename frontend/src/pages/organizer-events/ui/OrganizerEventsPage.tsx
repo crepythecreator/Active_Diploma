@@ -1,7 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
-import { useGetMyEventsQuery, type EventStatus, type OrganizerEventDto } from "@/entities/event";
+import { POLL_LABEL, useGetMyEventsQuery, type EventStatus, type OrganizerEventDto } from "@/entities/event";
 import { eventEditPath, eventPath, ROUTES } from "@/shared/config";
-import { formatEventDateTime, formatRelative } from "@/shared/lib";
+import { formatDayMonthTime, formatEventDateTime, formatRelative, plural } from "@/shared/lib";
 import { Alert, ArrowUpRightIcon, ButtonLink, PageTitle, Skeleton } from "@/shared/ui";
 import styles from "./OrganizerEventsPage.module.css";
 
@@ -9,6 +9,15 @@ const STATUS_LABEL: Record<EventStatus, string> = { DRAFT: "Черновик", A
 
 /** Куда ведёт строка: черновик - в редактор, опубликованное и завершённое - на страницу управления событием */
 const hrefOf = (e: OrganizerEventDto) => (e.status === "DRAFT" ? eventEditPath(e.id) : eventPath(e.id));
+
+/** Даты, у голосования - сроки и голоса: «до 9 ноября, 18:00 · 12 голосов» */
+function metaOf(e: OrganizerEventDto): string {
+  if (!e.startsAt || !e.endsAt) return "Дата не указана";
+  if (e.type !== "POLL") return formatEventDateTime(e.startsAt, e.endsAt);
+  const voters = e.poll?.votersCount ?? 0;
+  const window = e.status === "COMPLETED" ? `завершено ${formatDayMonthTime(e.endsAt)}` : `до ${formatDayMonthTime(e.endsAt)}`;
+  return e.status === "DRAFT" ? window : `${window} · ${voters} ${plural(voters, ["голос", "голоса", "голосов"])}`;
+}
 
 /**
  * «Мои события» организатора - пока простой список (черновики, опубликованные, завершённые)
@@ -25,10 +34,17 @@ export function OrganizerEventsPage() {
         eyebrow="Кабинет организатора"
         title="Мои события"
         description="Черновики видите только вы, опубликованные - все студенты на доске."
-        actions={<ButtonLink to={ROUTES.eventNew}>Создать событие</ButtonLink>}
+        actions={
+          <div className={styles.actions}>
+            <ButtonLink to={`${ROUTES.eventNew}?type=poll`} variant="outline">
+              Создать голосование
+            </ButtonLink>
+            <ButtonLink to={ROUTES.eventNew}>Создать событие</ButtonLink>
+          </div>
+        }
       />
 
-      {justPublished && <Alert variant="info">Событие опубликовано - оно уже на доске мероприятий.</Alert>}
+      {justPublished && <Alert variant="info">Опубликовано - уже на доске мероприятий.</Alert>}
 
       {isLoading ? (
         <div className={styles.list} aria-busy="true">
@@ -52,13 +68,15 @@ export function OrganizerEventsPage() {
               {/* Вся карточка - ссылка: на телефоне попасть в заголовок трудно */}
               <Link to={hrefOf(e)} className={styles.row}>
                 <span className={styles.top}>
-                  <span className={[styles.status, styles[e.status]].join(" ")}>{STATUS_LABEL[e.status]}</span>
+                  <span className={styles.badges}>
+                    {e.type === "POLL" && <span className={styles.kind}>{POLL_LABEL}</span>}
+                    <span className={[styles.status, styles[e.status]].join(" ")}>{STATUS_LABEL[e.status]}</span>
+                  </span>
                   <span className={styles.updated}>Изменено {formatRelative(e.updatedAt)}</span>
                 </span>
                 <span className={styles.title}>{e.title}</span>
                 <span className={styles.meta}>
-                  {e.category.name} ·{" "}
-                  {e.startsAt && e.endsAt ? formatEventDateTime(e.startsAt, e.endsAt) : "Дата не указана"}
+                  {e.category.name} · {metaOf(e)}
                 </span>
                 <ArrowUpRightIcon className={styles.arrow} />
               </Link>

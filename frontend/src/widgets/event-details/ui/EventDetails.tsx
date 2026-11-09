@@ -4,6 +4,7 @@ import { EventCover } from "./EventCover";
 import { EventFacts } from "./EventFacts";
 import { MobileRegisterBar } from "./MobileRegisterBar";
 import { OrganizerInfo } from "./OrganizerInfo";
+import { PollDetails } from "./PollDetails";
 import { PointsReward } from "./PointsReward";
 import { RegistrationPanel } from "./RegistrationPanel";
 import styles from "./EventDetails.module.css";
@@ -44,6 +45,16 @@ export function EventDetails({
 }: EventDetailsProps) {
   const participation = getParticipation(event);
   const participate = () => onParticipate?.(event.id);
+  const isPoll = event.type === "POLL";
+
+  // Голосование - своя раскладка: главное в ней вопрос
+  if (isPoll) {
+    return (
+      <div className={className}>
+        <PollDetails event={event} onClose={onClose} inModal />
+      </div>
+    );
+  }
 
   return (
     <article className={[styles.root, className].filter(Boolean).join(" ")} aria-labelledby="event-details-title">
@@ -58,6 +69,8 @@ export function EventDetails({
 
           <div className={styles.columns}>
             <div className={styles.main}>
+              {/* У голосования пояснение необязательно */}
+              {event.description && (
               <section className={styles.section}>
                 <h3 className={styles.heading}>{event.tagline || "О мероприятии"}</h3>
                 {paragraphs(event.description).map((p) => (
@@ -66,6 +79,7 @@ export function EventDetails({
                   </p>
                 ))}
               </section>
+              )}
 
               {event.program && event.program.length > 0 && (
                 <section className={styles.section}>

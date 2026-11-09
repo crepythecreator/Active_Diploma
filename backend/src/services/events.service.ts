@@ -1,17 +1,45 @@
+import { randomUUID } from "node:crypto";
 import { In } from "typeorm";
 import { AppDataSource } from "../config/data-source";
 import { likePattern } from "../utils/search";
 import { HttpError } from "../middleware/error";
 import { Category } from "../models/Category";
-import { Event, EventFormat, EventStatus, type EventKind, type EventProgramItem } from "../models/Event";
+import { Event, EventFormat, EventStatus, EventType, type EventKind, type EventProgramItem, type PollSettings } from "../models/Event";
 import { EventRegistration, OCCUPYING_STATUSES, RegistrationStatus } from "../models/EventRegistration";
 import { Notification, NotificationType } from "../models/Notification";
-import type { CreateEventInput, EventsQuery, MyEventsQuery, UpdateEventInput } from "../validators/events.schema";
+import { PollVote } from "../models/PollVote";
+import type {
+  CreateEventInput,
+  EventsQuery,
+  MyEventsQuery,
+  PollSettingsInput,
+  UpdateEventInput,
+} from "../validators/events.schema";
 import { allowedRecipients } from "./notifications.service";
+
+/**
+ * Голосование в ответах API. votes - null, пока результаты этому пользователю не видны:
+ * видны организатору, всем после завершения и проголосовавшим, если результаты не скрыты до итогов.
+ */
+export interface PollDto {
+  question: string;
+  options: { id: string; text: string; votes: number | null }[];
+  multiple: boolean;
+  anonymous: boolean;
+  resultsHidden: boolean;
+  /** Сколько студентов проголосовало (видно всем) */
+  votersCount: number;
+  /** Варианты, за которые голосовал текущий пользователь; [] - не голосовал */
+  myOptionIds: string[];
+  resultsVisible: boolean;
+}
 
 /** Мероприятие в ответах API (EventDto на фронте) */
 export interface EventDto {
   id: string;
+  type: EventType;
+  /** Только у голосования */
+  poll?: PollDto;
   title: string;
   description: string;
   location: string | null;
@@ -91,13 +119,67 @@ async function registrationInfo(eventIds: string[], userId: string) {
   return { counts, attended, mine };
 }
 
+/** Голоса по спискам голосований: проголосовавшие, голоса по вариантам и свой выбор - двумя запросами */
+async function pollInfo(list: Event[], userId: string) {
+  const voters = new Map<string, number>();
+  const votes = new Map<string, number>(); // ключ - id варианта (уникален между голосованиями)
+  const mine = new Map<string, string[]>();
+  const ids = list.filter((e) => e.type === EventType.POLL).map((e) => e.id);
+  if (ids.length === 0) return { voters, votes, mine };
+
+  const [counts, own] = await Promise.all([
+    AppDataSource.query(
+      `SELECT "eventId", "optionId", count(*)::int AS votes,
+              (SELECT count(DISTINCT "userId") FROM poll_votes p WHERE p."eventId" = v."eventId")::int AS voters
+       FROM poll_votes v WHERE "eventId" = ANY($1) GROUP BY "eventId", "optionId"`,
+      [ids],
+    ) as Promise<{ eventId: string; optionId: string; votes: number; voters: number }[]>,
+    AppDataSource.query(`SELECT "eventId", "optionId" FROM poll_votes WHERE "eventId" = ANY($1) AND "userId" = $2`, [
+      ids,
+      userId,
+    ]) as Promise<{ eventId: string; optionId: string }[]>,
+  ]);
+  for (const row of counts) {
+    voters.set(row.eventId, row.voters);
+    votes.set(row.optionId, row.votes);
+  }
+  for (const row of own) (mine.get(row.eventId) ?? mine.set(row.eventId, []).get(row.eventId)!).push(row.optionId);
+  return { voters, votes, mine };
+}
+
+type PollInfo = Awaited<ReturnType<typeof pollInfo>>;
+
+function toPollDto(event: Event, info: PollInfo, userId: string): PollDto {
+  const poll = event.poll ?? emptyPoll();
+  const myOptionIds = info.mine.get(event.id) ?? [];
+  const resultsVisible =
+    event.organizer.id === userId ||
+    event.status === EventStatus.COMPLETED ||
+    (!poll.resultsHidden && myOptionIds.length > 0);
+  return {
+    question: poll.question,
+    options: poll.options.map((o) => ({ id: o.id, text: o.text, votes: resultsVisible ? (info.votes.get(o.id) ?? 0) : null })),
+    multiple: poll.multiple,
+    anonymous: poll.anonymous,
+    resultsHidden: poll.resultsHidden,
+    votersCount: info.voters.get(event.id) ?? 0,
+    myOptionIds,
+    resultsVisible,
+  };
+}
+
+const emptyPoll = (): PollSettings => ({ question: "", options: [], multiple: false, anonymous: true, resultsHidden: false });
+
 function toEventDto(
   event: Event,
   info: { counts: Map<string, number>; mine: Map<string, RegistrationStatus> },
   withDetails: boolean,
+  poll: { info: PollInfo; userId: string },
 ): EventDto {
   const dto: EventDto = {
     id: event.id,
+    type: event.type,
+    ...(event.type === EventType.POLL && { poll: toPollDto(event, poll.info, poll.userId) }),
     title: event.title,
     description: event.description,
     location: event.location,
@@ -138,7 +220,13 @@ export async function listEvents(query: EventsQuery, userId: string): Promise<Ev
     .addSelect(["o.id", "o.firstName", "o.lastName"])
     .where("e.status = :status", { status: EventStatus.ACTIVE });
 
-  if (query.dateFrom) qb.andWhere('e."startsAt" >= :dateFrom', { dateFrom: query.dateFrom });
+  // Голосование видно во всех месяцах, когда оно идёт: началось раньше - но ещё не закончилось
+  if (query.dateFrom) {
+    qb.andWhere(`(e."startsAt" >= :dateFrom OR (e.type = :poll AND e."endsAt" > :dateFrom))`, {
+      dateFrom: query.dateFrom,
+      poll: EventType.POLL,
+    });
+  }
   if (query.dateTo) qb.andWhere('e."startsAt" < :dateTo', { dateTo: query.dateTo });
   if (query.categoryId) qb.andWhere("c.id = :categoryId", { categoryId: query.categoryId });
   if (query.format) qb.andWhere("e.format = :format", { format: query.format });
@@ -150,8 +238,8 @@ export async function listEvents(query: EventsQuery, userId: string): Promise<Ev
   const direction = query.sort === "date_desc" ? "DESC" : "ASC";
   const list = await qb.orderBy("e.startsAt", direction).addOrderBy("e.id", "ASC").limit(LIST_LIMIT).getMany();
 
-  const info = await registrationInfo(list.map((e) => e.id), userId);
-  return list.map((e) => toEventDto(e, info, false));
+  const [info, polls] = await Promise.all([registrationInfo(list.map((e) => e.id), userId), pollInfo(list, userId)]);
+  return list.map((e) => toEventDto(e, info, false, { info: polls, userId }));
 }
 
 /**
@@ -171,7 +259,8 @@ export async function getEvent(id: string, userId: string): Promise<EventDto> {
   if (!event || (event.status === EventStatus.DRAFT && event.organizer.id !== userId)) {
     throw new HttpError(404, "Мероприятие не найдено");
   }
-  const dto = toEventDto(event, await registrationInfo([event.id], userId), true);
+  const [info, polls] = await Promise.all([registrationInfo([event.id], userId), pollInfo([event], userId)]);
+  const dto = toEventDto(event, info, true, { info: polls, userId });
   if (event.organizer.id !== userId) return dto;
   const canceledCount = await registrations().count({
     where: { event: { id: event.id }, status: RegistrationStatus.CANCELED },
@@ -196,8 +285,8 @@ export async function listMine(query: MyEventsQuery, userId: string): Promise<Ev
     .addOrderBy("e.updatedAt", "DESC")
     .limit(LIST_LIMIT)
     .getMany();
-  const info = await registrationInfo(list.map((e) => e.id), userId);
-  return list.map((e) => ({ ...toEventDto(e, info, false), attendedCount: info.attended.get(e.id) ?? 0 }));
+  const [info, polls] = await Promise.all([registrationInfo(list.map((e) => e.id), userId), pollInfo(list, userId)]);
+  return list.map((e) => ({ ...toEventDto(e, info, false, { info: polls, userId }), attendedCount: info.attended.get(e.id) ?? 0 }));
 }
 
 /** Своё мероприятие; чужое - «не найдено», как и несуществующее */
@@ -213,9 +302,26 @@ async function findCategory(id: string): Promise<Category> {
   return category;
 }
 
-/** Поля из запроса → поля модели (categoryId - отдельно, через findCategory) */
-function assignFields(event: Event, { categoryId: _categoryId, ...fields }: UpdateEventInput) {
+/**
+ * Варианты голосования: известные id сохраняются, новым (и повторам) сервер выдаёт свои -
+ * голоса ссылаются на id, поэтому клиент их не придумывает.
+ */
+function normalizePoll(input: PollSettingsInput, current: PollSettings | null): PollSettings {
+  const known = new Set(current?.options.map((o) => o.id));
+  const used = new Set<string>();
+  const options = input.options.map(({ id, text }) => {
+    const keep = id && known.has(id) && !used.has(id);
+    const optionId = keep ? id : randomUUID();
+    used.add(optionId);
+    return { id: optionId, text };
+  });
+  return { ...input, options };
+}
+
+/** Поля из запроса → поля модели (categoryId - отдельно, через findCategory; poll - только у голосования) */
+function assignFields(event: Event, { categoryId: _categoryId, poll, ...fields }: UpdateEventInput) {
   Object.assign(event, Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined)));
+  if (poll && event.type === EventType.POLL) event.poll = normalizePoll(poll, event.poll);
 }
 
 function checkDates(event: Event) {
@@ -232,6 +338,7 @@ function checkDates(event: Event) {
  * requireFuture - начало в будущем: при публикации да, при правке уже идущего мероприятия - нет.
  */
 export function publishProblems(event: Event, requireFuture: boolean): Record<string, string> {
+  if (event.type === EventType.POLL) return pollPublishProblems(event, requireFuture);
   const problems: Record<string, string> = {};
   if (event.description.trim().length < 20) problems.description = "Добавьте описание - хотя бы пару предложений";
   if (!event.startsAt) problems.startsAt = "Укажите дату и время начала";
@@ -247,16 +354,38 @@ export function publishProblems(event: Event, requireFuture: boolean): Record<st
   return problems;
 }
 
+/**
+ * Голосование: вопрос, от двух разных вариантов, начало и окончание (окончание - в будущем).
+ * Начало может быть и в прошлом - тогда голосование открывается сразу после публикации.
+ */
+function pollPublishProblems(event: Event, requireFuture: boolean): Record<string, string> {
+  const problems: Record<string, string> = {};
+  const poll = event.poll ?? emptyPoll();
+  if (!poll.question.trim()) problems["poll.question"] = "Сформулируйте вопрос";
+  const texts = poll.options.map((o) => o.text.trim().toLowerCase());
+  if (texts.some((t) => !t)) problems["poll.options"] = "Заполните или удалите пустые варианты";
+  else if (texts.length < 2) problems["poll.options"] = "Добавьте хотя бы два варианта";
+  else if (new Set(texts).size !== texts.length) problems["poll.options"] = "Варианты повторяются";
+  if (!event.startsAt) problems.startsAt = "Укажите, когда начинается голосование";
+  if (!event.endsAt) problems.endsAt = "Укажите, когда голосование заканчивается";
+  else if (requireFuture && event.endsAt <= new Date()) problems.endsAt = "Окончание должно быть в будущем";
+  return problems;
+}
+
 /** Новый черновик: виден только организатору, пока его не опубликуют */
 export async function createEvent(input: CreateEventInput, userId: string): Promise<EventDto> {
+  const type = input.type ?? EventType.EVENT;
   const event = events().create({
+    type,
+    poll: type === EventType.POLL ? emptyPoll() : null,
     description: "",
     program: [],
     status: EventStatus.DRAFT,
     organizer: { id: userId },
     category: await findCategory(input.categoryId),
   });
-  assignFields(event, input);
+  const { type: _type, ...fields } = input;
+  assignFields(event, fields);
   checkDates(event);
   const saved = await events().save(event);
   return getEvent(saved.id, userId);
@@ -324,8 +453,12 @@ export async function updateEvent(id: string, input: UpdateEventInput, userId: s
     NOTIFY_FIELDS.flatMap((g) => g.fields).map((f) => [f, comparable(event[f])]),
   );
   if (input.categoryId) event.category = await findCategory(input.categoryId);
+  const pollBefore = pollKey(event.poll);
   assignFields(event, input);
   checkDates(event);
+  if (pollKey(event.poll) !== pollBefore && (await hasVotes(event.id))) {
+    throw new HttpError(400, "Проверьте данные формы", { poll: "Уже есть голоса - вопрос, варианты и режимы не меняются" });
+  }
 
   const published = event.status === EventStatus.ACTIVE;
   if (published) {
@@ -344,6 +477,12 @@ export async function updateEvent(id: string, input: UpdateEventInput, userId: s
   const notifiedCount = published ? await notifyAboutChanges(event, changedForStudents(before, event)) : 0;
   return { ...(await getEvent(event.id, userId)), notifiedCount };
 }
+
+/** Настройки голосования для сравнения «до/после»: jsonb не хранит порядок ключей, поэтому - по значениям */
+const pollKey = (poll: PollSettings | null) =>
+  poll && JSON.stringify([poll.question, poll.options.map((o) => [o.id, o.text]), poll.multiple, poll.anonymous, poll.resultsHidden]);
+
+const hasVotes = (eventId: string) => AppDataSource.getRepository(PollVote).exists({ where: { event: { id: eventId } } });
 
 /**
  * Черновик правок опубликованного мероприятия: редактор сохраняет сюда по шагам, студенты видят прежнюю версию.
@@ -388,6 +527,7 @@ export async function deleteEvent(id: string, userId: string): Promise<void> {
 /** Закрыть регистрацию досрочно: срок записи - сейчас. Уже записавшиеся остаются */
 export async function closeRegistration(id: string, userId: string): Promise<EventDto> {
   const event = await findOwn(id, userId);
+  if (event.type === EventType.POLL) throw new HttpError(409, "У голосования нет записи");
   if (event.status !== EventStatus.ACTIVE || !event.startsAt) throw new HttpError(409, "Мероприятие не опубликовано");
   const now = new Date();
   if (event.startsAt <= now) throw new HttpError(409, "Мероприятие уже началось - запись и так закрыта");
@@ -400,6 +540,7 @@ export async function closeRegistration(id: string, userId: string): Promise<Eve
 /** Снова открыть регистрацию - до начала мероприятия */
 export async function reopenRegistration(id: string, userId: string): Promise<EventDto> {
   const event = await findOwn(id, userId);
+  if (event.type === EventType.POLL) throw new HttpError(409, "У голосования нет записи");
   if (event.status !== EventStatus.ACTIVE || !event.startsAt) throw new HttpError(409, "Мероприятие не опубликовано");
   if (event.startsAt <= new Date()) throw new HttpError(409, "Мероприятие уже началось - открыть запись нельзя");
   event.registrationDeadline = null;

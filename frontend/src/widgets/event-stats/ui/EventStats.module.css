@@ -612,3 +612,46 @@
     transition: none;
   }
 }
+
+/* ---------- Итоги голосования ---------- */
+@container (min-width: 640px) {
+  .tilesFour {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.tableScroll {
+  overflow-x: auto;
+}
+
+.voters {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.voter {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 0;
+  border-top: 1px solid var(--color-border, #dedfd8);
+}
+
+.voter:first-child {
+  border-top: 0;
+}
+
+.voterName {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.voterChoice {
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}

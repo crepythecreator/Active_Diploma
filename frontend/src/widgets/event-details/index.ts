@@ -6,3 +6,5 @@ export type { EventArticleProps } from "./ui/EventArticle";
 export { RegistrationPanel } from "./ui/RegistrationPanel";
 export { PointsReward } from "./ui/PointsReward";
 export { MobileRegisterBar } from "./ui/MobileRegisterBar";
+export { PollDetails } from "./ui/PollDetails";
+export type { PollDetailsProps } from "./ui/PollDetails";

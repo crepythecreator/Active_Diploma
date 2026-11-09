@@ -1,6 +1,7 @@
-import { formatDayMonthLong, formatEventDateTime } from "@/shared/lib";
+import { formatDayMonthLong, formatEventDateTime, plural } from "@/shared/lib";
 import { ArrowUpRightIcon, Button, ButtonLink, CalendarIcon, CheckIcon, MapPinIcon, Tag } from "@/shared/ui";
 import { getParticipation, PARTICIPATION_LABEL } from "../../model/participation";
+import { formatPollWindow, getPollPhase, POLL_LABEL } from "../../model/poll";
 import type { EventDto } from "../../model/types";
 import { CapacityMeter } from "../CapacityMeter";
 import { EventTicketCover } from "../EventTicketCover";
@@ -22,6 +23,9 @@ export type EventCardData = Pick<
   | "registeredCount"
   | "category"
   | "myRegistrationStatus"
+  | "type"
+  | "poll"
+  | "status"
 >;
 
 export interface EventCardProps {
@@ -56,6 +60,7 @@ export function EventCard({
   className,
 }: EventCardProps) {
   const participation = getParticipation(event);
+  const isPoll = event.type === "POLL";
 
   return (
     <article className={[styles.root, className].filter(Boolean).join(" ")}>
@@ -76,13 +81,16 @@ export function EventCard({
         </div>
 
         <div className={styles.body}>
-          <Tag className={styles.tag}>{event.category.name}</Tag>
+          <div className={styles.tags}>
+            <Tag className={styles.tag}>{event.category.name}</Tag>
+            {isPoll && <Tag variant="muted">{POLL_LABEL}</Tag>}
+          </div>
           <h3 className={styles.title}>{event.title}</h3>
           <p className={styles.description}>{event.description}</p>
           <ul className={styles.details}>
             <li>
               <CalendarIcon />
-              {formatEventDateTime(event.startsAt, event.endsAt)}
+              {isPoll ? formatPollWindow(event) : formatEventDateTime(event.startsAt, event.endsAt)}
             </li>
             {event.location && (
               <li>
@@ -94,6 +102,10 @@ export function EventCard({
         </div>
 
         <div className={styles.aside}>
+          {isPoll ? (
+            <PollAside event={event} detailsHref={detailsHref} detailsState={detailsState} onDetailsIntent={onDetailsIntent} />
+          ) : (
+          <>
           <CapacityMeter registered={event.registeredCount} capacity={event.capacity} />
           <div className={styles.actions}>
             <Button
@@ -124,8 +136,54 @@ export function EventCard({
               {error}
             </p>
           )}
+          </>
+          )}
         </div>
       </div>
     </article>
+  );
+}
+
+/**
+ * Правая часть карточки голосования: сколько проголосовало и одна кнопка - голосовать (или смотреть итоги)
+ * на странице голосования; голос отдаётся там, где виден вопрос и варианты.
+ */
+function PollAside({
+  event,
+  detailsHref,
+  detailsState,
+  onDetailsIntent,
+}: Pick<EventCardProps, "event" | "detailsHref" | "detailsState" | "onDetailsIntent">) {
+  const poll = event.poll;
+  const voters = poll?.votersCount ?? 0;
+  const voted = (poll?.myOptionIds.length ?? 0) > 0;
+  const phase = getPollPhase(event);
+  const label =
+    phase === "closed" ? "Итоги голосования"
+    : phase === "upcoming" ? "Подробнее"
+    : voted ? "Вы проголосовали"
+    : "Проголосовать";
+
+  return (
+    <>
+      <p className={styles.voters}>
+        <span className={styles.votersCount}>{voters}</span> {plural(voters, ["голос", "голоса", "голосов"])}
+        {voted && phase === "open" && <span className={styles.votersNote}>переголосовать можно до окончания</span>}
+      </p>
+      <div className={[styles.actions, styles.single].join(" ")}>
+        <ButtonLink
+          className={styles.participate}
+          to={detailsHref}
+          state={detailsState}
+          variant={phase === "open" && !voted ? "primary" : "outline"}
+          rightIcon={voted && phase === "open" ? <CheckIcon width={16} height={16} /> : <ArrowUpRightIcon />}
+          onPointerEnter={() => onDetailsIntent?.(event.id)}
+          onFocus={() => onDetailsIntent?.(event.id)}
+          aria-label={`${label}: ${event.title}`}
+        >
+          {label}
+        </ButtonLink>
+      </div>
+    </>
   );
 }

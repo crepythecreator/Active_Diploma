@@ -71,7 +71,8 @@ const PUBLISHED = `('ACTIVE', 'COMPLETED')`;
 
 /** Условие периода по e."startsAt" и параметры к нему; номера параметров - после уже занятых */
 function periodWhere(period: StatsPeriod, params: unknown[], alias = "e"): string {
-  const parts = [`${alias}.status IN ${PUBLISHED}`];
+  // Голосования - не мероприятия: в статистике участия их нет
+  const parts = [`${alias}.status IN ${PUBLISHED}`, `${alias}.type = 'EVENT'`];
   if (period.from) {
     params.push(period.from);
     parts.push(`${alias}."startsAt" >= $${params.length}`);

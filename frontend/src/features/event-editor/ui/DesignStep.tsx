@@ -13,7 +13,9 @@ import styles from "./DesignStep.module.css";
  */
 export function DesignStep({ form, setField, goToStep, published }: EditorStepProps) {
   const seats = Number(form.capacity);
+  const isPoll = form.type === "POLL";
   const preview = {
+    type: form.type,
     title: form.title.trim(),
     kind: form.kind || null,
     format: form.format,
@@ -21,6 +23,11 @@ export function DesignStep({ form, setField, goToStep, published }: EditorStepPr
     startsAt: joinLocal(form.startDate, form.startTime),
     endsAt: joinLocal(form.endDate || form.startDate, form.endTime),
   };
+  const note = isPoll
+    ? published
+      ? "Изменения сразу появятся в каталоге и на странице голосования."
+      : "После публикации голосование появится в каталоге; студенты смогут голосовать с указанного начала."
+    : null;
 
   return (
     <div className={styles.step}>
@@ -37,11 +44,12 @@ export function DesignStep({ form, setField, goToStep, published }: EditorStepPr
           <PublishChecklist form={form} onEdit={(step) => goToStep?.(step)} />
           <OrganizerCard />
           <p className={styles.afterNote}>
-            {published
+            {note ??
+              (published
               ? "Изменения сразу появятся в каталоге и на странице события."
               : seats > 0
                 ? `После публикации событие появится в каталоге и откроется запись на ${seats} ${plural(seats, ["место", "места", "мест"])}.`
-                : "После публикации событие появится в каталоге и откроется запись."}
+                : "После публикации событие появится в каталоге и откроется запись.")}
           </p>
         </div>
       </div>

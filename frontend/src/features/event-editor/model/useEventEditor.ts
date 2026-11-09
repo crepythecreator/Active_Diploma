@@ -8,16 +8,15 @@ import {
   useSavePendingChangesMutation,
   useUpdateEventMutation,
   type EventStatus,
+  type EventType,
   type OrganizerEventDto,
 } from "@/entities/event";
 import { getErrorMessage, getFieldErrors } from "@/shared/api";
 import { eventEditPath, ROUTES } from "@/shared/config";
 import { useAppDispatch } from "@/shared/lib";
 import { emptyEventForm, formFromEvent, toEventInput, withPendingChanges, type EventForm } from "./form";
-import { EVENT_EDITOR_STEPS, stepOfField } from "./steps";
+import { stepOfField, stepsFor } from "./steps";
 import { hasErrors, validateDraft, validateStep, type EventFormErrors } from "./validate";
-
-const LAST_STEP = EVENT_EDITOR_STEPS.length - 1;
 
 /** Поле формы → ключ ошибки (как в API): дата и время начала - одна ошибка startsAt */
 const ERROR_KEY: Partial<Record<keyof EventForm, string>> = {
@@ -26,6 +25,8 @@ const ERROR_KEY: Partial<Record<keyof EventForm, string>> = {
   endDate: "endsAt",
   endTime: "endsAt",
   paid: "price",
+  pollQuestion: "poll.question",
+  pollOptions: "poll.options",
 };
 
 /** Убрать ошибку поля и вложенных («program» → и «program.0.title») */
@@ -48,7 +49,7 @@ export type EventEditorPending = "draft" | "next" | "publish";
  * - Ошибки сервера ложатся на поля, мастер открывает шаг с первой из них.
  * - Несохранённые изменения: уход со страницы по ссылке и закрытие вкладки спрашивают подтверждение.
  */
-export function useEventEditor(event?: OrganizerEventDto) {
+export function useEventEditor(event?: OrganizerEventDto, newType: EventType = "EVENT") {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -59,7 +60,11 @@ export function useEventEditor(event?: OrganizerEventDto) {
   const [discardPending] = useDiscardPendingChangesMutation();
 
   // Опубликованное с неопубликованными правками - продолжаем с правок
-  const [form, setForm] = useState<EventForm>(() => (event ? formFromEvent(withPendingChanges(event)) : emptyEventForm()));
+  const [form, setForm] = useState<EventForm>(() => (event ? formFromEvent(withPendingChanges(event)) : emptyEventForm(newType)));
+  // Шаги - по типу (тип после создания не меняется)
+  const steps = stepsFor(form.type);
+  const LAST_STEP = steps.length - 1;
+  const isPoll = form.type === "POLL";
   const [errors, setErrors] = useState<EventFormErrors>({});
   // Сохранённое мероприятие можно листать по всем шагам, новое - до самого дальнего пройденного
   const [reached, setReached] = useState(event ? LAST_STEP : 0);
@@ -121,7 +126,7 @@ export function useEventEditor(event?: OrganizerEventDto) {
     const fields = getFieldErrors(error);
     const keys = Object.keys(fields);
     if (keys.length > 0) {
-      showErrors(fields, Math.min(...keys.map(stepOfField)));
+      showErrors(fields, Math.min(...keys.map((k) => stepOfField(k, form.type))));
       setSaveError(getErrorMessage(error, {}, fallback));
     } else {
       setSaveError(getErrorMessage(error, {}, fallback));
@@ -138,7 +143,7 @@ export function useEventEditor(event?: OrganizerEventDto) {
       const input = toEventInput(form);
       // Опубликованное - в черновик правок, студенты увидят их только после «Сохранить изменения»
       const saved = !id
-        ? await createEvent(input).unwrap()
+        ? await createEvent({ ...input, type: form.type }).unwrap()
         : published
           ? await savePending({ id, ...input }).unwrap()
           : await updateEvent({ id, ...input }).unwrap();
@@ -159,7 +164,7 @@ export function useEventEditor(event?: OrganizerEventDto) {
   };
 
   /** Первый шаг (с 0), где не проходит проверка; -1 - всё заполнено */
-  const firstInvalidStep = () => EVENT_EDITOR_STEPS.findIndex((_, i) => hasErrors(validateStep(i, form)));
+  const firstInvalidStep = () => steps.findIndex((_, i) => hasErrors(validateStep(i, form)));
 
   /** «Далее»: проверить шаг, сохранить, открыть следующий */
   const next = async () => {
@@ -278,7 +283,10 @@ export function useEventEditor(event?: OrganizerEventDto) {
   }, [dirty]);
 
   return {
-    steps: EVENT_EDITOR_STEPS,
+    steps,
+    isPoll,
+    /** В голосовании уже есть голоса: вопрос, варианты и режимы не меняются */
+    pollLocked: isPoll && (event?.poll?.votersCount ?? 0) > 0,
     step,
     form,
     errors,

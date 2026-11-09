@@ -66,6 +66,42 @@
   margin-bottom: 10px;
 }
 
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Голосование: одна кнопка на всю ширину; число голосов - вместо шкалы мест */
+.single {
+  grid-template-columns: 1fr;
+}
+
+.voters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-text-muted, #71756f);
+}
+
+.votersCount {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 24px;
+  color: var(--color-text, #20231f);
+  font-variant-numeric: tabular-nums;
+}
+
+.votersNote {
+  flex-basis: 100%;
+  font-size: 12px;
+  line-height: 16px;
+}
+
 .title {
   display: -webkit-box;
   margin: 0 0 10px;

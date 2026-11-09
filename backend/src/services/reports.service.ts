@@ -2,8 +2,9 @@ import ExcelJS from "exceljs";
 import { AppDataSource } from "../config/data-source";
 import { env } from "../config/env";
 import { HttpError } from "../middleware/error";
-import { Event, EventStatus } from "../models/Event";
+import { Event, EventStatus, EventType } from "../models/Event";
 import { EventRegistration, RegistrationStatus } from "../models/EventRegistration";
+import { pollResults } from "./polls.service";
 import { listForEvent, type StudentBriefDto } from "./studentOrganizers.service";
 
 /** Колонки отчёта - как в форме вуза; «Достижения» организатор заполняет сам */
@@ -42,6 +43,7 @@ export async function eventReport(eventId: string, organizerId: string): Promise
   });
   if (!event) throw new HttpError(404, "Мероприятие не найдено");
   if (event.status !== EventStatus.COMPLETED) throw new HttpError(409, "Отчёт доступен после завершения мероприятия");
+  if (event.type === EventType.POLL) return pollReport(event);
 
   const attended = await AppDataSource.getRepository(EventRegistration).find({
     where: { event: { id: eventId }, status: RegistrationStatus.ATTENDED },
@@ -71,6 +73,60 @@ export async function eventReport(eventId: string, organizerId: string): Promise
     "",
   ]);
 
+  return finish(workbook, sheet, `Отчёт - ${event.title}.xlsx`);
+}
+
+/** Колонки отчёта по голосованию; «Голоса» - только у открытого */
+const POLL_COLUMNS = [
+  { header: "Голосование", width: 36 },
+  { header: "Даты", width: 26 },
+  { header: "Организатор", width: 28 },
+  { header: "Ответственный", width: 26 },
+  { header: "Вопрос", width: 36 },
+  { header: "Проголосовали", width: 14 },
+  { header: "Результаты", width: 44 },
+];
+
+const percent = (part: number, total: number) => (total > 0 ? Math.round((part / total) * 100) : 0);
+
+/**
+ * Отчёт по завершённому голосованию: один лист, одна строка, как у мероприятия. Результаты - нумерованным
+ * списком «Вариант - 12 (40%)» (доля - от проголосовавших). У открытого - ещё колонка «Голоса» поимённо.
+ */
+async function pollReport(event: Event): Promise<EventReport> {
+  const results = await pollResults(event.id, event.organizer.id, env.APP_TIMEZONE);
+  const textOf = new Map(results.options.map((o) => [o.id, o.text]));
+
+  const workbook = new ExcelJS.Workbook();
+  const sheet = workbook.addWorksheet("Отчёт");
+  sheet.columns = results.voters ? [...POLL_COLUMNS, { header: "Голоса", width: 60 }] : POLL_COLUMNS;
+  sheet.addRow([
+    event.title,
+    formatDates(event.startsAt!, event.endsAt!),
+    event.organizer.organizerProfile?.department ?? "",
+    `${event.organizer.lastName} ${event.organizer.firstName}`,
+    event.poll?.question ?? "",
+    results.votersCount,
+    results.options
+      .map((o, i) => `${i + 1}. ${o.text} - ${o.votes} (${percent(o.votes, results.votersCount)}%)`)
+      .join("\n"),
+    ...(results.voters
+      ? [
+          results.voters
+            .map(
+              (v, i) =>
+                `${i + 1}. ${v.lastName} ${v.firstName}${v.groupName ? `, ${v.groupName}` : ""} - ` +
+                v.optionIds.map((id) => textOf.get(id) ?? "").join("; "),
+            )
+            .join("\n"),
+        ]
+      : []),
+  ]);
+  return finish(workbook, sheet, `Итоги голосования - ${event.title}.xlsx`);
+}
+
+/** Оформление листа (рамки, шапка, закреплённая первая строка) и файл */
+async function finish(workbook: ExcelJS.Workbook, sheet: ExcelJS.Worksheet, fileName: string): Promise<EventReport> {
   const border = { style: "thin", color: { argb: "FFBFBFBF" } } as const;
   sheet.eachRow((row, index) => {
     row.eachCell({ includeEmpty: true }, (cell) => {
@@ -85,5 +141,5 @@ export async function eventReport(eventId: string, organizerId: string): Promise
   sheet.views = [{ state: "frozen", ySplit: 1 }];
 
   const buffer = Buffer.from(await workbook.xlsx.writeBuffer());
-  return { fileName: `Отчёт - ${event.title}.xlsx`, buffer };
+  return { fileName, buffer };
 }

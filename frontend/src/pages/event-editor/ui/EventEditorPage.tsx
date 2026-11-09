@@ -1,5 +1,5 @@
 import { skipToken } from "@reduxjs/toolkit/query";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { useGetEditableEventQuery } from "@/entities/event";
 import { EventEditor } from "@/widgets/event-editor";
 import { ROUTES } from "@/shared/config";
@@ -12,6 +12,8 @@ import styles from "./EventEditorPage.module.css";
  */
 export function EventEditorPage() {
   const { id } = useParams();
+  // Новое: ?type=poll - голосование
+  const [params] = useSearchParams();
   const { data: event, isLoading, isError } = useGetEditableEventQuery(id ?? skipToken);
 
   if (id && isLoading) {
@@ -31,7 +33,7 @@ export function EventEditorPage() {
     return <Message text="Мероприятие уже завершилось - изменить его нельзя." />;
   }
 
-  return <EventEditor event={event} />;
+  return <EventEditor event={event} type={params.get("type") === "poll" ? "POLL" : "EVENT"} />;
 }
 
 function Message({ text }: { text: string }) {

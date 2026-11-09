@@ -21,7 +21,13 @@ export {
   useReopenRegistrationMutation,
   usePrefetchEvent,
   useUploadCoverMutation,
+  useVoteMutation,
+  useGetPollResultsQuery,
 } from "./api/eventApi";
+export { PollBars } from "./ui/PollBars";
+export type { PollBarsProps } from "./ui/PollBars";
+export { getPollPhase, formatPollWindow, formatPollTimeLeft, pollElapsed, POLL_LABEL, votePercent } from "./model/poll";
+export type { PollPhase } from "./model/poll";
 export { fetchEventReport } from "./api/eventReport";
 export type {
   EventDto,
@@ -33,6 +39,11 @@ export type {
   EventProgramItem,
   EventsQuery,
   EventsSort,
+  EventType,
+  PollDto,
+  PollOption,
+  PollResultsDto,
+  PollSettings,
 } from "./model/types";
 export { attendanceOpensAt, EVENT_FORMAT_LABEL, EVENT_KIND_LABEL, formatPrice, formatSeatsLeft, registrationClosesAt, getParticipation, PARTICIPATION_LABEL } from "./model/participation";
 export type { Participation } from "./model/participation";

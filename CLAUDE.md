@@ -10,6 +10,8 @@
   (черновики, активные, завершённые), создание и ведение, статистика по своим мероприятиям.
 - **Студент + организатор** - пользователь с обеими ролями сразу, доступно всё вышеперечисленное.
 - **Администратор** - выдаёт права, статистика по группам и по конкретному студенту.
+- **Голосование** - второй тип события (`Event.type = POLL`): организатор задаёт один вопрос и 2-10 вариантов,
+  студенты голосуют (без баллов) и могут переголосовать до окончания; итоги - у организатора.
 
 ## Принятые решения
 - Регистрация открыта всем и создаёт `STUDENT`; роли `ORGANIZER`/`ADMIN` выдаёт только админ.
@@ -68,7 +70,7 @@ frontend/                   React + Vite + Feature-Sliced Design
                             event-register, event-cancel-registration, event-mark-attendance,
                             event-notify-participants, profile-edit, password-change, notification-settings,
                             user-roles-manage, event-student-organizers (команда мероприятия), event-report (скачать отчёт),
-                            profile-avatar (фото профиля)
+                            profile-avatar (фото профиля), poll-vote (голос и переголосование - PollVoteCard)
     entities/               user (+ adminUsersApi), event, category, registration, notification, session, achievement,
                             stats (статистика админа, периоды)
     shared/                 api (клиент), config, lib, ui, assets (картинки для историй Storybook)
@@ -78,7 +80,7 @@ backend/                    Express, MVC
     app.ts, server.ts       приложение и запуск
     config/                 env, data-source.ts (TypeORM)
     models/                 User, StudentProfile, OrganizerProfile, Event, EventRegistration,
-                            EventStudentOrganizer, Category, Notification - «M»
+                            EventStudentOrganizer, PollVote, Category, Notification - «M»
     controllers/            auth, profile, events, registrations, categories, notifications,
                             stats, uploads, admin - «C», только HTTP (req/res)
     services/               бизнес-логика и работа с БД (+ scheduler.service.ts)
@@ -205,7 +207,7 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 
 ## Модель данных
 - `User` (email, login, passwordHash, firstName, lastName, roles[], isBlocked, avatarUrl, avatarOriginalUrl, avatarCrop,
-  notificationSettings) - `avatarUrl` - фото профиля `/uploads/avatars/<uuid>.jpg` (null - инициалы), исходник и кадр - для
+  notificationSettings, personalDataConsentAt) - `avatarUrl` - фото профиля `/uploads/avatars/<uuid>.jpg` (null - инициалы), исходник и кадр - для
   перекадрирования;
   `notificationSettings` (jsonb): отключённые разделы уведомлений `{ messages: false }`, нет ключа - включено
 - `StudentProfile` 1:1 User (course 1–6, groupName, points ≥ 0)
@@ -233,6 +235,14 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
   `pointsAwarded` - сколько баллов начислено за эту запись (0, пока не ATTENDED): снятие отметки вычитает его, а не текущие
   `Event.points` (баллы опубликованного можно поменять уже после отметки). Статистика, «О сервисе» и достижения
   считают баллы по нему.
+- Голосование - `Event` с `type = POLL` (тип задаётся при создании, `POST /events` `{ type }`, дальше не меняется) и
+  `poll` (jsonb): `{ question, options: { id, text }[], multiple, anonymous, resultsHidden }`. id вариантов выдаёт сервер
+  (`normalizePoll`: известные id сохраняются, новым - `randomUUID`). Сроки - `startsAt` (открытие) и `endsAt` (закрытие;
+  планировщик переводит в COMPLETED, как мероприятие). Записи, места, программы, баллов у голосования нет; в статистике
+  админа и «О сервисе» голосования не считаются (`type = 'EVENT'`), в «Проведено тобой» - тоже.
+- `PollVote` (event, user, optionId) - строка на выбранный вариант, уникальна тройка; переголосовать - заменить свои
+  строки целиком (одна транзакция, `pg_advisory_xact_lock` на пару «голосование + студент»). Пользователь хранится и
+  у анонимного (один голос на студента), но организатору анонимного не показывается.
 - `EventStudentOrganizer` Event × User, уникальная пара - организаторы-студенты (команда мероприятия), добавляет
   организатор; попадают в отчёт.
 - `Notification` (user, type, title, body, event?/eventId, isRead); type: REGISTRATION_CONFIRMED, ATTENDANCE_MARKED,
@@ -252,7 +262,9 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 до `startsAt`; COMPLETED ставится автоматически после `endsAt`).
 
 ## API (префикс `/api`)
-- `POST /auth/register` (студент: имя, фамилия, email, логин, пароль, курс, группа; сразу входит - ставит cookie
+- `POST /auth/register` (студент: имя, фамилия, email, логин, пароль, курс, группа и `personalDataConsent: true` -
+  согласие на обработку персональных данных, без него 400; время согласия - `User.personalDataConsentAt`, у созданных
+  до галочки null; на фронте - обязательный `Checkbox` из shared/ui в форме; сразу входит - ставит cookie
   и возвращает пользователя), `POST /auth/login` (`identifier` - email или логин), `POST /auth/logout`, `GET /auth/me`.
   Правила полей - `validators/auth.schema.ts`, на фронте те же в `features/auth-register/model/validateRegister.ts`.
 - Ошибки: `{ message, errors?: { поле: текст } }`; 400 - валидация, 409 - конфликт (email/логин заняты, в `errors`),
@@ -340,6 +352,25 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
   (нумерованные списки «Фамилия Имя, группа» в ячейке), Достижения (пусто - заполняют вручную). На фронте -
   `DownloadReportButton` (features/event-report) в шапке завершённого события; файл - через `http` с `responseType: "blob"`
   (`fetchEventReport` в entities/event), мимо RTK Query.
+- Голосование: в ответах `GET /events`, `/events/:id`, `/events/mine` у POLL - `poll` (`PollDto`: вопрос, варианты
+  с `votes`, режимы, `votersCount`, `myOptionIds`, `resultsVisible`). `votes` - null, пока результаты не видны: видны
+  своему организатору, всем после завершения и проголосовавшим, если не `resultsHidden`. На доске голосование видно
+  во всех месяцах, пока идёт (`startsAt` раньше месяца, но `endsAt` позже его начала).
+  Публикация (`pollPublishProblems`): вопрос, от двух разных непустых вариантов, начало и окончание (окончание в будущем;
+  начало может быть в прошлом - голосование откроется сразу). После первого голоса `poll` не меняется (400 `errors.poll`;
+  сравнение по значениям - `pollKey`, jsonb не хранит порядок ключей), остальные поля - как у мероприятия.
+  `PUT /events/:id/vote` `{ optionIds }` - STUDENT: голос или переголосование (только пока идёт, не своё, один вариант
+  без `multiple`); ответ - голосование (фронт кладёт его в кэш `getEvent`). `GET /events/:id/poll-results` - ORGANIZER,
+  своё: по вариантам, по курсам, по дням и - у открытого - поимённо (`voters`, у анонимного null). Запись на голосование -
+  409. Отчёт (`GET /events/:id/report`) у завершённого голосования - «Итоги голосования - …xlsx»: Голосование, Даты,
+  Организатор, Ответственный, Вопрос, Проголосовали, Результаты («Вариант - 12 (40%)»), у открытого - ещё «Голоса».
+  Фронт: «Создать голосование» в «Моих событиях» → `/organizer/events/new?type=poll`; тот же редактор с шагами
+  `POLL_EDITOR_STEPS` (Основное - без типа встречи, пояснение необязательно; Вопрос - `PollStep`; Сроки - `PeriodStep`;
+  Оформление), `stepsFor(type)`. Карточка доски - число голосов и кнопка на страницу. Страница и модалка - своя раскладка
+  `PollDetails` (widgets/event-details), главное в ней вопрос: шапка-«билет» (название, пояснение, голоса, варианты,
+  сколько осталось), крупный `PollVoteCard size="lg"` и справа (на узком - ниже) сроки с полосой времени, «Как устроено»
+  и организатор. У организатора - то же, с `ManageCard` над сведениями; у завершённого - вкладка «Итоги»
+  (`PollResults` из widgets/event-stats). Полосы результатов - `PollBars` (entities/event).
 - `GET /categories` - справочник направлений по алфавиту
 - `GET /about` - всем вошедшим: итоги за всё время (проведено мероприятий, посещений, студентов, баллов, организаторов)
   и уровни активиста из `config/levels.ts`. Страница «О сервисе» (`/about`, меню у аватара): обложка с демо-пропуском
@@ -465,7 +496,8 @@ Frontend работает: store, роутер с защитой по ролям
 Backend работает: миграции `Init`, `EventDrafts`, auth, профиль (уровень и часы), `GET /events`, `GET /events/:id`,
 запись и отмена, `GET /registrations/mine`, `GET /categories`, мероприятия организатора (mine, создание, правка,
 публикация, удаление черновика), загрузка обложек, участники, отметка посещения с баллами, закрытие/открытие записи. Миграции: `Init`, `EventDrafts`, `EventRegistrationTerms`, `OrganizerMessage`, `EventPendingChanges`, `NotificationSettings`,
-`RegistrationMissed`, `EventStudentOrganizers`, `UserAvatar`, `UserAvatarOriginal`, `DbIndexesAndAwardedPoints`, `AdminSearchIndexes`.
+`RegistrationMissed`, `EventStudentOrganizers`, `UserAvatar`, `UserAvatarOriginal`, `DbIndexesAndAwardedPoints`, `AdminSearchIndexes`,
+`Polls`, `PersonalDataConsent`.
 уведомления (свои, прочтение, сообщение организатора участникам, об изменениях события), черновик правок опубликованного.
 автозавершение (планировщик), массовая отметка посещения.
 админка (пользователи и права, статистика).

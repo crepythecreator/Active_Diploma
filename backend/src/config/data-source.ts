@@ -9,6 +9,7 @@ import { EventRegistration } from "../models/EventRegistration";
 import { EventStudentOrganizer } from "../models/EventStudentOrganizer";
 import { Category } from "../models/Category";
 import { Notification } from "../models/Notification";
+import { PollVote } from "../models/PollVote";
 
 export const AppDataSource = new DataSource({
   type: "postgres",
@@ -22,6 +23,7 @@ export const AppDataSource = new DataSource({
     EventStudentOrganizer,
     Category,
     Notification,
+    PollVote,
   ],
   migrations: [__dirname + "/../migrations/*.{ts,js}"],
   synchronize: false,

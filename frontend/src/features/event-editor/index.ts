@@ -1,6 +1,6 @@
 export { useEventEditor } from "./model/useEventEditor";
 export type { EventEditorModel, EventEditorPending } from "./model/useEventEditor";
-export { EVENT_EDITOR_STEPS } from "./model/steps";
+export { EVENT_EDITOR_STEPS, POLL_EDITOR_STEPS } from "./model/steps";
 export type { EventEditorStep, EventEditorStepKey } from "./model/steps";
 export type { EventForm } from "./model/form";
 export type { EventFormErrors } from "./model/validate";
@@ -9,4 +9,6 @@ export { WhenStep } from "./ui/WhenStep";
 export { ScheduleStep } from "./ui/ScheduleStep";
 export { ParticipationStep } from "./ui/ParticipationStep";
 export { DesignStep } from "./ui/DesignStep";
+export { PollStep } from "./ui/PollStep";
+export { PeriodStep } from "./ui/PeriodStep";
 export type { EditorStepProps } from "./ui/EditorStepProps";

@@ -10,4 +10,6 @@ export interface EditorStepProps {
   goToStep?: (index: number) => void;
   /** Событие уже опубликовано: другие подсказки на последнем шаге */
   published?: boolean;
+  /** В голосовании уже есть голоса - вопрос, варианты и режимы не меняются */
+  pollLocked?: boolean;
 }

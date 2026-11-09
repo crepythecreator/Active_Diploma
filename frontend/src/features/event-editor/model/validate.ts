@@ -1,5 +1,5 @@
 import { eventWindow, joinLocal, type EventForm, type EventWindow } from "./form";
-import { EVENT_EDITOR_STEPS, type EventEditorStepKey } from "./steps";
+import { stepsFor, type EventEditorStepKey } from "./steps";
 
 /** Ошибки по полям; ключи - как в API («startsAt», «program.0.title»), чтобы ошибки сервера ложились туда же */
 export type EventFormErrors = Partial<Record<string, string>>;
@@ -15,9 +15,12 @@ function basics(form: EventForm): EventFormErrors {
   else if (title.length < 3) errors.title = "Название - от 3 символов";
   else if (title.length > TITLE_MAX) errors.title = `Название - до ${TITLE_MAX} символов`;
 
+  // У голосования пояснение необязательно - хватает вопроса
   const description = form.description.trim();
-  if (!description) errors.description = "Добавьте описание";
-  else if (description.length < DESCRIPTION_MIN) errors.description = "Хотя бы пару предложений - от 20 символов";
+  if (form.type !== "POLL") {
+    if (!description) errors.description = "Добавьте описание";
+    else if (description.length < DESCRIPTION_MIN) errors.description = "Хотя бы пару предложений - от 20 символов";
+  }
 
   if (!form.categoryId) errors.categoryId = "Выберите категорию";
   return errors;
@@ -93,17 +96,50 @@ function participation(form: EventForm): EventFormErrors {
   return errors;
 }
 
+export const POLL_QUESTION_MAX = 300;
+export const POLL_OPTION_MAX = 200;
+export const POLL_OPTIONS_MAX = 10;
+
+/** Голосование: вопрос и от двух разных непустых вариантов (как проверяет публикация на сервере) */
+function question(form: EventForm): EventFormErrors {
+  const errors: EventFormErrors = {};
+  const text = form.pollQuestion.trim();
+  if (!text) errors["poll.question"] = "Сформулируйте вопрос";
+  else if (text.length > POLL_QUESTION_MAX) errors["poll.question"] = `До ${POLL_QUESTION_MAX} символов`;
+
+  const texts = form.pollOptions.map((o) => o.text.trim().toLowerCase());
+  if (texts.some((t) => !t)) errors["poll.options"] = "Заполните или удалите пустые варианты";
+  else if (texts.length < 2) errors["poll.options"] = "Добавьте хотя бы два варианта";
+  else if (new Set(texts).size !== texts.length) errors["poll.options"] = "Варианты повторяются";
+  else if (texts.some((t) => t.length > POLL_OPTION_MAX)) errors["poll.options"] = `Вариант - до ${POLL_OPTION_MAX} символов`;
+  return errors;
+}
+
+/** Сроки голосования: начало и окончание с датой и временем; окончание - позже начала и в будущем */
+function period(form: EventForm): EventFormErrors {
+  const errors: EventFormErrors = {};
+  const startsAt = joinLocal(form.startDate, form.startTime);
+  const endsAt = joinLocal(form.endDate, form.endTime);
+  if (!startsAt) errors.startsAt = "Укажите дату и время начала";
+  if (!endsAt) errors.endsAt = "Укажите дату и время окончания";
+  else if (startsAt && endsAt <= startsAt) errors.endsAt = "Окончание должно быть позже начала";
+  else if (new Date(endsAt) <= new Date()) errors.endsAt = "Окончание должно быть в будущем";
+  return errors;
+}
+
 const VALIDATORS: Record<EventEditorStepKey, (form: EventForm) => EventFormErrors> = {
   basics,
   when,
   schedule,
   participation,
+  question,
+  period,
   design: () => ({}),
 };
 
 /** Проверка одного шага - перед «Далее» */
 export const validateStep = (step: number, form: EventForm): EventFormErrors =>
-  VALIDATORS[EVENT_EDITOR_STEPS[step].key](form);
+  VALIDATORS[stepsFor(form.type)[step].key](form);
 
 /** Минимум для сохранения черновика - как требует POST /events: название и категория */
 export function validateDraft(form: EventForm): EventFormErrors {

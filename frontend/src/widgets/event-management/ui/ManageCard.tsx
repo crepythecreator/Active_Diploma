@@ -7,7 +7,7 @@ import { ArrowUpRightIcon, Button, ButtonLink, CheckIcon } from "@/shared/ui";
 import styles from "./EventManagement.module.css";
 
 export interface ManageCardProps {
-  event: Pick<EventDto, "id" | "status" | "pendingChanges">;
+  event: Pick<EventDto, "id" | "status" | "pendingChanges"> & Partial<Pick<EventDto, "type">>;
 }
 
 /** «Управление событием»: редактирование, ссылка на событие, страница глазами студента */
@@ -19,12 +19,13 @@ export function ManageCard({ event }: ManageCardProps) {
     return () => clearTimeout(timer);
   }, [copied]);
 
+  const noun = event.type === "POLL" ? "голосование" : "событие";
   const copy = async () => setCopied(await copyText(`${window.location.origin}${eventPath(event.id)}`));
 
   return (
     <section className={styles.card} aria-labelledby="manage-title">
       <h2 id="manage-title" className={styles.cardTitle}>
-        Управление событием
+        {event.type === "POLL" ? "Управление голосованием" : "Управление событием"}
       </h2>
       {event.pendingChanges && (
         <p className={styles.pendingNote}>
@@ -34,7 +35,7 @@ export function ManageCard({ event }: ManageCardProps) {
       <div className={styles.manageActions}>
         {event.status !== "COMPLETED" && (
           <ButtonLink to={eventEditPath(event.id)} fullWidth>
-            {event.status === "DRAFT" || event.pendingChanges ? "Продолжить редактирование" : "Редактировать событие"}
+            {event.status === "DRAFT" || event.pendingChanges ? "Продолжить редактирование" : `Редактировать ${noun}`}
           </ButtonLink>
         )}
         {event.status !== "DRAFT" && (
@@ -45,7 +46,7 @@ export function ManageCard({ event }: ManageCardProps) {
               onClick={copy}
               rightIcon={copied ? <CheckIcon width={16} height={16} /> : <ArrowUpRightIcon />}
             >
-              {copied === true ? "Ссылка скопирована" : copied === false ? "Не удалось скопировать" : "Скопировать ссылку на событие"}
+              {copied === true ? "Ссылка скопирована" : copied === false ? "Не удалось скопировать" : event.type === "POLL" ? "Скопировать ссылку" : `Скопировать ссылку на ${noun}`}
             </Button>
             {/* Как видят студенты - в новой вкладке, без панели организатора */}
             <Link to={`${eventPath(event.id)}?view=student`} target="_blank" className={styles.textLink}>

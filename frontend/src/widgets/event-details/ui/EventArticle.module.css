@@ -126,6 +126,12 @@
   margin-top: 10px;
 }
 
+/* Голосование без пояснения: сразу за сроками - одна линия, а не две */
+.facts + .organizer {
+  padding-top: 0;
+  border-top: 0;
+}
+
 .organizer {
   margin-top: 32px;
   padding-top: 28px;

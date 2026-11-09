@@ -1,7 +1,7 @@
 import { getParticipation, type EventDto } from "@/entities/event";
 import { useCancelRegistration } from "@/features/event-cancel-registration";
 import { useEventRegistration } from "@/features/event-register";
-import { EventArticle, MobileRegisterBar, PointsReward, RegistrationPanel } from "@/widgets/event-details";
+import { EventArticle, MobileRegisterBar, PointsReward, PollDetails, RegistrationPanel } from "@/widgets/event-details";
 import { ROUTES } from "@/shared/config";
 import { EventPageLayout } from "./EventPageLayout";
 import styles from "./EventPage.module.css";
@@ -19,6 +19,17 @@ export function StudentEventView({ event }: { event: EventDto }) {
     cancellation.resetError();
     registration.register(event.id);
   };
+
+  // Голосование - во всю ширину своей раскладкой: главное в ней вопрос
+  if (event.type === "POLL") {
+    return (
+      <EventPageLayout
+        back={{ to: ROUTES.events, label: "Все мероприятия" }}
+        eyebrow={`Голосование / ${event.category.name}`}
+        article={<PollDetails event={event} />}
+      />
+    );
+  }
 
   return (
     <EventPageLayout

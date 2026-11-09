@@ -1,7 +1,7 @@
 import { In, Not, type EntityManager } from "typeorm";
 import { AppDataSource } from "../config/data-source";
 import { HttpError } from "../middleware/error";
-import { Event, EventStatus } from "../models/Event";
+import { Event, EventStatus, EventType } from "../models/Event";
 import { EventRegistration, OCCUPYING_STATUSES, RegistrationStatus, type AttendanceStatus } from "../models/EventRegistration";
 import { Notification, NotificationType } from "../models/Notification";
 import { User } from "../models/User";
@@ -72,6 +72,7 @@ async function lockEvent(manager: EntityManager, eventId: string, userId: string
   const own = event ? await manager.exists(Event, { where: { id: eventId, organizer: { id: userId } } }) : false;
   if (!event || (event.status === EventStatus.DRAFT && !own)) throw new HttpError(404, "Мероприятие не найдено");
   if (own) throw new HttpError(409, "Нельзя записаться на своё мероприятие");
+  if (event.type === EventType.POLL) throw new HttpError(409, "Это голосование - записываться не нужно");
   return event;
 }
 

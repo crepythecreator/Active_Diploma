@@ -1,9 +1,9 @@
 import { Link, useSearchParams } from "react-router-dom";
-import type { EventDto, EventStatus } from "@/entities/event";
+import { formatPollWindow, type EventDto, type EventStatus } from "@/entities/event";
 import { DownloadReportButton } from "@/features/event-report";
-import { EventArticle } from "@/widgets/event-details";
-import { EditableProgram, OrganizerEventAside } from "@/widgets/event-management";
-import { EventResults } from "@/widgets/event-stats";
+import { EventArticle, PollDetails } from "@/widgets/event-details";
+import { EditableProgram, ManageCard, OrganizerEventAside } from "@/widgets/event-management";
+import { EventResults, PollResults } from "@/widgets/event-stats";
 import { eventEditPath, ROUTES } from "@/shared/config";
 import { formatEventDateTime } from "@/shared/lib";
 import { ArrowUpRightIcon, PlusIcon } from "@/shared/ui";
@@ -29,16 +29,20 @@ export function OrganizerEventView({ event }: { event: EventDto }) {
   const scheduleHref = `${eventEditPath(event.id)}?step=3`;
   // Завершённое открывается итогами: цифры, графики и отметка посещения; ?tab=page - описание и управление
   const tab = editable ? null : params.get("tab") === "page" ? "page" : "results";
+  const isPoll = event.type === "POLL";
+  const tabs = RESULTS_TABS.map((t) => (isPoll && t.value === "page" ? { ...t, label: "Страница голосования" } : t));
 
   const intro = tab && (
     <header className={styles.resultsIntro}>
       <h1 className={styles.resultsTitle}>{event.title}</h1>
       <p className={styles.resultsMeta}>
-        {[formatEventDateTime(event.startsAt, event.endsAt), event.location].filter(Boolean).join(" · ")}
+        {isPoll
+          ? formatPollWindow(event)
+          : [formatEventDateTime(event.startsAt, event.endsAt), event.location].filter(Boolean).join(" · ")}
       </p>
       <div className={styles.resultsBar}>
         <nav className={styles.resultsTabs} aria-label="Разделы мероприятия">
-          {RESULTS_TABS.map((t) => (
+          {tabs.map((t) => (
             <Link
               key={t.value}
               to={{ search: t.value === "results" ? "" : `?tab=${t.value}` }}
@@ -62,7 +66,11 @@ export function OrganizerEventView({ event }: { event: EventDto }) {
     intro,
   };
 
-  if (tab === "results") return <EventPageLayout {...layout} article={<EventResults event={event} />} />;
+  if (tab === "results") {
+    return <EventPageLayout {...layout} article={isPoll ? <PollResults event={event} /> : <EventResults event={event} />} />;
+  }
+  // Голосование: та же страница, что у студентов (вопрос - главное), управление - в колонке сведений
+  if (isPoll) return <EventPageLayout {...layout} article={<PollDetails event={event} asideTop={<ManageCard event={event} />} />} />;
 
   return (
     <EventPageLayout
@@ -71,7 +79,7 @@ export function OrganizerEventView({ event }: { event: EventDto }) {
       article={
         <EventArticle
           event={event}
-          showEmptyProgram={editable}
+          showEmptyProgram={editable && !isPoll}
           // Перестановка на странице сразу публикуется - при черновике правок она бы его затёрла, порядок тогда - в редакторе
           program={
             editable && !event.pendingChanges && (event.program?.length ?? 0) > 1 ? <EditableProgram event={event} /> : undefined

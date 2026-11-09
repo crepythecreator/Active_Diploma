@@ -1,9 +1,11 @@
 import type { ComponentType } from "react";
-import type { OrganizerEventDto } from "@/entities/event";
+import type { EventType, OrganizerEventDto } from "@/entities/event";
 import {
   BasicsStep,
   DesignStep,
   ParticipationStep,
+  PeriodStep,
+  PollStep,
   ScheduleStep,
   WhenStep,
   useEventEditor,
@@ -23,12 +25,16 @@ const STEP_FIELDS: Record<EventEditorStepKey, ComponentType<EditorStepProps>> = 
   when: WhenStep,
   schedule: ScheduleStep,
   participation: ParticipationStep,
+  question: PollStep,
+  period: PeriodStep,
   design: DesignStep,
 };
 
 export interface EventEditorProps {
   /** Сохранённое мероприятие (черновик или опубликованное); нет - создаём новое */
   event?: OrganizerEventDto;
+  /** Что создаём, если event нет: мероприятие или голосование */
+  type?: EventType;
 }
 
 /**
@@ -36,8 +42,8 @@ export interface EventEditorProps {
  * карточка текущего шага с кнопками. Логика - в features/event-editor (useEventEditor).
  * Раскладка - по ширине самого виджета (container query, 960px).
  */
-export function EventEditor({ event }: EventEditorProps) {
-  const editor = useEventEditor(event);
+export function EventEditor({ event, type }: EventEditorProps) {
+  const editor = useEventEditor(event, type);
   const { steps, step, status } = editor;
   const current = steps[step];
   const Fields = STEP_FIELDS[current.key];
@@ -53,6 +59,7 @@ export function EventEditor({ event }: EventEditorProps) {
         <EditorHeader
           status={status}
           isNew={editor.isNew}
+          isPoll={editor.isPoll}
           savedAt={editor.savedAt}
           hasUnpublishedChanges={editor.hasUnpublishedChanges}
           onDiscard={editor.discardChanges}
@@ -92,10 +99,11 @@ export function EventEditor({ event }: EventEditorProps) {
               setField={editor.setField}
               goToStep={editor.goTo}
               published={published}
+              pollLocked={editor.pollLocked}
             />
 
             {/* Команда сохраняется сразу, отдельно от формы шага; появляется, когда у события уже есть id */}
-            {current.key === "participation" && editor.eventId && (
+            {current.key === "participation" && !editor.isPoll && editor.eventId && (
               <StudentOrganizersCard eventId={editor.eventId} plain />
             )}
 
@@ -107,6 +115,7 @@ export function EventEditor({ event }: EventEditorProps) {
               prevTitle={steps[step - 1]?.title}
               nextTitle={steps[step + 1]?.title}
               published={published}
+              isPoll={editor.isPoll}
               pending={editor.pending}
               onBack={editor.back}
               onSave={editor.saveDraft}

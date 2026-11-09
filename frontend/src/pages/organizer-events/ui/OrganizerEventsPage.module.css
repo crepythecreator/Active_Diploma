@@ -162,3 +162,26 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* Метка «Голосование» рядом со статусом - одной группой */
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.kind {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--color-primary-soft, #e8ecfc);
+  color: var(--color-primary, #2854e8);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}

@@ -1,9 +1,9 @@
 import { useGetCategoriesQuery } from "@/entities/category";
 import { EVENT_KIND_LABEL, formatPrice } from "@/entities/event";
-import { formatDayMonthLong, plural } from "@/shared/lib";
+import { formatDayMonthLong, formatDayMonthTime, plural } from "@/shared/lib";
 import { CheckIcon } from "@/shared/ui";
 import { joinLocal, type EventForm } from "../model/form";
-import { EVENT_EDITOR_STEPS } from "../model/steps";
+import { stepsFor } from "../model/steps";
 import { validateStep } from "../model/validate";
 import styles from "./DesignStep.module.css";
 
@@ -14,7 +14,7 @@ export interface PublishChecklistProps {
 
 /** Короткая сводка шага: «Лаборатория идей · Наука · Практикум» */
 function summaryOf(step: number, form: EventForm, categoryName?: string): string {
-  switch (EVENT_EDITOR_STEPS[step].key) {
+  switch (stepsFor(form.type)[step].key) {
     case "basics":
       return [form.title, categoryName, form.kind && EVENT_KIND_LABEL[form.kind]].filter(Boolean).join(" · ");
     case "when": {
@@ -39,6 +39,21 @@ function summaryOf(step: number, form: EventForm, categoryName?: string): string
         .filter(Boolean)
         .join(" · ");
     }
+    case "question": {
+      const n = form.pollOptions.length;
+      return [
+        form.pollQuestion.trim(),
+        `${n} ${plural(n, ["вариант", "варианта", "вариантов"])}`,
+        form.pollMultiple ? "несколько ответов" : "один ответ",
+        form.pollAnonymous ? "анонимное" : "открытое",
+        form.pollResultsHidden ? "итоги после завершения" : "итоги после голоса",
+      ].join(" · ");
+    }
+    case "period": {
+      const startsAt = joinLocal(form.startDate, form.startTime);
+      const endsAt = joinLocal(form.endDate, form.endTime);
+      return startsAt && endsAt ? `${formatDayMonthTime(startsAt)} – ${formatDayMonthTime(endsAt)}` : "";
+    }
     default:
       return "";
   }
@@ -48,7 +63,7 @@ function summaryOf(step: number, form: EventForm, categoryName?: string): string
 export function PublishChecklist({ form, onEdit }: PublishChecklistProps) {
   const { data: categories = [] } = useGetCategoriesQuery();
   const categoryName = categories.find((c) => c.id === form.categoryId)?.name;
-  const steps = EVENT_EDITOR_STEPS.slice(0, -1);
+  const steps = stepsFor(form.type).slice(0, -1);
 
   return (
     <ul className={styles.checklist}>

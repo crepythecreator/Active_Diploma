@@ -1,4 +1,4 @@
-import type { EventFormat, EventInput, EventKind, EventProgramItem, OrganizerEventDto } from "@/entities/event";
+import type { EventFormat, EventInput, EventKind, EventProgramItem, EventType, OrganizerEventDto, PollSettings } from "@/entities/event";
 
 /** Пункт программы в форме: id - только на клиенте (ключ списка и перетаскивание), на сервер не уходит */
 export interface ProgramItemForm extends EventProgramItem {
@@ -9,11 +9,22 @@ let programSeq = 0;
 /** Без crypto.randomUUID: по http с телефона (не localhost) он недоступен */
 export const newProgramItemId = () => `item-${++programSeq}`;
 
+/** Вариант голосования в форме: key - только на клиенте (ключ списка), id - выданный сервером (у нового нет) */
+export interface PollOptionForm {
+  key: string;
+  id?: string;
+  text: string;
+}
+
+export const newPollOption = (text = ""): PollOptionForm => ({ key: newProgramItemId(), text });
+
 /**
  * Состояние формы редактора - как в полях ввода (строки), а не как в API:
  * дата и время отдельно, числа строкой. В API превращает toEventInput, обратно - formFromEvent.
  */
 export interface EventForm {
+  /** Мероприятие или голосование; задаётся при создании и не меняется */
+  type: EventType;
   // 1. Основное
   title: string;
   description: string;
@@ -47,9 +58,16 @@ export interface EventForm {
   // 5. Оформление
   coverUrl: string;
   tagline: string;
+  // Голосование: вопрос и варианты (шаг «Вопрос»), сроки - startDate/startTime и endDate/endTime
+  pollQuestion: string;
+  pollOptions: PollOptionForm[];
+  pollMultiple: boolean;
+  pollAnonymous: boolean;
+  pollResultsHidden: boolean;
 }
 
-export const emptyEventForm = (): EventForm => ({
+export const emptyEventForm = (type: EventType = "EVENT"): EventForm => ({
+  type,
   title: "",
   description: "",
   categoryId: "",
@@ -71,6 +89,11 @@ export const emptyEventForm = (): EventForm => ({
   requirements: "",
   coverUrl: "",
   tagline: "",
+  pollQuestion: "",
+  pollOptions: [newPollOption(), newPollOption()],
+  pollMultiple: false,
+  pollAnonymous: true,
+  pollResultsHidden: false,
 });
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -106,7 +129,16 @@ export function withPendingChanges(event: OrganizerEventDto): OrganizerEventDto 
 export function formFromEvent(event: OrganizerEventDto): EventForm {
   const start = splitLocal(event.startsAt);
   const end = splitLocal(event.endsAt);
+  // Из ответа (PollDto) или из черновика правок (PollSettings) - у вариантов нужны только id и текст
+  const poll = event.poll as PollSettings | undefined;
+  const isPoll = event.type === "POLL";
   return {
+    type: event.type,
+    pollQuestion: poll?.question ?? "",
+    pollOptions: poll?.options.length ? poll.options.map((o) => ({ key: newProgramItemId(), id: o.id, text: o.text })) : [newPollOption(), newPollOption()],
+    pollMultiple: poll?.multiple ?? false,
+    pollAnonymous: poll?.anonymous ?? true,
+    pollResultsHidden: poll?.resultsHidden ?? false,
     title: event.title,
     description: event.description,
     categoryId: event.category.id,
@@ -114,8 +146,8 @@ export function formFromEvent(event: OrganizerEventDto): EventForm {
     format: event.format,
     startDate: start.date,
     startTime: start.time,
-    // Окончание в тот же день - поле даты окончания пустое
-    endDate: end.date && end.date !== start.date ? end.date : "",
+    // Окончание в тот же день - поле даты окончания пустое (у голосования дата окончания всегда своя)
+    endDate: end.date && (isPoll || end.date !== start.date) ? end.date : "",
     endTime: end.time,
     location: event.location ?? "",
     locationDetails: event.locationDetails ?? "",
@@ -135,7 +167,19 @@ export function formFromEvent(event: OrganizerEventDto): EventForm {
 const textOrNull = (value: string) => value.trim() || null;
 const numberOrNull = (value: string) => (value.trim() === "" ? null : Number(value));
 
-/** Форма → тело POST/PATCH. Отправляем все поля: черновик сохраняется целиком, незаполненное - null */
+/** Варианты в API: у сохранённых - их id, у новых - только текст */
+const pollInput = (form: EventForm): PollSettings => ({
+  question: form.pollQuestion.trim(),
+  options: form.pollOptions.map((o) => (o.id ? { id: o.id, text: o.text.trim() } : { text: o.text.trim() })),
+  multiple: form.pollMultiple,
+  anonymous: form.pollAnonymous,
+  resultsHidden: form.pollResultsHidden,
+});
+
+/**
+ * Форма → тело POST/PATCH. Отправляем все поля: черновик сохраняется целиком, незаполненное - null.
+ * type не отправляется (PATCH его не принимает) - его добавляет создание.
+ */
 export function toEventInput(form: EventForm): EventInput {
   const online = form.format !== "OFFLINE";
   const offline = form.format !== "ONLINE";
@@ -164,6 +208,7 @@ export function toEventInput(form: EventForm): EventInput {
     requirements: textOrNull(form.requirements),
     coverUrl: textOrNull(form.coverUrl),
     tagline: textOrNull(form.tagline),
+    ...(form.type === "POLL" && { poll: pollInput(form) }),
   };
 }
 

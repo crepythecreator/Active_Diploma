@@ -1,0 +1,104 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-body, system-ui, sans-serif);
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.text {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text, #20231f);
+  overflow-wrap: anywhere;
+}
+
+.leader .text {
+  font-weight: 600;
+}
+
+.mine {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--color-primary, #2854e8);
+}
+
+.value {
+  flex-shrink: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-text-muted, #71756f);
+  font-variant-numeric: tabular-nums;
+}
+
+.track {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--color-track, #ebebe6);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  min-width: 0;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--color-primary, #2854e8) 45%, var(--color-track, #ebebe6));
+  transition: width 0.4s ease;
+}
+
+.leader .fill {
+  background: var(--color-primary, #2854e8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill {
+    transition: none;
+  }
+}
+
+/* Крупно: главный блок страницы голосования */
+.lg {
+  gap: 20px;
+}
+
+.lg .text {
+  font-size: 17px;
+  line-height: 24px;
+}
+
+.lg .value {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.lg .head {
+  margin-bottom: 8px;
+}
+
+.lg .track {
+  height: 12px;
+  border-radius: 6px;
+}
+
+.lg .fill {
+  border-radius: 6px;
+}

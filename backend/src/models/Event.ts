@@ -12,6 +12,7 @@ import {
 import { Category } from "./Category";
 import { EventRegistration } from "./EventRegistration";
 import { EventStudentOrganizer } from "./EventStudentOrganizer";
+import { PollVote } from "./PollVote";
 import { User } from "./User";
 
 export enum EventStatus {
@@ -44,6 +45,33 @@ export enum EventKind {
   FESTIVAL = "FESTIVAL",
 }
 
+/** Мероприятие с записью и посещением или голосование (один вопрос с вариантами, голосуют студенты) */
+export enum EventType {
+  EVENT = "EVENT",
+  POLL = "POLL",
+}
+
+/** Вариант ответа; id выдаёт сервер (новым вариантам - при сохранении) */
+export interface PollOption {
+  id: string;
+  text: string;
+}
+
+/**
+ * Настройки голосования (только у POLL). У черновика могут быть пустыми, полноту проверяет публикация.
+ * После первого голоса не меняются (иначе голоса перестанут соответствовать вариантам).
+ */
+export interface PollSettings {
+  question: string;
+  options: PollOption[];
+  /** Можно выбрать несколько вариантов */
+  multiple: boolean;
+  /** Организатор не видит, кто за что голосовал */
+  anonymous: boolean;
+  /** Результаты скрыты от студентов до завершения; false - видны сразу после своего голоса */
+  resultsHidden: boolean;
+}
+
 export enum EventFormat {
   OFFLINE = "OFFLINE",
   ONLINE = "ONLINE",
@@ -63,6 +91,10 @@ export enum EventFormat {
 export class Event {
   @PrimaryGeneratedColumn("uuid")
   id!: string;
+
+  // Тип задаётся при создании и не меняется
+  @Column({ type: "enum", enum: EventType, default: EventType.EVENT })
+  type!: EventType;
 
   @Column({ type: "varchar", length: 200 })
   title!: string;
@@ -145,6 +177,13 @@ export class Event {
 
   @OneToMany(() => EventRegistration, (r) => r.event)
   registrations!: EventRegistration[];
+
+  // Голосование: вопрос, варианты и режимы; у EVENT - null
+  @Column({ type: "jsonb", nullable: true })
+  poll!: PollSettings | null;
+
+  @OneToMany(() => PollVote, (v) => v.event)
+  pollVotes!: PollVote[];
 
   @OneToMany(() => EventStudentOrganizer, (o) => o.event)
   studentOrganizers!: EventStudentOrganizer[];

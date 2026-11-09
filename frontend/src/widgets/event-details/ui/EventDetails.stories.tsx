@@ -14,6 +14,7 @@ const inDays = (days: number, hours: number) => {
 
 const EVENT: EventDto = {
   id: "e1",
+  type: "EVENT",
   title: "Университет, который мы создаём",
   tagline: "Университет начинается с нас",
   description:
