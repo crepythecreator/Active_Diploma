@@ -41,7 +41,9 @@
 - **Состояние:** Redux Toolkit + RTK Query (`@reduxjs/toolkit`, `react-redux`); HTTP - axios
 - **UI-каталог:** Storybook 10 (`frontend/.storybook`), истории лежат рядом с компонентом: `*.stories.tsx`
 - **Прочее:** node-cron (автозавершение), multer (загрузка обложек в `UPLOAD_DIR`)
-- **Деплой:** Docker (`docker-compose.yml`: db + backend + frontend/nginx)
+- **Деплой:** Docker (`docker-compose.yml`: db + backend + frontend/nginx); образы собирает GitHub Actions
+  (`.github/workflows/docker.yml`) при пуше в main/dev → `ghcr.io/crepythecreator/rgup-backend|frontend:<ветка|sha-…>`,
+  сервер - `docker compose pull && docker compose up -d` (тег - `IMAGE_TAG` в `.env`; README, «Деплой»)
 
 ## Структура
 ```
