@@ -1,6 +1,7 @@
 import type { EventDto } from "@/entities/event";
 import { useGetEventParticipantsQuery } from "@/entities/registration";
 import { StudentOrganizersCard } from "@/features/event-student-organizers";
+import { WinnersCard } from "@/features/event-winners";
 import { Skeleton } from "@/shared/ui";
 import { eventStats } from "../lib/eventStats";
 import { AttendanceByCourse } from "./AttendanceByCourse";
@@ -44,6 +45,8 @@ export function EventResults({ event }: EventResultsProps) {
           />
         </div>
         <div className={styles.charts}>
+          {/* Призёры - сразу под цифрами: их отмечают после отметки посещения */}
+          {!participants.isLoading && <WinnersCard event={event} participants={list} />}
           {participants.isLoading ? (
             <>
               <Skeleton height={280} radius={16} />

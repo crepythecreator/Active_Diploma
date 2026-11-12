@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { formatRelative } from "@/shared/lib";
-import { ArrowUpRightIcon, CalendarIcon, CheckCircleIcon, SettingsIcon, UserIcon, XCircleIcon } from "@/shared/ui";
+import { ArrowUpRightIcon, CalendarIcon, CheckCircleIcon, SettingsIcon, UserIcon, XCircleIcon, TrophyIcon } from "@/shared/ui";
 import type { AppNotification, NotificationType } from "../../model/types";
 import styles from "./NotificationCard.module.css";
 
@@ -9,6 +9,7 @@ const ICON: Record<NotificationType, ReactNode> = {
   ORGANIZER_MESSAGE: <UserIcon />,
   REGISTRATION_CONFIRMED: <CheckCircleIcon />,
   ATTENDANCE_MARKED: <CheckCircleIcon />,
+  PRIZE_AWARDED: <TrophyIcon />,
   EVENT_UPDATED: <CalendarIcon />,
   EVENT_COMPLETED: <CalendarIcon />,
   EVENT_CANCELED: <XCircleIcon />,

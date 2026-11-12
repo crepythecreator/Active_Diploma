@@ -12,6 +12,7 @@ import {
 import { Category } from "./Category";
 import { EventRegistration } from "./EventRegistration";
 import { EventStudentOrganizer } from "./EventStudentOrganizer";
+import { EventWinner } from "./EventWinner";
 import { PollVote } from "./PollVote";
 import { User } from "./User";
 
@@ -177,6 +178,13 @@ export class Event {
 
   @OneToMany(() => EventRegistration, (r) => r.event)
   registrations!: EventRegistration[];
+
+  // Призы за места: [0] - за 1 место, [1] - за 2, [2] - за 3; [] - без призов. 2 и 3 место - по желанию
+  @Column({ type: "jsonb", default: () => "'[]'" })
+  prizes!: string[];
+
+  @OneToMany(() => EventWinner, (w) => w.event)
+  winners!: EventWinner[];
 
   // Голосование: вопрос, варианты и режимы; у EVENT - null
   @Column({ type: "jsonb", nullable: true })

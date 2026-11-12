@@ -1,4 +1,4 @@
-import { EventProgram, getParticipation, type EventDto } from "@/entities/event";
+import { EventProgram, getParticipation, PrizePlaces, type EventDto } from "@/entities/event";
 import { InfoIcon } from "@/shared/ui";
 import { EventCover } from "./EventCover";
 import { EventFacts } from "./EventFacts";
@@ -85,6 +85,15 @@ export function EventDetails({
                 <section className={styles.section}>
                   <h3 className={styles.heading}>Программа</h3>
                   <EventProgram items={event.program} />
+                </section>
+              )}
+
+              {event.prizes.length > 0 && (
+                <section className={styles.section}>
+                  <h3 className={styles.heading}>
+                    {event.places?.some((p) => p.winners.length > 0) ? "Призёры" : "Призы"}
+                  </h3>
+                  <PrizePlaces prizes={event.prizes} places={event.places} />
                 </section>
               )}
 

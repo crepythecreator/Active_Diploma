@@ -1,0 +1,214 @@
+.card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid var(--color-border, #dedfd8);
+  border-radius: 16px;
+  background: #fff;
+  font-family: var(--font-body, system-ui, sans-serif);
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-primary, #2854e8);
+  cursor: pointer;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-text-muted, #71756f);
+}
+
+.places {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Цвета мест: золото, серебро, бронза (и номер текстом - не только цветом) */
+.place {
+  --medal: #e5b53a;
+  --medal-ink: #5c4300;
+  --medal-soft: #fdf7e6;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--medal-soft);
+}
+
+.place2 {
+  --medal: #b9c0cc;
+  --medal-ink: #333a46;
+  --medal-soft: #f3f4f7;
+}
+
+.place3 {
+  --medal: #d49364;
+  --medal-ink: #5a2f12;
+  --medal-soft: #faf1ea;
+}
+
+.placeHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.medal {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--medal);
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 12%);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--medal-ink);
+}
+
+.placeText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.placeLabel {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--medal-ink);
+}
+
+.prize {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.winners {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.winner {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 4px 4px 10px;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.winner > svg {
+  color: var(--medal);
+}
+
+.group {
+  color: var(--color-text-muted, #71756f);
+}
+
+.remove {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-muted, #71756f);
+  cursor: pointer;
+}
+
+.remove:hover:not(:disabled) {
+  background: var(--color-surface-muted, #eeeee9);
+  color: var(--color-danger, #c2412d);
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.prizeRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.prizeRow > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.removePrize {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-top: 26px;
+  border: 1px solid var(--color-border, #dedfd8);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--color-text-muted, #71756f);
+  cursor: pointer;
+}
+
+.removePrize:hover {
+  border-color: var(--color-danger, #c2412d);
+  color: var(--color-danger, #c2412d);
+}
+
+.addPlace {
+  align-self: flex-start;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}

@@ -138,3 +138,8 @@
   font-size: 15px;
   color: var(--color-text, #20231f);
 }
+
+/* Кнопка удаления приза - на уровне поля (у поля приза есть подпись сверху) */
+.prizeRemove {
+  margin-top: 26px;
+}

@@ -1,6 +1,6 @@
 import { defaultSerializeQueryArgs } from "@reduxjs/toolkit/query/react";
 import { baseApi } from "@/shared/api";
-import type { EventDto, EventInput, EventStatus, EventsQuery, OrganizerEventDto, PollResultsDto } from "../model/types";
+import type { EventDto, EventInput, EventStatus, EventsQuery, OrganizerEventDto, PollResultsDto, PrizePlace } from "../model/types";
 
 const LIST = { type: "Event" as const, id: "LIST" };
 const MINE = { type: "Event" as const, id: "MINE" };
@@ -92,6 +92,35 @@ export const eventApi = baseApi.injectEndpoints({
       query: (id) => `/events/${id}/poll-results`,
       providesTags: (_r, _e, id) => [{ type: "Event", id }],
     }),
+    /** Призёры целиком (кто и какое место); ответ - места с призёрами - сразу в кэш страницы события */
+    setWinners: build.mutation<PrizePlace[], { id: string; winners: { userId: string; place: number }[] }>({
+      query: ({ id, winners }) => ({ url: `/events/${id}/winners`, method: "PUT", data: { winners } }),
+      async onQueryStarted({ id }, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          dispatch(eventApi.util.updateQueryData("getEvent", id, (event) => {
+            event.places = data;
+          }));
+        } catch {
+          // ошибку покажет компонент
+        }
+      },
+    }),
+    /** Призы отдельно (и у завершённого); ответ - места - в кэш страницы события вместе с призами */
+    setPrizes: build.mutation<PrizePlace[], { id: string; prizes: string[] }>({
+      query: ({ id, prizes }) => ({ url: `/events/${id}/prizes`, method: "PUT", data: { prizes } }),
+      async onQueryStarted({ id, prizes }, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          dispatch(eventApi.util.updateQueryData("getEvent", id, (event) => {
+            event.prizes = prizes;
+            event.places = data;
+          }));
+        } catch {
+          // ошибку покажет компонент
+        }
+      },
+    }),
     publishEvent: build.mutation<OrganizerEventDto, string>({
       query: (id) => ({ url: `/events/${id}/publish`, method: "POST" }),
       invalidatesTags: (_r, _e, id) => [{ type: "Event", id }, LIST, MINE],
@@ -115,6 +144,8 @@ export const {
   useReopenRegistrationMutation,
   useVoteMutation,
   useGetPollResultsQuery,
+  useSetWinnersMutation,
+  useSetPrizesMutation,
 } = eventApi;
 
 /** Подгрузить событие заранее (наведение на «Подробнее») - модалка откроется уже с данными */

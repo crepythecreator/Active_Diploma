@@ -14,6 +14,7 @@ const TOPIC_OF: Partial<Record<NotificationType, NotificationTopic>> = {
   [NotificationType.ORGANIZER_MESSAGE]: "messages",
   [NotificationType.REGISTRATION_CONFIRMED]: "registrations",
   [NotificationType.ATTENDANCE_MARKED]: "registrations",
+  [NotificationType.PRIZE_AWARDED]: "registrations",
   [NotificationType.EVENT_UPDATED]: "events",
   [NotificationType.EVENT_CANCELED]: "events",
   [NotificationType.EVENT_COMPLETED]: "events",

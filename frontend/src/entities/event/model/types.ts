@@ -65,12 +65,33 @@ export interface PollResultsDto {
     | null;
 }
 
+/** Призёр мероприятия */
+export interface PrizeWinner {
+  userId: string;
+  firstName: string;
+  lastName: string;
+  avatarUrl: string | null;
+  groupName: string | null;
+  course: number | null;
+}
+
+/** Призовое место: приз и призёры (один или команда; пусто - ещё не присуждено) */
+export interface PrizePlace {
+  place: number;
+  prize: string;
+  winners: PrizeWinner[];
+}
+
 /** Мероприятие в ответах API */
 export interface EventDto {
   id: string;
   type: EventType;
   /** Только у голосования */
   poll?: PollDto;
+  /** Призы за места: [0] - за 1 место; [] - без призов */
+  prizes: string[];
+  /** Места с призами и призёрами - в GET /events/:id, если призы есть */
+  places?: PrizePlace[];
   title: string;
   description: string;
   location: string | null;
@@ -159,6 +180,8 @@ export interface EventInput {
   type?: EventType;
   /** Только у голосования */
   poll?: PollSettings;
+  /** Призы за места: [0] - за 1 место; [] - без призов */
+  prizes?: string[];
   title: string;
   categoryId: string;
   description?: string;

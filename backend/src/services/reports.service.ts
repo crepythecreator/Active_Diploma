@@ -5,6 +5,7 @@ import { HttpError } from "../middleware/error";
 import { Event, EventStatus, EventType } from "../models/Event";
 import { EventRegistration, RegistrationStatus } from "../models/EventRegistration";
 import { pollResults } from "./polls.service";
+import { placesOf } from "./winners.service";
 import { listForEvent, type StudentBriefDto } from "./studentOrganizers.service";
 
 /** Колонки отчёта - как в форме вуза; «Достижения» организатор заполняет сам */
@@ -30,6 +31,18 @@ function formatDates(startsAt: Date, endsAt: Date): string {
   const end = format.format(endsAt);
   return start === end ? start : `${start} - ${end}`;
 }
+
+/**
+ * «Достижения»: по месту на строку - «1 место (приз: Сертификат на 5000 ₽): Иванов Иван, ИВТ-21; Петров Пётр, ИВТ-22».
+ * Место без призёров - «не присуждено»; без призов - пусто (организатор допишет вручную).
+ */
+const achievementLines = (places: Awaited<ReturnType<typeof placesOf>>) =>
+  places
+    .map((p) => {
+      const winners = p.winners.map((w) => `${w.lastName} ${w.firstName}${w.groupName ? `, ${w.groupName}` : ""}`).join("; ");
+      return `${p.place} место (приз: ${p.prize}): ${winners || "не присуждено"}`;
+    })
+    .join("\n");
 
 /** Нумерованный список в ячейке: «1. Иванов Иван, ИВТ-21» */
 const studentLines = (students: StudentBriefDto[]) =>
@@ -58,6 +71,7 @@ export async function eventReport(eventId: string, organizerId: string): Promise
     groupName: user.studentProfile?.groupName ?? null,
   }));
   const team = await listForEvent(eventId);
+  const places = await placesOf(event);
 
   const workbook = new ExcelJS.Workbook();
   const sheet = workbook.addWorksheet("Отчёт");
@@ -70,7 +84,7 @@ export async function eventReport(eventId: string, organizerId: string): Promise
     `${event.organizer.lastName} ${event.organizer.firstName}`,
     studentLines(participants),
     studentLines(team),
-    "",
+    achievementLines(places),
   ]);
 
   return finish(workbook, sheet, `Отчёт - ${event.title}.xlsx`);

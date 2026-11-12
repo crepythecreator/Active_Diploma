@@ -8,4 +8,5 @@ export const toParticipationItem = (r: RegistrationDto): ParticipationItem => ({
   place: r.event.location,
   status: r.status,
   points: r.event.points,
+  award: r.award,
 });

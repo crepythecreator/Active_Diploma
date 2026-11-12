@@ -1,6 +1,7 @@
 export type NotificationType =
   | "REGISTRATION_CONFIRMED"
   | "ATTENDANCE_MARKED"
+  | "PRIZE_AWARDED"
   | "EVENT_UPDATED"
   | "EVENT_CANCELED"
   | "EVENT_COMPLETED"

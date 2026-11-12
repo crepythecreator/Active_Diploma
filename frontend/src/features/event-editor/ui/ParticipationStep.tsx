@@ -1,5 +1,6 @@
 import { formatDayMonthLong } from "@/shared/lib";
-import { Alert, CheckIcon, Input, Select, Textarea } from "@/shared/ui";
+import { Alert, Button, CheckIcon, Input, PlusIcon, Select, Switch, Textarea } from "@/shared/ui";
+import { PRIZE_MAX } from "../model/validate";
 import { joinLocal, type EventForm } from "../model/form";
 import type { EditorStepProps } from "./EditorStepProps";
 import styles from "./EditorStep.module.css";
@@ -116,10 +117,77 @@ export function ParticipationStep({ form, errors, setField }: EditorStepProps) {
         onChange={(e) => setField("requirements", e.target.value)}
       />
 
+      <PrizesFields form={form} errors={errors} setField={setField} />
+
       <Alert variant="info" icon={<CheckIcon width={16} height={16} />}>
         <strong className={styles.noticeTitle}>Автоматическая запись</strong>
         <span className={styles.noticeText}>Студент сразу попадает в список, пока есть свободные места.</span>
       </Alert>
+    </div>
+  );
+}
+
+/**
+ * Призы за места: переключатель «Есть призовые места» (включение - поле за 1 место), дальше по желанию 2 и 3 место.
+ * Убрать можно только последнее место - номера мест не перескакивают. Призёров организатор отмечает в итогах.
+ */
+function PrizesFields({ form, errors, setField }: EditorStepProps) {
+  const prizes = form.prizes;
+  const setPrize = (index: number, value: string) => setField("prizes", prizes.map((p, i) => (i === index ? value : p)));
+  const addPlace = () => {
+    setField("prizes", [...prizes, ""]);
+    const next = prizes.length;
+    requestAnimationFrame(() => document.getElementById(`event-prize-${next}`)?.focus());
+  };
+
+  return (
+    <div className={styles.group}>
+      <Switch
+        label="Есть призовые места"
+        description="Приз за 1 место, по желанию - за 2 и 3. Призёров отметите в итогах после мероприятия, они попадут в отчёт."
+        checked={prizes.length > 0}
+        onChange={(on) => {
+          if (on) {
+            setField("prizes", [""]);
+            requestAnimationFrame(() => document.getElementById("event-prize-0")?.focus());
+          } else if (!prizes.some((p) => p.trim()) || window.confirm("Убрать все призы?")) {
+            setField("prizes", []);
+          }
+        }}
+      />
+      {prizes.length > 0 && (
+        <ol className={styles.pollOptions} aria-label="Призы">
+          {prizes.map((prize, i) => (
+            <li key={i} className={styles.pollOption}>
+              <Input
+                id={`event-prize-${i}`}
+                label={`Приз за ${i + 1} место`}
+                required
+                maxLength={PRIZE_MAX}
+                placeholder={["Например, грант 50 000 ₽ на проект", "Например, сертификат в книжный", "Например, мерч университета"][i]}
+                error={errors[`prizes.${i}`] ?? (i === 0 ? errors.prizes : undefined)}
+                value={prize}
+                onChange={(e) => setPrize(i, e.target.value)}
+              />
+              {i > 0 && i === prizes.length - 1 && (
+                <button
+                  type="button"
+                  className={[styles.pollRemove, styles.prizeRemove].join(" ")}
+                  onClick={() => setField("prizes", prizes.slice(0, -1))}
+                  aria-label={`Убрать приз за ${i + 1} место`}
+                >
+                  ×
+                </button>
+              )}
+            </li>
+          ))}
+        </ol>
+      )}
+      {prizes.length > 0 && prizes.length < 3 && (
+        <Button variant="outline" className={styles.pollAdd} leftIcon={<PlusIcon />} onClick={addPlace}>
+          Приз за {prizes.length + 1} место
+        </Button>
+      )}
     </div>
   );
 }

@@ -16,6 +16,7 @@ import type {
   UpdateEventInput,
 } from "../validators/events.schema";
 import { allowedRecipients } from "./notifications.service";
+import { maxWinnerPlace, placesOf, type PlaceDto } from "./winners.service";
 
 /**
  * Голосование в ответах API. votes - null, пока результаты этому пользователю не видны:
@@ -40,6 +41,10 @@ export interface EventDto {
   type: EventType;
   /** Только у голосования */
   poll?: PollDto;
+  /** Призы за места: [0] - за 1 место; [] - без призов */
+  prizes: string[];
+  /** Места с призами и призёрами - в GET /events/:id, если призы есть */
+  places?: PlaceDto[];
   title: string;
   description: string;
   location: string | null;
@@ -179,6 +184,7 @@ function toEventDto(
   const dto: EventDto = {
     id: event.id,
     type: event.type,
+    prizes: event.prizes ?? [],
     ...(event.type === EventType.POLL && { poll: toPollDto(event, poll.info, poll.userId) }),
     title: event.title,
     description: event.description,
@@ -260,7 +266,8 @@ export async function getEvent(id: string, userId: string): Promise<EventDto> {
     throw new HttpError(404, "Мероприятие не найдено");
   }
   const [info, polls] = await Promise.all([registrationInfo([event.id], userId), pollInfo([event], userId)]);
-  const dto = toEventDto(event, info, true, { info: polls, userId });
+  const base = toEventDto(event, info, true, { info: polls, userId });
+  const dto = base.prizes.length > 0 ? { ...base, places: await placesOf(event) } : base;
   if (event.organizer.id !== userId) return dto;
   const canceledCount = await registrations().count({
     where: { event: { id: event.id }, status: RegistrationStatus.CANCELED },
@@ -402,6 +409,7 @@ const NOTIFY_FIELDS: { label: string; fields: (keyof Event)[] }[] = [
   { label: "условия участия", fields: ["requirements"] },
   { label: "стоимость", fields: ["price"] },
   { label: "баллы за участие", fields: ["points"] },
+  { label: "призы", fields: ["prizes"] },
 ];
 
 /** Значение для сравнения «до/после»; даты - с точностью до минуты (форма редактора секунд не хранит) */
@@ -456,6 +464,13 @@ export async function updateEvent(id: string, input: UpdateEventInput, userId: s
   const pollBefore = pollKey(event.poll);
   assignFields(event, input);
   checkDates(event);
+  // Призов не меньше, чем занятых мест: убрать приз за 3 место, когда призёр за него уже есть, нельзя
+  if (input.prizes) {
+    const taken = await maxWinnerPlace(event.id);
+    if (event.prizes.length < taken) {
+      throw new HttpError(400, "Проверьте данные формы", { prizes: `Уже есть призёры за ${taken} место - сначала уберите их в итогах` });
+    }
+  }
   if (pollKey(event.poll) !== pollBefore && (await hasVotes(event.id))) {
     throw new HttpError(400, "Проверьте данные формы", { poll: "Уже есть голоса - вопрос, варианты и режимы не меняются" });
   }

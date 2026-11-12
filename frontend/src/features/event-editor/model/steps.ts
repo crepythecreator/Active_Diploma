@@ -32,7 +32,7 @@ export const EVENT_EDITOR_STEPS = [
     description: "Места, запись, условия",
     heading: "Кого ждём",
     lead: "Условия помогут студентам подготовиться.",
-    fields: ["capacity", "registrationDeadline", "price", "points", "requirements"],
+    fields: ["capacity", "registrationDeadline", "price", "points", "requirements", "prizes"],
   },
   {
     key: "design",

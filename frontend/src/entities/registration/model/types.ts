@@ -14,6 +14,8 @@ export interface ParticipationItem {
   status: RegistrationStatus;
   /** Начисленные баллы (для ATTENDED) */
   points: number;
+  /** Призовое место; null - без места */
+  award?: { place: number; prize: string } | null;
 }
 
 /** Участник мероприятия в списке организатора (GET /events/:id/registrations) */
@@ -45,4 +47,6 @@ export interface RegistrationDto {
     location: string | null;
     points: number;
   };
+  /** Призовое место на этом мероприятии; null - без места */
+  award: { place: number; prize: string } | null;
 }

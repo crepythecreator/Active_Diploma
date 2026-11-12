@@ -71,6 +71,7 @@ const programItem = z
   .refine((item) => item.end > item.start, { message: "Конец позже начала", path: ["end"] });
 
 export const POLL_OPTIONS_MAX = 10;
+export const PRIZE_MAX = 200;
 
 /**
  * Голосование. Черновик сохраняется по шагам: вопрос и варианты могут быть пустыми, полноту проверяет публикация.
@@ -117,6 +118,10 @@ const eventFields = {
   price: z.number().int("Целое число").min(0, "Не меньше 0").max(100000, "Не больше 100 000 ₽"),
   // Только у голосования (у мероприятия - игнорируется)
   poll: pollSettings,
+  // Призы за места: [0] - за 1 место, дальше 2 и 3 - по желанию; [] - без призов
+  prizes: z
+    .array(z.string().trim().min(1, "Опишите приз").max(PRIZE_MAX, `Приз - до ${PRIZE_MAX} символов`))
+    .max(3, "Призовых мест - не больше трёх"),
 };
 
 /** POST /events - новый черновик: нужны только название и категория; type - только при создании */
@@ -136,9 +141,26 @@ export const voteSchema = z.strictObject({
     .max(POLL_OPTIONS_MAX),
 });
 
+/** PUT /events/:id/prizes - призы отдельно от остальных полей (можно и у завершённого) */
+export const prizesSchema = z.strictObject({ prizes: eventFields.prizes });
+
+/** PUT /events/:id/winners - призёры целиком: кто и какое место (на место - один или несколько) */
+export const winnersSchema = z.strictObject({
+  winners: z
+    .array(
+      z.strictObject({
+        userId: z.uuid({ error: "Неверный идентификатор студента" }),
+        place: z.number().int().min(1, "Место - от 1 до 3").max(3, "Место - от 1 до 3"),
+      }),
+    )
+    .max(300, "Слишком много призёров"),
+});
+
 export type EventsQuery = z.infer<typeof eventsQuerySchema>;
 export type MyEventsQuery = z.infer<typeof myEventsQuerySchema>;
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
 export type PollSettingsInput = z.infer<typeof pollSettings>;
 export type VoteInput = z.infer<typeof voteSchema>;
+export type WinnersInput = z.infer<typeof winnersSchema>;
+export type PrizesInput = z.infer<typeof prizesSchema>;

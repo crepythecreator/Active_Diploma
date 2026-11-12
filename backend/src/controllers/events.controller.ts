@@ -4,6 +4,7 @@ import { parseOrThrow } from "../middleware/validate";
 import { env } from "../config/env";
 import * as eventsService from "../services/events.service";
 import * as pollsService from "../services/polls.service";
+import * as winnersService from "../services/winners.service";
 import * as reportsService from "../services/reports.service";
 import { eventsQuerySchema, myEventsQuerySchema, parseEventId } from "../validators/events.schema";
 
@@ -73,6 +74,16 @@ export async function vote(req: Request, res: Response) {
 /** GET /events/:id/poll-results - ORGANIZER, своё голосование: итоги */
 export async function pollResults(req: Request, res: Response) {
   res.json(await pollsService.pollResults(parseEventId(req.params.id), currentUser(req).id, env.APP_TIMEZONE));
+}
+
+/** PUT /events/:id/winners - ORGANIZER, своё: призёры целиком */
+export async function setWinners(req: Request, res: Response) {
+  res.json(await winnersService.setWinners(parseEventId(req.params.id), req.body, currentUser(req).id));
+}
+
+/** PUT /events/:id/prizes - ORGANIZER, своё опубликованное или завершённое: призы */
+export async function setPrizes(req: Request, res: Response) {
+  res.json(await winnersService.setPrizes(parseEventId(req.params.id), req.body, currentUser(req).id));
 }
 
 /** GET /events/:id/report - ORGANIZER, своё завершённое: отчёт .xlsx */

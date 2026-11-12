@@ -21,6 +21,8 @@ export interface MyRegistrationDto {
     location: string | null;
     points: number;
   };
+  /** Призовое место на этом мероприятии; null - без места */
+  award: { place: number; prize: string } | null;
 }
 
 /**
@@ -40,6 +42,14 @@ export async function listMine(userId: string): Promise<MyRegistrationDto[]> {
     order: { event: { startsAt: "DESC" } },
   });
 
+  // Места - одним запросом на все мероприятия студента (призы - из Event.prizes)
+  const awards = (await AppDataSource.query(
+    `SELECT w."eventId", w.place, e.prizes->>(w.place - 1) AS prize
+     FROM event_winners w JOIN events e ON e.id = w."eventId" WHERE w."userId" = $1`,
+    [userId],
+  )) as { eventId: string; place: number; prize: string | null }[];
+  const awardOf = new Map(awards.map((a) => [a.eventId, { place: a.place, prize: a.prize ?? "" }]));
+
   return rows.map((r) => ({
     id: r.id,
     status: r.status,
@@ -54,6 +64,7 @@ export async function listMine(userId: string): Promise<MyRegistrationDto[]> {
       location: r.event.location,
       points: r.event.points,
     },
+    award: awardOf.get(r.event.id) ?? null,
   }));
 }
 
@@ -221,6 +232,12 @@ async function applyAttendance(
   const entering = status === RegistrationStatus.ATTENDED ? changed : [];
 
   if (leaving.length > 0) {
+    // Не пришёл - не призёр: снятая отметка посещения убирает и место
+    await manager.query(
+      `DELETE FROM event_winners w USING event_registrations r
+       WHERE r.id = ANY($1) AND w."eventId" = r."eventId" AND w."userId" = r."userId"`,
+      [leaving.map((r) => r.id)],
+    );
     // Сначала баллы (по ещё не обнулённому pointsAwarded), потом сама запись; не ниже 0 - на случай ручной правки
     await manager.query(
       `UPDATE student_profiles sp SET points = GREATEST(0, sp.points - r."pointsAwarded")

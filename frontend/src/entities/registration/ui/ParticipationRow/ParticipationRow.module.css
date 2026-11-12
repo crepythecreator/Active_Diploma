@@ -113,3 +113,46 @@
     color: var(--color-text-muted, #71756f);
   }
 }
+
+/* Призовое место: «🏆 1 место · приз»; цвет кубка - по месту (золото, серебро, бронза) */
+.award {
+  display: inline-flex;
+  width: fit-content;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fbf3dc;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  color: #6b4e00;
+}
+
+.award svg {
+  color: #c99400;
+}
+
+.place2 {
+  background: #eef0f3;
+  color: #3c4250;
+}
+
+.place2 svg {
+  color: #8a93a3;
+}
+
+.place3 {
+  background: #f8ece3;
+  color: #6b3a17;
+}
+
+.place3 svg {
+  color: #b8692c;
+}
+
+.prize {
+  font-weight: 400;
+}

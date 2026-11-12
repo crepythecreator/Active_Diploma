@@ -1,5 +1,14 @@
 import type { ReactNode } from "react";
-import { EVENT_FORMAT_LABEL, EVENT_KIND_LABEL, EventProgram, EventTicketCover, formatPollWindow, POLL_LABEL, type EventDto } from "@/entities/event";
+import {
+  EVENT_FORMAT_LABEL,
+  EVENT_KIND_LABEL,
+  EventProgram,
+  EventTicketCover,
+  formatPollWindow,
+  POLL_LABEL,
+  PrizePlaces,
+  type EventDto,
+} from "@/entities/event";
 import { formatDayMonthTime, formatDuration, formatFullDate, formatTimeRange } from "@/shared/lib";
 import { Tag } from "@/shared/ui";
 import styles from "./EventArticle.module.css";
@@ -110,6 +119,15 @@ export function EventArticle({ event, program, programActions, showEmptyProgram 
             {hasProgram ? (program ?? <EventProgram items={event.program ?? []} />) : (
               <p className={styles.text}>Программы пока нет.</p>
             )}
+          </section>
+        )}
+
+        {event.prizes.length > 0 && (
+          <section className={styles.section}>
+            <h2 className={styles.heading}>
+              {event.places?.some((p) => p.winners.length > 0) ? "Призёры" : "Призы"}
+            </h2>
+            <PrizePlaces prizes={event.prizes} places={event.places} />
           </section>
         )}
 

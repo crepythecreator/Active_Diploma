@@ -5,6 +5,7 @@ import { stepsFor, type EventEditorStepKey } from "./steps";
 export type EventFormErrors = Partial<Record<string, string>>;
 
 export const TITLE_MAX = 80;
+export const PRIZE_MAX = 200;
 export const PROGRAM_TITLE_MAX = 60;
 const DESCRIPTION_MIN = 20;
 
@@ -93,6 +94,10 @@ function participation(form: EventForm): EventFormErrors {
   if (form.paid && !isWhole(form.price, 1, 100000)) errors.price = "Укажите стоимость в рублях";
   if (form.points.trim() && !isWhole(form.points, 0, 1000)) errors.points = "Целое число от 0 до 1000";
   if (!form.requirements.trim()) errors.requirements = "Опишите условия участия";
+  form.prizes.forEach((prize, i) => {
+    if (!prize.trim()) errors[`prizes.${i}`] = "Опишите приз или уберите это место";
+    else if (prize.trim().length > PRIZE_MAX) errors[`prizes.${i}`] = `До ${PRIZE_MAX} символов`;
+  });
   return errors;
 }
 

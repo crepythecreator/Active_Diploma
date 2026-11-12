@@ -1,5 +1,5 @@
 import { formatDayMonth, plural } from "@/shared/lib";
-import { StatusLabel, type StatusKind } from "@/shared/ui";
+import { StatusLabel, TrophyIcon, type StatusKind } from "@/shared/ui";
 import type { ParticipationItem, RegistrationStatus } from "../../model/types";
 import styles from "./ParticipationRow.module.css";
 
@@ -34,6 +34,13 @@ export function ParticipationRow({ item }: ParticipationRowProps) {
         <div className={styles.main}>
           <div className={styles.title}>{item.title}</div>
           {meta && <div className={styles.meta}>{meta}</div>}
+          {item.award && (
+            <div className={[styles.award, styles[`place${item.award.place}`]].join(" ")}>
+              <TrophyIcon width={14} height={14} aria-hidden="true" />
+              {item.award.place} место
+              {item.award.prize && <span className={styles.prize}> · {item.award.prize}</span>}
+            </div>
+          )}
         </div>
 
         <StatusLabel className={styles.status} status={STATUS[item.status]} />

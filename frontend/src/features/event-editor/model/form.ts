@@ -55,6 +55,8 @@ export interface EventForm {
   /** Пусто - 0 баллов */
   points: string;
   requirements: string;
+  /** Призы за места: [0] - за 1 место; [] - без призов */
+  prizes: string[];
   // 5. Оформление
   coverUrl: string;
   tagline: string;
@@ -87,6 +89,7 @@ export const emptyEventForm = (type: EventType = "EVENT"): EventForm => ({
   price: "",
   points: "",
   requirements: "",
+  prizes: [],
   coverUrl: "",
   tagline: "",
   pollQuestion: "",
@@ -159,6 +162,7 @@ export function formFromEvent(event: OrganizerEventDto): EventForm {
     price: event.price > 0 ? String(event.price) : "",
     points: event.points > 0 ? String(event.points) : "",
     requirements: event.requirements ?? "",
+    prizes: event.prizes ?? [],
     coverUrl: event.coverUrl ?? "",
     tagline: event.tagline ?? "",
   };
@@ -206,6 +210,7 @@ export function toEventInput(form: EventForm): EventInput {
     price: form.paid ? (numberOrNull(form.price) ?? 0) : 0,
     points: numberOrNull(form.points) ?? 0,
     requirements: textOrNull(form.requirements),
+    prizes: form.prizes.map((p) => p.trim()),
     coverUrl: textOrNull(form.coverUrl),
     tagline: textOrNull(form.tagline),
     ...(form.type === "POLL" && { poll: pollInput(form) }),

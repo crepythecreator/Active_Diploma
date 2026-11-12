@@ -7,6 +7,7 @@ import { OrganizerProfile } from "../models/OrganizerProfile";
 import { Event } from "../models/Event";
 import { EventRegistration } from "../models/EventRegistration";
 import { EventStudentOrganizer } from "../models/EventStudentOrganizer";
+import { EventWinner } from "../models/EventWinner";
 import { Category } from "../models/Category";
 import { Notification } from "../models/Notification";
 import { PollVote } from "../models/PollVote";
@@ -21,6 +22,7 @@ export const AppDataSource = new DataSource({
     Event,
     EventRegistration,
     EventStudentOrganizer,
+    EventWinner,
     Category,
     Notification,
     PollVote,

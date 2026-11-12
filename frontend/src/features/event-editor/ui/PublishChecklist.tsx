@@ -35,6 +35,7 @@ function summaryOf(step: number, form: EventForm, categoryName?: string): string
         `запись до ${form.registrationDeadline ? formatDayMonthLong(form.registrationDeadline) : "начала"}`,
         formatPrice(form.paid ? Number(form.price) : 0).toLowerCase(),
         points > 0 && `+${points} ${plural(points, ["балл", "балла", "баллов"])}`,
+        form.prizes.length > 0 && (form.prizes.length === 1 ? "приз за 1 место" : `призы за 1-${form.prizes.length} место`),
       ]
         .filter(Boolean)
         .join(" · ");

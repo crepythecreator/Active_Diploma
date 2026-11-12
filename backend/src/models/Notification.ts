@@ -18,6 +18,7 @@ export enum NotificationType {
   EVENT_COMPLETED = "EVENT_COMPLETED",
   ROLE_CHANGED = "ROLE_CHANGED", // админ выдал/снял права
   ORGANIZER_MESSAGE = "ORGANIZER_MESSAGE", // сообщение организатора всем участникам мероприятия
+  PRIZE_AWARDED = "PRIZE_AWARDED", // студенту: организатор отметил его призёром (место и приз)
 }
 
 // Уведомления только внутри сайта (email/push - не нужны на этом этапе)

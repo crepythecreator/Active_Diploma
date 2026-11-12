@@ -1,0 +1,92 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-body, system-ui, sans-serif);
+}
+
+.item {
+  --medal: #e5b53a;
+  --medal-ink: #5c4300;
+  --medal-soft: #fdf7e6;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--medal-soft);
+}
+
+.place2 {
+  --medal: #b9c0cc;
+  --medal-ink: #333a46;
+  --medal-soft: #f3f4f7;
+}
+
+.place3 {
+  --medal: #d49364;
+  --medal-ink: #5a2f12;
+  --medal-soft: #faf1ea;
+}
+
+.medal {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--medal);
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 12%);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--medal-ink);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.label {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--medal-ink);
+}
+
+.prize {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
+  color: var(--color-text, #20231f);
+  overflow-wrap: anywhere;
+}
+
+.winners {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.winners li {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.group {
+  color: var(--color-text-muted, #71756f);
+}

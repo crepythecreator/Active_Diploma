@@ -72,7 +72,8 @@ frontend/                   React + Vite + Feature-Sliced Design
                             event-register, event-cancel-registration, event-mark-attendance,
                             event-notify-participants, profile-edit, password-change, notification-settings,
                             user-roles-manage, event-student-organizers (команда мероприятия), event-report (скачать отчёт),
-                            profile-avatar (фото профиля), poll-vote (голос и переголосование - PollVoteCard)
+                            profile-avatar (фото профиля), poll-vote (голос и переголосование - PollVoteCard),
+                            event-winners (призёры и призы в итогах - WinnersCard)
     entities/               user (+ adminUsersApi), event, category, registration, notification, session, achievement,
                             stats (статистика админа, периоды)
     shared/                 api (клиент), config, lib, ui, assets (картинки для историй Storybook)
@@ -82,7 +83,7 @@ backend/                    Express, MVC
     app.ts, server.ts       приложение и запуск
     config/                 env, data-source.ts (TypeORM)
     models/                 User, StudentProfile, OrganizerProfile, Event, EventRegistration,
-                            EventStudentOrganizer, PollVote, Category, Notification - «M»
+                            EventStudentOrganizer, EventWinner, PollVote, Category, Notification - «M»
     controllers/            auth, profile, events, registrations, categories, notifications,
                             stats, uploads, admin - «C», только HTTP (req/res)
     services/               бизнес-логика и работа с БД (+ scheduler.service.ts)
@@ -245,10 +246,14 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 - `PollVote` (event, user, optionId) - строка на выбранный вариант, уникальна тройка; переголосовать - заменить свои
   строки целиком (одна транзакция, `pg_advisory_xact_lock` на пару «голосование + студент»). Пользователь хранится и
   у анонимного (один голос на студента), но организатору анонимного не показывается.
+- Призы: `Event.prizes` (jsonb `string[]`: [0] - приз за 1 место, 2 и 3 - по желанию; [] - без призов) и `EventWinner`
+  (event, user, place 1-3; уникальна пара event × user - у студента одно место; на место - один или несколько, команда).
+  Призёры - только из пришедших (ATTENDED); снятая отметка посещения удаляет и место (`applyAttendance`).
+  Баллов за место нет. Призов не может стать меньше, чем занято мест (400 `errors.prizes`).
 - `EventStudentOrganizer` Event × User, уникальная пара - организаторы-студенты (команда мероприятия), добавляет
   организатор; попадают в отчёт.
 - `Notification` (user, type, title, body, event?/eventId, isRead); type: REGISTRATION_CONFIRMED, ATTENDANCE_MARKED,
-  EVENT_UPDATED, EVENT_CANCELED, EVENT_COMPLETED, ROLE_CHANGED, ORGANIZER_MESSAGE
+  EVENT_UPDATED, EVENT_CANCELED, EVENT_COMPLETED, ROLE_CHANGED, ORGANIZER_MESSAGE, PRIZE_AWARDED
 
 Посещённые = регистрации ATTENDED; будущие записи = REGISTERED на мероприятия с датой в будущем.
 Отметку посещения ставит организатор на странице события; снятие отметки возвращает баллы (исправление ошибки).
@@ -352,7 +357,8 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
   один лист, строка заголовков и одна строка: Мероприятие, Дата (`07.11.2026`, по `APP_TIMEZONE`), Организатор
   (подразделение), Ответственный (ФИО организатора), Участники-студенты (кто пришёл - ATTENDED) и Организаторы-студенты
   (нумерованные списки «Фамилия Имя, группа» в ячейке), Достижения (пусто - заполняют вручную). На фронте -
-  `DownloadReportButton` (features/event-report) в шапке завершённого события; файл - через `http` с `responseType: "blob"`
+  Достижения - призёры по местам: «1 место (приз: …): Иванов Иван, ИВТ-21; Петров Пётр, ИВТ-22», место без призёров -
+  «не присуждено», без призов - пусто. `DownloadReportButton` (features/event-report) в шапке завершённого события; файл - через `http` с `responseType: "blob"`
   (`fetchEventReport` в entities/event), мимо RTK Query.
 - Голосование: в ответах `GET /events`, `/events/:id`, `/events/mine` у POLL - `poll` (`PollDto`: вопрос, варианты
   с `votes`, режимы, `votersCount`, `myOptionIds`, `resultsVisible`). `votes` - null, пока результаты не видны: видны
@@ -373,6 +379,16 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
   сколько осталось), крупный `PollVoteCard size="lg"` и справа (на узком - ниже) сроки с полосой времени, «Как устроено»
   и организатор. У организатора - то же, с `ManageCard` над сведениями; у завершённого - вкладка «Итоги»
   (`PollResults` из widgets/event-stats). Полосы результатов - `PollBars` (entities/event).
+- Призы и призёры: `prizes` - в каждом мероприятии (поле PATCH/PUT pending, шаг «Участие» редактора: «Есть призовые
+  места», 1 место, «Приз за 2/3 место»; в уведомлении об изменениях - «призы»), `places` (`{ place, prize, winners }[]`) -
+  в `GET /events/:id`, если призы есть (всем). `PUT /events/:id/winners` `{ winners: { userId, place }[] }` - ORGANIZER,
+  своё, после начала: призёры целиком (только ATTENDED, место с призом, у студента одно); новым и сменившим место -
+  уведомление `PRIZE_AWARDED` (раздел «Записи и посещения»). `PUT /events/:id/prizes` `{ prizes }` - призы отдельно, и
+  у завершённого (не черновик). `GET /registrations/mine` - у записи `award: { place, prize } | null`.
+  Фронт: `PrizePlaces` (entities/event: медали золото/серебро/бронза, приз, призёры) - на странице и в модалке события
+  («Призы», после назначения - «Призёры»); `WinnersCard` (features/event-winners) - в «Итогах» сразу под цифрами:
+  по месту выбор из пришедших, убрать крестиком, «Изменить призы» (и задать, если их не было); в истории участия
+  (`ParticipationRow`) - плашка «1 место · приз».
 - `GET /categories` - справочник направлений по алфавиту
 - `GET /about` - всем вошедшим: итоги за всё время (проведено мероприятий, посещений, студентов, баллов, организаторов)
   и уровни активиста из `config/levels.ts`. Страница «О сервисе» (`/about`, меню у аватара): обложка с демо-пропуском
@@ -499,7 +515,7 @@ Backend работает: миграции `Init`, `EventDrafts`, auth, проф
 запись и отмена, `GET /registrations/mine`, `GET /categories`, мероприятия организатора (mine, создание, правка,
 публикация, удаление черновика), загрузка обложек, участники, отметка посещения с баллами, закрытие/открытие записи. Миграции: `Init`, `EventDrafts`, `EventRegistrationTerms`, `OrganizerMessage`, `EventPendingChanges`, `NotificationSettings`,
 `RegistrationMissed`, `EventStudentOrganizers`, `UserAvatar`, `UserAvatarOriginal`, `DbIndexesAndAwardedPoints`, `AdminSearchIndexes`,
-`Polls`, `PersonalDataConsent`.
+`Polls`, `PersonalDataConsent`, `EventPrizes`.
 уведомления (свои, прочтение, сообщение организатора участникам, об изменениях события), черновик правок опубликованного.
 автозавершение (планировщик), массовая отметка посещения.
 админка (пользователи и права, статистика).

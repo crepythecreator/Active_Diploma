@@ -23,7 +23,12 @@ export {
   useUploadCoverMutation,
   useVoteMutation,
   useGetPollResultsQuery,
+  useSetWinnersMutation,
+  useSetPrizesMutation,
 } from "./api/eventApi";
+export { PrizePlaces } from "./ui/PrizePlaces";
+export type { PrizePlacesProps } from "./ui/PrizePlaces";
+export { placeLabel } from "./model/prizes";
 export { PollBars } from "./ui/PollBars";
 export type { PollBarsProps } from "./ui/PollBars";
 export { getPollPhase, formatPollWindow, formatPollTimeLeft, pollElapsed, POLL_LABEL, votePercent } from "./model/poll";
@@ -44,6 +49,8 @@ export type {
   PollOption,
   PollResultsDto,
   PollSettings,
+  PrizePlace,
+  PrizeWinner,
 } from "./model/types";
 export { attendanceOpensAt, EVENT_FORMAT_LABEL, EVENT_KIND_LABEL, formatPrice, formatSeatsLeft, registrationClosesAt, getParticipation, PARTICIPATION_LABEL } from "./model/participation";
 export type { Participation } from "./model/participation";
