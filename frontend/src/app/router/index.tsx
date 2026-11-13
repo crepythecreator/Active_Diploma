@@ -5,6 +5,7 @@ import { RootLayout } from "../layouts/RootLayout";
 import { SessionRoot } from "../layouts/SessionRoot";
 import { EventDetailsRoute, EventsSection } from "./EventsRoutes";
 import { GuestRoute } from "./GuestRoute";
+import { enablePageTransitions } from "./pageTransitions";
 import { ProtectedRoute } from "./ProtectedRoute";
 import { RoleRoute } from "./RoleRoute";
 
@@ -129,3 +130,5 @@ export const router = createBrowserRouter([
     ],
   },
 ]);
+
+enablePageTransitions(router);

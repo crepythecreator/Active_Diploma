@@ -170,6 +170,11 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
   Это только интерфейс: права всё равно проверяет сервер (middleware `roles`).
 - `getRedirectFrom(state)` принимает только внутренние пути (не `//evil.example`). Явный выход ведёт на `/login` без `from`.
 - `SessionRoot` (корень роутера) вызывает `useMeQuery`; `RootLayout` связывает шапку со store: уведомления с опросом, logout.
+- Смена страниц - плавная (View Transitions): `enablePageTransitions` (app/router/pageTransitions.ts) ставит
+  `viewTransition` всем переходам на другой путь, кроме replace, открытия модалкой и смены только ?параметров;
+  анимация - `::view-transition-*` в globals.css, шапка (`view-transition-name: site-header`) стоит на месте.
+  Прокрутка - `ScrollRestoration` в `SessionRoot` по пути (новая страница сверху, «назад» - на прежнее место;
+  событие модалкой - ключ доски).
 - API-клиент ходит на относительный `/api` (dev - прокси Vite, прод - nginx), CORS не нужен.
 
 ### Состояние (frontend)

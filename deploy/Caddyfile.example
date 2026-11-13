@@ -1,0 +1,22 @@
+# Caddy перед frontend: HTTPS (Let's Encrypt) и страница «Технические работы».
+# Пока есть файл maintenance/on (или frontend не отвечает) - отдаётся maintenance/maintenance.html с кодом 503.
+# В docker-compose.yml у caddy: тома ./Caddyfile:/etc/caddy/Caddyfile и ./maintenance:/srv:ro, порты 80 и 443.
+example.ru {
+    root * /srv
+
+    @maintenance file /on
+    handle @maintenance {
+        error 503
+    }
+
+    handle_errors {
+        rewrite * /maintenance.html
+        header Retry-After 30
+        header Cache-Control "no-store"
+        file_server
+    }
+
+    handle {
+        reverse_proxy frontend:80
+    }
+}
