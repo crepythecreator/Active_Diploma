@@ -11,6 +11,7 @@ import { Header, type HeaderTab } from "@/widgets/header";
 import { eventPath, ROUTES } from "@/shared/config";
 import { useAppSelector } from "@/shared/lib";
 import styles from "./RootLayout.module.css";
+import { usePageFadeIn } from "./usePageFadeIn";
 
 const ROLE_LABEL = { STUDENT: "Студент", ORGANIZER: "Организатор", ADMIN: "Администратор" } as const;
 
@@ -33,6 +34,7 @@ function navTabs(roles: Role[]): HeaderTab[] {
  */
 export function RootLayout() {
   const navigate = useNavigate();
+  const mainRef = usePageFadeIn<HTMLElement>();
 
   const user = useAppSelector(selectSessionUser);
   const authenticated = useAppSelector(selectSessionStatus) === "authenticated";
@@ -76,7 +78,7 @@ export function RootLayout() {
           onReadAll: () => markAllRead(),
         }}
       />
-      <main className={styles.main}>
+      <main ref={mainRef} className={styles.main}>
         <Outlet />
       </main>
       <Footer />
