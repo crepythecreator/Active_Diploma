@@ -9,3 +9,5 @@ storybook-static
 
 # Загруженные обложки (UPLOAD_DIR)
 backend/uploads
+
+*.tsbuildinfo
