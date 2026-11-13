@@ -48,6 +48,7 @@
 ## Структура
 ```
 frontend/                   React + Vite + Feature-Sliced Design
+  public/                   иконки сайта: favicon.svg/.ico, apple-touch-icon.png, icon-192/512.png, site.webmanifest («/А» на синем)
   index.html, vite.config.ts (dev-прокси /api → :4000, меняется через VITE_DEV_API_TARGET в .env.local), Dockerfile, nginx.conf
   src/
     main.tsx                точка входа
