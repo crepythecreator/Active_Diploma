@@ -198,7 +198,7 @@
 /* ---------- Телефон ---------- */
 @media (max-width: 640px) {
   .actions {
-    gap: 12px;
+    gap: 8px;
   }
 
   .separator,
