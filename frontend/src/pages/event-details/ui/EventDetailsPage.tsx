@@ -47,5 +47,12 @@ export function EventDetailsPage() {
 
   const own = Boolean(user?.roles.includes("ORGANIZER") && event.canEdit);
   if (event.canReview) return <ReviewEventView event={event} />;
-  return own && searchParams.get("view") !== "student" ? <OrganizerEventView event={event} /> : <StudentEventView event={event} />;
+  return own && searchParams.get("view") !== "student" ? (
+    <OrganizerEventView event={event} />
+  ) : (
+    <StudentEventView
+      event={event}
+      canGenerateReport={event.status === "COMPLETED" && Boolean(user?.roles.includes("ADMIN"))}
+    />
+  );
 }

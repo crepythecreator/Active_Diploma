@@ -17,6 +17,7 @@ import {
   winnersSchema,
   prizesSchema,
   eventReviewDecisionSchema,
+  eventReportSchema,
 } from "../validators/events.schema";
 import { notifyParticipantsSchema } from "../validators/notifications.schema";
 import { addStudentOrganizerSchema } from "../validators/students.schema";
@@ -50,7 +51,8 @@ export const eventsRoutes = Router()
   .get("/:id/editors", requireRole(Role.ORGANIZER), organizers.listEventEditors)
   .post("/:id/editors", requireRole(Role.ORGANIZER), validate(addEventEditorSchema), organizers.addEventEditor)
   .delete("/:id/editors/:userId", requireRole(Role.ORGANIZER), organizers.removeEventEditor)
-  .get("/:id/report", requireRole(Role.ORGANIZER), events.downloadReport)
+  .get("/:id/report", requireRole(Role.ORGANIZER, Role.ADMIN), events.downloadReport)
+  .post("/:id/report", requireRole(Role.ORGANIZER, Role.ADMIN), validate(eventReportSchema), events.downloadReport)
   .put("/:id/prizes", requireRole(Role.ORGANIZER), validate(prizesSchema), events.setPrizes)
   .put("/:id/winners", requireRole(Role.ORGANIZER), validate(winnersSchema), events.setWinners)
   .get("/:id/poll-results", requireRole(Role.ORGANIZER), events.pollResults)

@@ -36,7 +36,8 @@ export { PollBars } from "./ui/PollBars";
 export type { PollBarsProps } from "./ui/PollBars";
 export { getPollPhase, formatPollWindow, formatPollTimeLeft, pollElapsed, POLL_LABEL, votePercent } from "./model/poll";
 export type { PollPhase } from "./model/poll";
-export { fetchEventReport } from "./api/eventReport";
+export { DEFAULT_EVENT_REPORT_FIELDS, eventReportFieldGroups, fetchEventReport } from "./api/eventReport";
+export type { EventReportField, EventReportFieldGroup } from "./api/eventReport";
 export type {
   EventDto,
   EventInput,

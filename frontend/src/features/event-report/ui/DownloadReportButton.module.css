@@ -4,9 +4,135 @@
   gap: 8px;
 }
 
-.error {
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 24px;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  color: var(--color-primary, #2854e8);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 14px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0;
+  font-size: 26px;
+  line-height: 32px;
+}
+
+.lead,
+.count {
   margin: 0;
   font-size: 13px;
   line-height: 18px;
-  color: var(--color-danger, #c2412d);
+  color: var(--color-text-muted, #71756f);
+}
+
+.lead {
+  margin-top: 6px;
+}
+
+.close {
+  display: grid;
+  flex: 0 0 40px;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-surface-muted, #eeeee9);
+  color: var(--color-text, #20231f);
+  cursor: pointer;
+}
+
+.selectionActions {
+  display: flex;
+  gap: 20px;
+}
+
+.selectionActions button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary, #2854e8);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.group {
+  min-width: 0;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--color-border, #dedfd8);
+  border-radius: 12px;
+}
+
+.group legend {
+  padding: 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-border, #dedfd8);
+}
+
+.footerActions {
+  display: flex;
+  gap: 12px;
+}
+
+@media (max-width: 640px) {
+  .dialog {
+    gap: 18px;
+    padding: 12px 20px 24px;
+  }
+
+  .groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .footerActions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
 }

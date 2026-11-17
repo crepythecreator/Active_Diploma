@@ -168,9 +168,40 @@ export const eventReviewDecisionSchema = z
     }
   });
 
+export const EVENT_REPORT_FIELDS = [
+  "title",
+  "category",
+  "dates",
+  "format",
+  "location",
+  "organizer",
+  "responsible",
+  "points",
+  "price",
+  "attendeeCount",
+  "participants",
+  "studentOrganizers",
+  "achievements",
+  "question",
+  "voterCount",
+  "results",
+  "votes",
+] as const;
+
+/** POST /events/:id/report — выбранные организатором или администратором колонки XLSX. */
+export const eventReportSchema = z.strictObject({
+  fields: z
+    .array(z.enum(EVENT_REPORT_FIELDS))
+    .min(1, "Выберите хотя бы одно поле")
+    .max(EVENT_REPORT_FIELDS.length)
+    .refine((fields) => new Set(fields).size === fields.length, "Поля отчёта не должны повторяться"),
+});
+
 export type EventsQuery = z.infer<typeof eventsQuerySchema>;
 export type MyEventsQuery = z.infer<typeof myEventsQuerySchema>;
 export type EventReviewDecisionInput = z.infer<typeof eventReviewDecisionSchema>;
+export type EventReportInput = z.infer<typeof eventReportSchema>;
+export type EventReportField = EventReportInput["fields"][number];
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
 export type PollSettingsInput = z.infer<typeof pollSettings>;

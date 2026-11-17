@@ -6,7 +6,7 @@ import * as eventsService from "../services/events.service";
 import * as pollsService from "../services/polls.service";
 import * as winnersService from "../services/winners.service";
 import * as reportsService from "../services/reports.service";
-import { eventsQuerySchema, myEventsQuerySchema, parseEventId } from "../validators/events.schema";
+import { eventsQuerySchema, myEventsQuerySchema, parseEventId, type EventReportField } from "../validators/events.schema";
 
 /** GET /events - доска */
 export async function listEvents(req: Request, res: Response) {
@@ -101,9 +101,15 @@ export async function setPrizes(req: Request, res: Response) {
   res.json(await winnersService.setPrizes(parseEventId(req.params.id), req.body, currentUser(req).id));
 }
 
-/** GET /events/:id/report - ORGANIZER, своё завершённое: отчёт .xlsx */
+/** GET/POST /events/:id/report — готовый или настроенный отчёт .xlsx для организатора/администратора. */
 export async function downloadReport(req: Request, res: Response) {
-  const report = await reportsService.eventReport(parseEventId(req.params.id), currentUser(req).id);
+  const actor = currentUser(req);
+  const report = await reportsService.eventReport(
+    parseEventId(req.params.id),
+    actor.id,
+    actor.roles,
+    (req.body as { fields?: EventReportField[] } | undefined)?.fields,
+  );
   res
     .type("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     .attachment(report.fileName)
