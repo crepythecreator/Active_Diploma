@@ -198,7 +198,7 @@
 /* ---------- Телефон ---------- */
 @media (max-width: 640px) {
   .actions {
-    gap: 8px;
+    gap: 12px;
   }
 
   .separator,
@@ -212,8 +212,8 @@
   }
 
   .avatar {
-    width: 40px !important;
-    height: 40px !important;
+    width: 44px !important;
+    height: 44px !important;
     font-size: 14px !important;
   }
 }

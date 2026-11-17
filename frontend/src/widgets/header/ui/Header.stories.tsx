@@ -47,6 +47,20 @@ export const Organizer: Story = {
   },
 };
 
+/** Максимальный набор вкладок: на телефоне строка прокручивается горизонтально без сжатия подписей. */
+export const AllRoles: Story = {
+  args: {
+    user: { firstName: "Александр", lastName: "Смирнов", subtitle: "Студент · Организатор · Администратор", onLogout: () => {} },
+    tabs: [
+      { to: "/events", label: "Мероприятия" },
+      { to: "/registrations", label: "Мои записи" },
+      { to: "/organizer/events", label: "Мои события" },
+      { to: "/admin", label: "Админ" },
+    ],
+    notifications: { notifications: [] },
+  },
+};
+
 /** Пользователь не вошёл - кнопка «Войти» вместо колокольчика и профиля */
 export const Guest: Story = {
   args: { user: undefined, notifications: { notifications: [] } },

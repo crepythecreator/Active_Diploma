@@ -104,12 +104,17 @@
 
 @media (max-width: 640px) {
   .inner {
+    column-gap: 16px;
     grid-template-rows: 64px auto;
   }
 
   /* До четырёх вкладок (студент + организатор + админ) в ширину телефона */
   .nav {
     font-size: 15px;
+    margin-right: calc(-1 * var(--page-gutter, 20px));
+    margin-left: calc(-1 * var(--page-gutter, 20px));
+    padding-right: var(--page-gutter, 20px);
+    padding-left: var(--page-gutter, 20px);
   }
 
   .logo {

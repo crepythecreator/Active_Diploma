@@ -8,6 +8,8 @@ export interface NavTabsProps {
   height?: number | string;
   /** Пункты делят ширину поровну (мобильная шапка) */
   stretch?: boolean;
+  /** Пункты сохраняют удобные отступы и прокручиваются по горизонтали на узком экране. */
+  scrollable?: boolean;
   /** Пунктирная линия снизу; в шапке выключается - там своя граница */
   bordered?: boolean;
   /** На сколько px подчёркивание выступает за текст с каждой стороны */
@@ -26,6 +28,7 @@ export function NavTabs({
   children,
   height,
   stretch = false,
+  scrollable = false,
   bordered = true,
   underlineExtend = 0,
   className,
@@ -56,6 +59,13 @@ export function NavTabs({
     };
 
     measure();
+    if (scrollable) {
+      const active = nav.querySelector<HTMLElement>('[aria-current="page"]');
+      if (active) {
+        const centered = active.offsetLeft + active.offsetWidth / 2 - nav.clientWidth / 2;
+        nav.scrollLeft = Math.max(0, Math.min(centered, nav.scrollWidth - nav.clientWidth));
+      }
+    }
     const frame = requestAnimationFrame(() => setAnimated(true));
     const observer = new ResizeObserver(measure); // шрифт загрузился, изменился размер окна
     observer.observe(nav);
@@ -63,7 +73,7 @@ export function NavTabs({
       cancelAnimationFrame(frame);
       observer.disconnect();
     };
-  }, [pathname, children, stretch, underlineExtend]);
+  }, [pathname, children, stretch, scrollable, underlineExtend]);
 
   const style = {
     ...(height === undefined ? {} : { "--tabs-height": typeof height === "number" ? `${height}px` : height }),
@@ -72,7 +82,7 @@ export function NavTabs({
   return (
     <nav
       ref={ref}
-      className={[styles.tabs, stretch && styles.stretch, !bordered && styles.borderless, className]
+      className={[styles.tabs, stretch && styles.stretch, scrollable && styles.scrollable, !bordered && styles.borderless, className]
         .filter(Boolean)
         .join(" ")}
       style={style}

@@ -41,6 +41,7 @@ export function Header({
   loginHref = "/login",
 }: HeaderProps) {
   const compact = useMediaQuery("(max-width: 1140px)");
+  const phone = useMediaQuery("(max-width: 640px)");
 
   return (
     <header className={styles.header}>
@@ -57,7 +58,8 @@ export function Header({
           className={styles.nav}
           aria-label="Основная навигация"
           height={compact ? 48 : "100%"}
-          stretch={compact}
+          stretch={compact && !phone}
+          scrollable={phone}
           bordered={false}
           underlineExtend={compact ? 12 : 0}
         >
