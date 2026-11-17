@@ -17,6 +17,7 @@ import type {
 } from "../validators/events.schema";
 import { allowedRecipients } from "./notifications.service";
 import { maxWinnerPlace, placesOf, type PlaceDto } from "./winners.service";
+import { assertCanManageEvent, canManageEvent, manageableEventIds } from "./eventAccess.service";
 
 /**
  * Голосование в ответах API. votes - null, пока результаты этому пользователю не видны:
@@ -65,6 +66,10 @@ export interface EventDto {
   updatedAt: Date;
   category: { id: string; name: string };
   organizer: { id: string; firstName: string; lastName: string; department?: string | null; email?: string };
+  /** Текущий пользователь — владелец мероприятия. */
+  isOwner: boolean;
+  /** Текущий пользователь — владелец или добавленный редактор. */
+  canEdit: boolean;
   /** Заняли место: REGISTERED + ATTENDED + MISSED (отменившие не считаются) */
   registeredCount: number;
   /** Запись текущего пользователя; null - не записан */
@@ -154,11 +159,11 @@ async function pollInfo(list: Event[], userId: string) {
 
 type PollInfo = Awaited<ReturnType<typeof pollInfo>>;
 
-function toPollDto(event: Event, info: PollInfo, userId: string): PollDto {
+function toPollDto(event: Event, info: PollInfo, userId: string, canEdit: boolean): PollDto {
   const poll = event.poll ?? emptyPoll();
   const myOptionIds = info.mine.get(event.id) ?? [];
   const resultsVisible =
-    event.organizer.id === userId ||
+    canEdit ||
     event.status === EventStatus.COMPLETED ||
     (!poll.resultsHidden && myOptionIds.length > 0);
   return {
@@ -180,12 +185,13 @@ function toEventDto(
   info: { counts: Map<string, number>; mine: Map<string, RegistrationStatus> },
   withDetails: boolean,
   poll: { info: PollInfo; userId: string },
+  access: { canEdit: boolean },
 ): EventDto {
   const dto: EventDto = {
     id: event.id,
     type: event.type,
     prizes: event.prizes ?? [],
-    ...(event.type === EventType.POLL && { poll: toPollDto(event, poll.info, poll.userId) }),
+    ...(event.type === EventType.POLL && { poll: toPollDto(event, poll.info, poll.userId, access.canEdit) }),
     title: event.title,
     description: event.description,
     location: event.location,
@@ -203,6 +209,8 @@ function toEventDto(
     updatedAt: event.updatedAt,
     category: { id: event.category.id, name: event.category.name },
     organizer: { id: event.organizer.id, firstName: event.organizer.firstName, lastName: event.organizer.lastName },
+    isOwner: event.organizer.id === poll.userId,
+    canEdit: access.canEdit,
     registeredCount: info.counts.get(event.id) ?? 0,
     myRegistrationStatus: info.mine.get(event.id) ?? null,
   };
@@ -244,8 +252,12 @@ export async function listEvents(query: EventsQuery, userId: string): Promise<Ev
   const direction = query.sort === "date_desc" ? "DESC" : "ASC";
   const list = await qb.orderBy("e.startsAt", direction).addOrderBy("e.id", "ASC").limit(LIST_LIMIT).getMany();
 
-  const [info, polls] = await Promise.all([registrationInfo(list.map((e) => e.id), userId), pollInfo(list, userId)]);
-  return list.map((e) => toEventDto(e, info, false, { info: polls, userId }));
+  const [info, polls, manageable] = await Promise.all([
+    registrationInfo(list.map((e) => e.id), userId),
+    pollInfo(list, userId),
+    manageableEventIds(list, userId),
+  ]);
+  return list.map((e) => toEventDto(e, info, false, { info: polls, userId }, { canEdit: manageable.has(e.id) }));
 }
 
 /**
@@ -262,13 +274,15 @@ export async function getEvent(id: string, userId: string): Promise<EventDto> {
     .where("e.id = :id", { id })
     .getOne();
 
-  if (!event || (event.status === EventStatus.DRAFT && event.organizer.id !== userId)) {
+  if (!event) {
     throw new HttpError(404, "Мероприятие не найдено");
   }
+  const editable = await canManageEvent(event, userId);
+  if (event.status === EventStatus.DRAFT && !editable) throw new HttpError(404, "Мероприятие не найдено");
   const [info, polls] = await Promise.all([registrationInfo([event.id], userId), pollInfo([event], userId)]);
-  const base = toEventDto(event, info, true, { info: polls, userId });
+  const base = toEventDto(event, info, true, { info: polls, userId }, { canEdit: editable });
   const dto = base.prizes.length > 0 ? { ...base, places: await placesOf(event) } : base;
-  if (event.organizer.id !== userId) return dto;
+  if (!editable) return dto;
   const canceledCount = await registrations().count({
     where: { event: { id: event.id }, status: RegistrationStatus.CANCELED },
   });
@@ -284,7 +298,10 @@ export async function listMine(query: MyEventsQuery, userId: string): Promise<Ev
     .innerJoinAndSelect("e.category", "c")
     .innerJoin("e.organizer", "o")
     .addSelect(["o.id", "o.firstName", "o.lastName"])
-    .where("o.id = :userId", { userId });
+    .leftJoin("e.editors", "editor")
+    .leftJoin("editor.user", "editorUser")
+    .where("o.id = :userId OR editorUser.id = :userId", { userId })
+    .distinct(true);
   if (query.status) qb.andWhere("e.status = :status", { status: query.status });
 
   const list = await qb
@@ -293,13 +310,17 @@ export async function listMine(query: MyEventsQuery, userId: string): Promise<Ev
     .limit(LIST_LIMIT)
     .getMany();
   const [info, polls] = await Promise.all([registrationInfo(list.map((e) => e.id), userId), pollInfo(list, userId)]);
-  return list.map((e) => ({ ...toEventDto(e, info, false, { info: polls, userId }), attendedCount: info.attended.get(e.id) ?? 0 }));
+  return list.map((e) => ({
+    ...toEventDto(e, info, false, { info: polls, userId }, { canEdit: true }),
+    attendedCount: info.attended.get(e.id) ?? 0,
+  }));
 }
 
-/** Своё мероприятие; чужое - «не найдено», как и несуществующее */
-async function findOwn(id: string, userId: string): Promise<Event> {
+/** Мероприятие, которым пользователь может управлять; чужое скрывается как несуществующее. */
+async function findEditable(id: string, userId: string): Promise<Event> {
   const event = await events().findOne({ where: { id }, relations: { organizer: true, category: true } });
-  if (!event || event.organizer.id !== userId) throw new HttpError(404, "Мероприятие не найдено");
+  await assertCanManageEvent(event, userId);
+  if (!event) throw new HttpError(404, "Мероприятие не найдено");
   return event;
 }
 
@@ -453,7 +474,7 @@ async function notifyAboutChanges(event: Event, changes: string[]): Promise<numb
  * (pendingChanges) очищается, а записавшиеся получают уведомление о важных изменениях. Завершённое не меняется.
  */
 export async function updateEvent(id: string, input: UpdateEventInput, userId: string): Promise<EventDto> {
-  const event = await findOwn(id, userId);
+  const event = await findEditable(id, userId);
   if (event.status === EventStatus.COMPLETED) throw new HttpError(409, "Завершённое мероприятие изменить нельзя");
 
   const startsBefore = event.startsAt?.getTime();
@@ -504,7 +525,7 @@ const hasVotes = (eventId: string) => AppDataSource.getRepository(PollVote).exis
  * Проверяется только формат полей (как в PATCH); полноту проверит «Сохранить изменения» (PATCH).
  */
 export async function savePendingChanges(id: string, input: UpdateEventInput, userId: string): Promise<EventDto> {
-  const event = await findOwn(id, userId);
+  const event = await findEditable(id, userId);
   if (event.status !== EventStatus.ACTIVE) throw new HttpError(409, "Черновик правок - только у опубликованного мероприятия");
   if (input.categoryId) await findCategory(input.categoryId);
   // Даты - строками ISO, как придут обратно в редактор
@@ -515,7 +536,7 @@ export async function savePendingChanges(id: string, input: UpdateEventInput, us
 
 /** Отменить неопубликованные правки - остаётся опубликованная версия */
 export async function discardPendingChanges(id: string, userId: string): Promise<EventDto> {
-  const event = await findOwn(id, userId);
+  const event = await findEditable(id, userId);
   event.pendingChanges = null;
   await events().save(event);
   return getEvent(event.id, userId);
@@ -523,7 +544,7 @@ export async function discardPendingChanges(id: string, userId: string): Promise
 
 /** Черновик → на доску (ACTIVE); не хватает данных - 400 с ошибками по полям */
 export async function publishEvent(id: string, userId: string): Promise<EventDto> {
-  const event = await findOwn(id, userId);
+  const event = await findEditable(id, userId);
   if (event.status !== EventStatus.DRAFT) throw new HttpError(409, "Мероприятие уже опубликовано");
   const problems = publishProblems(event, true);
   if (Object.keys(problems).length > 0) throw new HttpError(400, "Чтобы опубликовать, заполните все шаги", problems);
@@ -534,14 +555,15 @@ export async function publishEvent(id: string, userId: string): Promise<EventDto
 
 /** Удалить можно только черновик: на опубликованное могли записаться */
 export async function deleteEvent(id: string, userId: string): Promise<void> {
-  const event = await findOwn(id, userId);
+  const event = await findEditable(id, userId);
+  if (event.organizer.id !== userId) throw new HttpError(404, "Мероприятие не найдено");
   if (event.status !== EventStatus.DRAFT) throw new HttpError(409, "Удалить можно только черновик");
   await events().remove(event);
 }
 
 /** Закрыть регистрацию досрочно: срок записи - сейчас. Уже записавшиеся остаются */
 export async function closeRegistration(id: string, userId: string): Promise<EventDto> {
-  const event = await findOwn(id, userId);
+  const event = await findEditable(id, userId);
   if (event.type === EventType.POLL) throw new HttpError(409, "У голосования нет записи");
   if (event.status !== EventStatus.ACTIVE || !event.startsAt) throw new HttpError(409, "Мероприятие не опубликовано");
   const now = new Date();
@@ -554,7 +576,7 @@ export async function closeRegistration(id: string, userId: string): Promise<Eve
 
 /** Снова открыть регистрацию - до начала мероприятия */
 export async function reopenRegistration(id: string, userId: string): Promise<EventDto> {
-  const event = await findOwn(id, userId);
+  const event = await findEditable(id, userId);
   if (event.type === EventType.POLL) throw new HttpError(409, "У голосования нет записи");
   if (event.status !== EventStatus.ACTIVE || !event.startsAt) throw new HttpError(409, "Мероприятие не опубликовано");
   if (event.startsAt <= new Date()) throw new HttpError(409, "Мероприятие уже началось - открыть запись нельзя");

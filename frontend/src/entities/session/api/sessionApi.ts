@@ -12,7 +12,7 @@ export const sessionApi = baseApi.injectEndpoints({
       // Новый пользователь - кэш предыдущего не должен остаться
       async onQueryStarted(_, { dispatch, queryFulfilled }) {
         await queryFulfilled;
-        dispatch(baseApi.util.invalidateTags(["Profile", "Registration", "Notification", "Event"]));
+        dispatch(baseApi.util.invalidateTags(["Profile", "Registration", "Notification", "Event", "EventEditor"]));
       },
     }),
     /** Создаёт студента и сразу входит (сервер ставит cookie, как при входе) */
@@ -20,7 +20,7 @@ export const sessionApi = baseApi.injectEndpoints({
       query: (data) => ({ url: "/auth/register", method: "POST", data }),
       async onQueryStarted(_, { dispatch, queryFulfilled }) {
         await queryFulfilled;
-        dispatch(baseApi.util.invalidateTags(["Profile", "Registration", "Notification", "Event"]));
+        dispatch(baseApi.util.invalidateTags(["Profile", "Registration", "Notification", "Event", "EventEditor"]));
       },
     }),
     logout: build.mutation<void, void>({

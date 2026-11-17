@@ -115,6 +115,10 @@ export interface EventDto {
   category: { id: string; name: string };
   /** department - подразделение организатора (показывается вместо имени), email - для связи */
   organizer: { id: string; firstName: string; lastName: string; department?: string | null; email?: string };
+  /** Текущий пользователь создал мероприятие и может управлять списком редакторов. */
+  isOwner: boolean;
+  /** Текущий пользователь — владелец или добавленный редактор. */
+  canEdit: boolean;
   /** Сколько записано (все, кроме отменивших) - для CapacityMeter */
   registeredCount: number;
   /** Статус записи текущего пользователя; null - не записан */

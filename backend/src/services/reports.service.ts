@@ -7,6 +7,7 @@ import { EventRegistration, RegistrationStatus } from "../models/EventRegistrati
 import { pollResults } from "./polls.service";
 import { placesOf } from "./winners.service";
 import { listForEvent, type StudentBriefDto } from "./studentOrganizers.service";
+import { assertCanManageEvent } from "./eventAccess.service";
 
 /** Колонки отчёта - как в форме вуза; «Достижения» организатор заполняет сам */
 const COLUMNS = [
@@ -51,9 +52,10 @@ const studentLines = (students: StudentBriefDto[]) =>
 /** Отчёт по завершённому мероприятию: один лист, одна строка; участники - кто пришёл */
 export async function eventReport(eventId: string, organizerId: string): Promise<EventReport> {
   const event = await AppDataSource.getRepository(Event).findOne({
-    where: { id: eventId, organizer: { id: organizerId } },
+    where: { id: eventId },
     relations: { organizer: { organizerProfile: true } },
   });
+  await assertCanManageEvent(event, organizerId);
   if (!event) throw new HttpError(404, "Мероприятие не найдено");
   if (event.status !== EventStatus.COMPLETED) throw new HttpError(409, "Отчёт доступен после завершения мероприятия");
   if (event.type === EventType.POLL) return pollReport(event);

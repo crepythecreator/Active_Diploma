@@ -6,6 +6,7 @@ import { authRoutes } from "./auth.routes";
 import { categoriesRoutes } from "./categories.routes";
 import { eventsRoutes } from "./events.routes";
 import { notificationsRoutes } from "./notifications.routes";
+import { organizersRoutes } from "./organizers.routes";
 import { profileRoutes } from "./profile.routes";
 import { registrationsRoutes } from "./registrations.routes";
 import { studentsRoutes } from "./students.routes";
@@ -23,6 +24,7 @@ export const apiRouter = Router()
   .use("/categories", categoriesRoutes)
   .use("/events", eventsRoutes)
   .use("/notifications", notificationsRoutes)
+  .use("/organizers", organizersRoutes)
   .use("/profile", profileRoutes)
   .use("/registrations", registrationsRoutes)
   .use("/students", studentsRoutes)

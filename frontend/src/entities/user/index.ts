@@ -15,6 +15,14 @@ export {
   useSearchStudentsQuery,
 } from "./api/studentsApi";
 export type { StudentBrief } from "./model/student";
+export {
+  organizersApi,
+  useAddEventEditorMutation,
+  useGetEventEditorsQuery,
+  useRemoveEventEditorMutation,
+  useSearchOrganizersQuery,
+} from "./api/organizersApi";
+export type { OrganizerBrief } from "./model/organizer";
 export { ROLE_LABEL } from "./model/admin";
 export type { AdminUser, AdminUsersPage, AdminUsersQuery, AdminUserUpdate, Role } from "./model/admin";
 export type {

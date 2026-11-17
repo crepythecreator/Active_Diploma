@@ -70,6 +70,7 @@ export function OrganizerEventsPage() {
                 <span className={styles.top}>
                   <span className={styles.badges}>
                     {e.type === "POLL" && <span className={styles.kind}>{POLL_LABEL}</span>}
+                    {!e.isOwner && <span className={styles.shared}>Совместное</span>}
                     <span className={[styles.status, styles[e.status]].join(" ")}>{STATUS_LABEL[e.status]}</span>
                   </span>
                   <span className={styles.updated}>Изменено {formatRelative(e.updatedAt)}</span>

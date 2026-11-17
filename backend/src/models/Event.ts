@@ -11,6 +11,7 @@ import {
 } from "typeorm";
 import { Category } from "./Category";
 import { EventRegistration } from "./EventRegistration";
+import { EventEditor } from "./EventEditor";
 import { EventStudentOrganizer } from "./EventStudentOrganizer";
 import { EventWinner } from "./EventWinner";
 import { PollVote } from "./PollVote";
@@ -178,6 +179,9 @@ export class Event {
 
   @OneToMany(() => EventRegistration, (r) => r.event)
   registrations!: EventRegistration[];
+
+  @OneToMany(() => EventEditor, (editor) => editor.event)
+  editors!: EventEditor[];
 
   // Призы за места: [0] - за 1 место, [1] - за 2, [2] - за 3; [] - без призов. 2 и 3 место - по желанию
   @Column({ type: "jsonb", default: () => "'[]'" })

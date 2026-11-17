@@ -5,6 +5,7 @@ import { Event } from "../models/Event";
 import { EventStudentOrganizer } from "../models/EventStudentOrganizer";
 import { Role, User } from "../models/User";
 import { likePattern, matchingUserIdsSql } from "../utils/search";
+import { assertCanManageEvent } from "./eventAccess.service";
 
 /** Студент в поиске и в команде организаторов (StudentBrief на фронте) */
 export interface StudentBriefDto {
@@ -27,7 +28,8 @@ const toBrief = (u: User): StudentBriefDto => ({
 
 /** Своё мероприятие организатора (любой статус); чужое и несуществующее - «не найдено» */
 async function ownEvent(eventId: string, organizerId: string): Promise<Event> {
-  const event = await AppDataSource.getRepository(Event).findOne({ where: { id: eventId, organizer: { id: organizerId } } });
+  const event = await AppDataSource.getRepository(Event).findOne({ where: { id: eventId }, relations: { organizer: true } });
+  await assertCanManageEvent(event, organizerId);
   if (!event) throw new HttpError(404, "Мероприятие не найдено");
   return event;
 }

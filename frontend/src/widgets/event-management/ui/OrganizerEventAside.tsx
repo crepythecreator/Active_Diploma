@@ -1,6 +1,7 @@
 import type { EventDto } from "@/entities/event";
 import { useGetEventParticipantsQuery } from "@/entities/registration";
 import { StudentOrganizersCard } from "@/features/event-student-organizers";
+import { EventEditorsCard } from "@/features/event-editors";
 import { AttendanceNotice } from "./AttendanceNotice";
 import { ManageCard } from "./ManageCard";
 import { ParticipantsActions } from "./ParticipantsActions";
@@ -25,6 +26,7 @@ export function OrganizerEventAside({ event }: OrganizerEventAsideProps) {
   return (
     <div className={styles.aside}>
       <ManageCard event={event} />
+      <EventEditorsCard eventId={event.id} owner={event.organizer} isOwner={event.isOwner} />
       {event.status !== "COMPLETED" && <StudentOrganizersCard eventId={event.id} />}
       {published && (
         <>

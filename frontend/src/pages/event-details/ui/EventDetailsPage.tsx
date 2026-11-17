@@ -44,6 +44,6 @@ export function EventDetailsPage() {
     );
   }
 
-  const own = Boolean(user?.roles.includes("ORGANIZER") && event.organizer.id === user.id);
+  const own = Boolean(user?.roles.includes("ORGANIZER") && event.canEdit);
   return own && searchParams.get("view") !== "student" ? <OrganizerEventView event={event} /> : <StudentEventView event={event} />;
 }

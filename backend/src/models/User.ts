@@ -10,6 +10,7 @@ import {
 import type { NotificationSettings } from "../config/notificationTopics";
 import { Event } from "./Event";
 import { EventRegistration } from "./EventRegistration";
+import { EventEditor } from "./EventEditor";
 import { Notification } from "./Notification";
 import { OrganizerProfile } from "./OrganizerProfile";
 import { StudentProfile } from "./StudentProfile";
@@ -97,6 +98,9 @@ export class User {
 
   @OneToMany(() => Event, (event) => event.organizer)
   organizedEvents!: Event[];
+
+  @OneToMany(() => EventEditor, (editor) => editor.user)
+  editableEvents!: EventEditor[];
 
   @OneToMany(() => EventRegistration, (r) => r.user)
   registrations!: EventRegistration[];

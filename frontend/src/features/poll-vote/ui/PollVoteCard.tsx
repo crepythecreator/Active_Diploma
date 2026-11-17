@@ -29,7 +29,7 @@ export function PollVoteCard({ event, size = "md", className }: PollVoteCardProp
   const [vote, { isLoading, error, reset }] = useVoteMutation();
   const phase = getPollPhase(event);
   const voted = poll.myOptionIds.length > 0;
-  const own = event.organizer.id === user?.id;
+  const own = event.canEdit;
   const canVote = phase === "open" && Boolean(user?.roles.includes("STUDENT")) && !own;
 
   // Переголосование: варианты снова открыты, выбран прежний голос

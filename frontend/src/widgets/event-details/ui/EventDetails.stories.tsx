@@ -44,6 +44,8 @@ const EVENT: EventDto = {
     department: "Студсовет × Центр развития университета",
     email: "campus@severuni.ru",
   },
+      isOwner: false,
+      canEdit: false,
   myRegistrationStatus: null,
   program: [
     { start: "16:00", end: "16:20", title: "Знакомство и карта университета", description: "Обсудим места, привычки и точки роста." },

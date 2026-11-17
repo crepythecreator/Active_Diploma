@@ -2,6 +2,7 @@ import { In } from "typeorm";
 import { AppDataSource } from "../config/data-source";
 import { HttpError } from "../middleware/error";
 import { Notification, NotificationType } from "../models/Notification";
+import { EventEditor } from "../models/EventEditor";
 import { OrganizerProfile } from "../models/OrganizerProfile";
 import { Role, User } from "../models/User";
 import { likePattern, matchingUserIdsSql } from "../utils/search";
@@ -123,6 +124,10 @@ export async function updateUser(adminId: string, userId: string, input: UpdateU
         });
       }
       user.roles = input.roles;
+      // Снятие роли организатора одновременно отзывает выданный доступ к чужим мероприятиям.
+      if (before.includes(Role.ORGANIZER) && !input.roles.includes(Role.ORGANIZER)) {
+        await manager.delete(EventEditor, { user: { id: user.id } });
+      }
     }
     if (input.isBlocked !== undefined) user.isBlocked = input.isBlocked;
     await manager.save(user);

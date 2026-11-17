@@ -4,6 +4,7 @@ import { Event, EventStatus, EventType } from "../models/Event";
 import { PollVote } from "../models/PollVote";
 import type { VoteInput } from "../validators/events.schema";
 import { getEvent, type EventDto } from "./events.service";
+import { assertCanManageEvent, canManageEvent } from "./eventAccess.service";
 
 /** Голосование для голоса или итогов; черновик и не голосование - «не найдено» */
 async function findPoll(eventId: string): Promise<Event> {
@@ -21,7 +22,7 @@ async function findPoll(eventId: string): Promise<Event> {
  */
 export async function vote(eventId: string, { optionIds }: VoteInput, userId: string): Promise<EventDto> {
   const event = await findPoll(eventId);
-  if (event.organizer.id === userId) throw new HttpError(409, "Нельзя голосовать в своём голосовании");
+  if (await canManageEvent(event, userId)) throw new HttpError(409, "Нельзя голосовать в голосовании, которым вы управляете");
   const now = new Date();
   if (event.status !== EventStatus.ACTIVE || (event.endsAt && event.endsAt <= now)) {
     throw new HttpError(409, "Голосование завершено");
@@ -65,7 +66,7 @@ export interface PollResultsDto {
  */
 export async function pollResults(eventId: string, organizerId: string, timeZone: string): Promise<PollResultsDto> {
   const event = await findPoll(eventId);
-  if (event.organizer.id !== organizerId) throw new HttpError(404, "Голосование не найдено");
+  await assertCanManageEvent(event, organizerId);
   const poll = event.poll!;
 
   const [perOption, perDay, voters] = await Promise.all([

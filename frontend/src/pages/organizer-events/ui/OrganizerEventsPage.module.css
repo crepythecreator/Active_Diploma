@@ -180,6 +180,16 @@
   line-height: 16px;
 }
 
+.shared {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #f3ecff;
+  color: #6b3fb3;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

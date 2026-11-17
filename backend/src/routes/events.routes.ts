@@ -3,6 +3,7 @@ import * as events from "../controllers/events.controller";
 import * as notifications from "../controllers/notifications.controller";
 import * as registrations from "../controllers/registrations.controller";
 import * as students from "../controllers/students.controller";
+import * as organizers from "../controllers/organizers.controller";
 import { requireAuth } from "../middleware/auth";
 import { requireRole } from "../middleware/roles";
 import { validate } from "../middleware/validate";
@@ -18,6 +19,7 @@ import {
 } from "../validators/events.schema";
 import { notifyParticipantsSchema } from "../validators/notifications.schema";
 import { addStudentOrganizerSchema } from "../validators/students.schema";
+import { addEventEditorSchema } from "../validators/organizers.schema";
 
 // Приложение открыто только вошедшим; запись текущего пользователя нужна в каждом ответе
 export const eventsRoutes = Router()
@@ -41,6 +43,9 @@ export const eventsRoutes = Router()
   .get("/:id/student-organizers", requireRole(Role.ORGANIZER), students.listStudentOrganizers)
   .post("/:id/student-organizers", requireRole(Role.ORGANIZER), validate(addStudentOrganizerSchema), students.addStudentOrganizer)
   .delete("/:id/student-organizers/:userId", requireRole(Role.ORGANIZER), students.removeStudentOrganizer)
+  .get("/:id/editors", requireRole(Role.ORGANIZER), organizers.listEventEditors)
+  .post("/:id/editors", requireRole(Role.ORGANIZER), validate(addEventEditorSchema), organizers.addEventEditor)
+  .delete("/:id/editors/:userId", requireRole(Role.ORGANIZER), organizers.removeEventEditor)
   .get("/:id/report", requireRole(Role.ORGANIZER), events.downloadReport)
   .put("/:id/prizes", requireRole(Role.ORGANIZER), validate(prizesSchema), events.setPrizes)
   .put("/:id/winners", requireRole(Role.ORGANIZER), validate(winnersSchema), events.setWinners)

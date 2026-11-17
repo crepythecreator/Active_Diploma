@@ -13,6 +13,7 @@ import {
   type EventEditorStepKey,
 } from "@/features/event-editor";
 import { StudentOrganizersCard } from "@/features/event-student-organizers";
+import { EventEditorsCard } from "@/features/event-editors";
 import { Alert, Button, StepProgress, Stepper } from "@/shared/ui";
 import { EditorFooter } from "./EditorFooter";
 import { EditorHeader } from "./EditorHeader";
@@ -103,6 +104,14 @@ export function EventEditor({ event, type }: EventEditorProps) {
             />
 
             {/* Команда сохраняется сразу, отдельно от формы шага; появляется, когда у события уже есть id */}
+            {(current.key === "participation" || (editor.isPoll && current.key === "design")) && event && (
+              <EventEditorsCard
+                eventId={event.id}
+                owner={event.organizer}
+                isOwner={event.isOwner}
+                plain
+              />
+            )}
             {current.key === "participation" && !editor.isPoll && editor.eventId && (
               <StudentOrganizersCard eventId={editor.eventId} plain />
             )}

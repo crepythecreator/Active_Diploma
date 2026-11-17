@@ -6,6 +6,7 @@ import { Event, EventStatus } from "../models/Event";
 import { EventRegistration, OCCUPYING_STATUSES } from "../models/EventRegistration";
 import { Notification, NotificationType } from "../models/Notification";
 import { User } from "../models/User";
+import { assertCanManageEvent } from "./eventAccess.service";
 
 /** Уведомление в ответах API (AppNotification на фронте) */
 export interface NotificationDto {
@@ -79,7 +80,8 @@ export async function markAllRead(userId: string): Promise<void> {
  * Возвращает, скольким отправлено (без тех, кто отключил сообщения организаторов). Черновик - 409: участников у него нет.
  */
 export async function notifyParticipants(eventId: string, organizerId: string, message: string): Promise<{ sent: number }> {
-  const event = await AppDataSource.getRepository(Event).findOne({ where: { id: eventId, organizer: { id: organizerId } } });
+  const event = await AppDataSource.getRepository(Event).findOne({ where: { id: eventId }, relations: { organizer: true } });
+  await assertCanManageEvent(event, organizerId);
   if (!event) throw new HttpError(404, "Мероприятие не найдено");
   if (event.status === EventStatus.DRAFT) throw new HttpError(409, "Черновик ещё не опубликован - участников нет");
 

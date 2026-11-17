@@ -7,6 +7,7 @@ import { EventWinner } from "../models/EventWinner";
 import { Notification, NotificationType } from "../models/Notification";
 import type { PrizesInput, WinnersInput } from "../validators/events.schema";
 import { allowedRecipients } from "./notifications.service";
+import { assertCanManageEvent } from "./eventAccess.service";
 
 /** Призёр в ответах API */
 export interface WinnerDto {
@@ -73,7 +74,8 @@ export async function setWinners(eventId: string, { winners }: WinnersInput, org
       .where("e.id = :eventId", { eventId })
       .setLock("pessimistic_write", undefined, ["e"])
       .getOne();
-    if (!event || event.organizer.id !== organizerId) throw new HttpError(404, "Мероприятие не найдено");
+    await assertCanManageEvent(event, organizerId, manager);
+    if (!event) throw new HttpError(404, "Мероприятие не найдено");
     if (event.status === EventStatus.DRAFT || !event.startsAt || event.startsAt > new Date()) {
       throw new HttpError(409, "Призёров можно отметить после начала мероприятия");
     }
@@ -128,7 +130,8 @@ export async function setWinners(eventId: string, { winners }: WinnersInput, org
 export async function setPrizes(eventId: string, { prizes }: PrizesInput, organizerId: string): Promise<PlaceDto[]> {
   const repo = AppDataSource.getRepository(Event);
   const event = await repo.findOne({ where: { id: eventId }, relations: { organizer: true } });
-  if (!event || event.organizer.id !== organizerId) throw new HttpError(404, "Мероприятие не найдено");
+  await assertCanManageEvent(event, organizerId);
+  if (!event) throw new HttpError(404, "Мероприятие не найдено");
   if (event.status === EventStatus.DRAFT) throw new HttpError(409, "У черновика призы задаются в редакторе");
   const taken = await maxWinnerPlace(eventId);
   if (prizes.length < taken) {

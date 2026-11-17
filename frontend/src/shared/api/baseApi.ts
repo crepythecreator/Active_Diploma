@@ -18,7 +18,7 @@ const baseQuery: BaseQueryFn<HttpRequest, unknown, HttpError> = async (args, api
 export const baseApi = createApi({
   reducerPath: "api",
   baseQuery,
-  tagTypes: ["Session", "Profile", "Event", "Registration", "Notification", "Category", "AdminUser", "Stats", "StudentOrganizer"],
+  tagTypes: ["Session", "Profile", "Event", "Registration", "Notification", "Category", "AdminUser", "Stats", "StudentOrganizer", "EventEditor"],
   // Неиспользуемые данные живут в кэше 5 минут - переходы между страницами без повторных запросов
   keepUnusedDataFor: 300,
   refetchOnReconnect: true,

@@ -6,6 +6,7 @@ import { EventRegistration, OCCUPYING_STATUSES, RegistrationStatus, type Attenda
 import { Notification, NotificationType } from "../models/Notification";
 import { User } from "../models/User";
 import { allowedRecipients } from "./notifications.service";
+import { assertCanManageEvent, canManageEvent } from "./eventAccess.service";
 
 /** Запись студента в его истории (RegistrationDto на фронте) */
 export interface MyRegistrationDto {
@@ -77,10 +78,12 @@ const OCCUPYING = OCCUPYING_STATUSES;
 async function lockEvent(manager: EntityManager, eventId: string, userId: string): Promise<Event> {
   const event = await manager
     .createQueryBuilder(Event, "e")
+    .innerJoin("e.organizer", "organizer")
+    .addSelect("organizer.id")
     .where("e.id = :eventId", { eventId })
-    .setLock("pessimistic_write")
+    .setLock("pessimistic_write", undefined, ["e"])
     .getOne();
-  const own = event ? await manager.exists(Event, { where: { id: eventId, organizer: { id: userId } } }) : false;
+  const own = event ? await canManageEvent(event, userId, manager) : false;
   if (!event || (event.status === EventStatus.DRAFT && !own)) throw new HttpError(404, "Мероприятие не найдено");
   if (own) throw new HttpError(409, "Нельзя записаться на своё мероприятие");
   if (event.type === EventType.POLL) throw new HttpError(409, "Это голосование - записываться не нужно");
@@ -179,7 +182,8 @@ const toParticipant = (r: EventRegistration): ParticipantDto => ({
 
 /** Своё мероприятие организатора; чужое и несуществующее - «не найдено» */
 async function ownEvent(manager: EntityManager, eventId: string, organizerId: string): Promise<Event> {
-  const event = await manager.findOne(Event, { where: { id: eventId, organizer: { id: organizerId } } });
+  const event = await manager.findOne(Event, { where: { id: eventId }, relations: { organizer: true } });
+  await assertCanManageEvent(event, organizerId, manager);
   if (!event) throw new HttpError(404, "Мероприятие не найдено");
   return event;
 }
