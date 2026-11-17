@@ -9,7 +9,7 @@ import styles from "./EditorStep.module.css";
 const KIND_OPTIONS = Object.entries(EVENT_KIND_LABEL).map(([value, label]) => ({ value, label }));
 
 /** Шаг 1 «Основное»: название, описание, категория-направление и тип встречи */
-export function BasicsStep({ form, errors, setField }: EditorStepProps) {
+export function BasicsStep({ form, errors, setField, lockedAfterApproval = false }: EditorStepProps) {
   const categories = useGetCategoriesQuery();
   const isPoll = form.type === "POLL";
   const categoryOptions = (categories.data ?? []).map((c) => ({ value: c.id, label: c.name }));
@@ -22,7 +22,8 @@ export function BasicsStep({ form, errors, setField }: EditorStepProps) {
         required
         maxLength={TITLE_MAX}
         placeholder={isPoll ? "Например, «Выбираем направление выездной школы»" : "Например, «Лаборатория идей»"}
-        hint={`Коротко и понятно - до ${TITLE_MAX} символов`}
+        hint={lockedAfterApproval ? "Зафиксировано после проверки" : `Коротко и понятно - до ${TITLE_MAX} символов`}
+        disabled={lockedAfterApproval}
         error={errors.title}
         value={form.title}
         onChange={(e) => setField("title", e.target.value)}
@@ -44,6 +45,8 @@ export function BasicsStep({ form, errors, setField }: EditorStepProps) {
           required
           placeholder={categories.isLoading ? "Загружаем…" : "Выберите категорию"}
           options={categoryOptions}
+          disabled={lockedAfterApproval}
+          hint={lockedAfterApproval ? "Зафиксирована после проверки" : undefined}
           error={errors.categoryId ?? (categories.isError ? "Не удалось загрузить категории" : undefined)}
           value={form.categoryId}
           onChange={(e) => setField("categoryId", e.target.value)}

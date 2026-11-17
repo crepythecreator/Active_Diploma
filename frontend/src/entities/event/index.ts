@@ -16,6 +16,7 @@ export {
   useSavePendingChangesMutation,
   useDiscardPendingChangesMutation,
   useDeleteEventMutation,
+  useSubmitEventForReviewMutation,
   usePublishEventMutation,
   useCloseRegistrationMutation,
   useReopenRegistrationMutation,
@@ -25,6 +26,8 @@ export {
   useGetPollResultsQuery,
   useSetWinnersMutation,
   useSetPrizesMutation,
+  useGetReviewQueueQuery,
+  useReviewEventMutation,
 } from "./api/eventApi";
 export { PrizePlaces } from "./ui/PrizePlaces";
 export type { PrizePlacesProps } from "./ui/PrizePlaces";
@@ -38,6 +41,7 @@ export type {
   EventDto,
   EventInput,
   EventStatus,
+  EventReviewStatus,
   EventFormat,
   EventKind,
   OrganizerEventDto,

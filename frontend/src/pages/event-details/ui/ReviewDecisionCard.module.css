@@ -1,0 +1,5 @@
+.card { display: flex; flex-direction: column; gap: 14px; padding: 24px; border: 1px solid #e2cf8d; border-radius: 16px; background: #fffdf5; }
+.eyebrow { margin: 0; font-size: 12px; font-weight: 700; line-height: 16px; text-transform: uppercase; letter-spacing: .04em; color: #805b00; }
+.title { margin: -5px 0 0; font-size: 20px; line-height: 26px; }
+.note { margin: 0; font-size: 13px; line-height: 19px; color: var(--color-text-muted, #71756f); }
+.actions { display: flex; flex-direction: column; gap: 8px; }

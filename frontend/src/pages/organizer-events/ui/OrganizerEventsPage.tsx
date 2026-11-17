@@ -26,7 +26,8 @@ function metaOf(e: OrganizerEventDto): string {
 export function OrganizerEventsPage() {
   const { data: events = [], isLoading, isError, refetch } = useGetMyEventsQuery();
   const location = useLocation();
-  const justPublished = (location.state as { publishedId?: string } | null)?.publishedId;
+  const submittedForReview = (location.state as { reviewSubmittedId?: string } | null)?.reviewSubmittedId;
+  const published = (location.state as { publishedId?: string } | null)?.publishedId;
 
   return (
     <div className={styles.page}>
@@ -36,6 +37,9 @@ export function OrganizerEventsPage() {
         description="Черновики видите только вы, опубликованные - все студенты на доске."
         actions={
           <div className={styles.actions}>
+            <ButtonLink to={ROUTES.organizerReviews} variant="outline">
+              Проверка мероприятий
+            </ButtonLink>
             <ButtonLink to={`${ROUTES.eventNew}?type=poll`} variant="outline">
               Создать голосование
             </ButtonLink>
@@ -44,7 +48,8 @@ export function OrganizerEventsPage() {
         }
       />
 
-      {justPublished && <Alert variant="info">Опубликовано - уже на доске мероприятий.</Alert>}
+      {submittedForReview && <Alert variant="info">Отправлено ответственному. После одобрения вернитесь в редактор и опубликуйте мероприятие.</Alert>}
+      {published && <Alert variant="info">Мероприятие опубликовано и появилось в каталоге.</Alert>}
 
       {isLoading ? (
         <div className={styles.list} aria-busy="true">
@@ -71,7 +76,15 @@ export function OrganizerEventsPage() {
                   <span className={styles.badges}>
                     {e.type === "POLL" && <span className={styles.kind}>{POLL_LABEL}</span>}
                     {!e.isOwner && <span className={styles.shared}>Совместное</span>}
-                    <span className={[styles.status, styles[e.status]].join(" ")}>{STATUS_LABEL[e.status]}</span>
+                    {e.status === "DRAFT" && e.reviewStatus === "PENDING" ? (
+                      <span className={[styles.status, styles.reviewPending].join(" ")}>На проверке</span>
+                    ) : e.status === "DRAFT" && e.reviewStatus === "APPROVED" ? (
+                      <span className={[styles.status, styles.reviewApproved].join(" ")}>Проверено</span>
+                    ) : e.status === "DRAFT" && e.reviewStatus === "REJECTED" ? (
+                      <span className={[styles.status, styles.reviewRejected].join(" ")}>Отклонено</span>
+                    ) : (
+                      <span className={[styles.status, styles[e.status]].join(" ")}>{STATUS_LABEL[e.status]}</span>
+                    )}
                   </span>
                   <span className={styles.updated}>Изменено {formatRelative(e.updatedAt)}</span>
                 </span>

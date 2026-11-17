@@ -7,7 +7,10 @@ export type NotificationType =
   | "EVENT_COMPLETED"
   | "ROLE_CHANGED"
   /** Сообщение организатора всем участникам мероприятия */
-  | "ORGANIZER_MESSAGE";
+  | "ORGANIZER_MESSAGE"
+  | "REVIEW_REQUESTED"
+  | "REVIEW_APPROVED"
+  | "REVIEW_REJECTED";
 
 /** Уведомление внутри сайта (см. backend/src/models/Notification.ts) */
 export interface AppNotification {

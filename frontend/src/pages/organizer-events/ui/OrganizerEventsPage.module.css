@@ -145,6 +145,10 @@
   color: #2c7a45;
 }
 
+.reviewPending { background: #fff2cc; color: #805b00; }
+.reviewApproved { background: #e2f5e7; color: #236b35; }
+.reviewRejected { background: #fde8e5; color: #a33725; }
+
 .empty {
   margin: 0;
   padding: 32px 0;

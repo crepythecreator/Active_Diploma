@@ -3,6 +3,7 @@ import { AppDataSource } from "../config/data-source";
 import { HttpError } from "../middleware/error";
 import { Notification, NotificationType } from "../models/Notification";
 import { EventEditor } from "../models/EventEditor";
+import { Category } from "../models/Category";
 import { OrganizerProfile } from "../models/OrganizerProfile";
 import { Role, User } from "../models/User";
 import { likePattern, matchingUserIdsSql } from "../utils/search";
@@ -127,9 +128,14 @@ export async function updateUser(adminId: string, userId: string, input: UpdateU
       // Снятие роли организатора одновременно отзывает выданный доступ к чужим мероприятиям.
       if (before.includes(Role.ORGANIZER) && !input.roles.includes(Role.ORGANIZER)) {
         await manager.delete(EventEditor, { user: { id: user.id } });
+        await manager.update(Category, { responsible: { id: user.id } }, { responsible: null });
       }
     }
-    if (input.isBlocked !== undefined) user.isBlocked = input.isBlocked;
+    if (input.isBlocked !== undefined) {
+      user.isBlocked = input.isBlocked;
+      if (input.isBlocked) await manager.update(Category, { responsible: { id: user.id } }, { responsible: null });
+    }
+    if (input.isBlocked) await manager.update(Category, { responsible: { id: user.id } }, { responsible: null });
     await manager.save(user);
 
     if (input.department !== undefined) {

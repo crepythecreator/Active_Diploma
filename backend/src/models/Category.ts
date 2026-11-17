@@ -1,5 +1,6 @@
-import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from "typeorm";
+import { Column, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn } from "typeorm";
 import { Event } from "./Event";
+import { User } from "./User";
 
 // Направление мероприятия (Наука, Спорт, Волонтерство...), заполняется сидом
 @Entity("categories")
@@ -12,4 +13,9 @@ export class Category {
 
   @OneToMany(() => Event, (e) => e.category)
   events!: Event[];
+
+  /** Организатор, проверяющий мероприятия этого направления перед публикацией. */
+  @ManyToOne(() => User, { nullable: true, onDelete: "SET NULL" })
+  @JoinColumn({ name: "responsibleId" })
+  responsible!: User | null;
 }

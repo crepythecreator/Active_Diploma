@@ -25,6 +25,11 @@ export async function listMine(req: Request, res: Response) {
   res.json(await eventsService.listMine(query, currentUser(req).id));
 }
 
+/** GET /events/review-queue — назначенные текущему пользователю заявки. */
+export async function reviewQueue(req: Request, res: Response) {
+  res.json(await eventsService.listReviewQueue(currentUser(req).id));
+}
+
 /** POST /events - ORGANIZER, новый черновик */
 export async function createEvent(req: Request, res: Response) {
   res.status(201).json(await eventsService.createEvent(req.body, currentUser(req).id));
@@ -35,9 +40,19 @@ export async function updateEvent(req: Request, res: Response) {
   res.json(await eventsService.updateEvent(parseEventId(req.params.id), req.body, currentUser(req).id));
 }
 
-/** POST /events/:id/publish - ORGANIZER, свой черновик */
+/** POST /events/:id/submit-review - ORGANIZER, отправить свой черновик ответственному. */
+export async function submitEventForReview(req: Request, res: Response) {
+  res.json(await eventsService.submitEventForReview(parseEventId(req.params.id), currentUser(req).id));
+}
+
+/** POST /events/:id/publish - владелец публикует одобренный черновик. */
 export async function publishEvent(req: Request, res: Response) {
   res.json(await eventsService.publishEvent(parseEventId(req.params.id), currentUser(req).id));
+}
+
+/** POST /events/:id/review — одобрить публикацию или вернуть с комментарием. */
+export async function reviewEvent(req: Request, res: Response) {
+  res.json(await eventsService.reviewEvent(parseEventId(req.params.id), req.body, currentUser(req).id));
 }
 
 /** DELETE /events/:id - ORGANIZER, свой черновик */

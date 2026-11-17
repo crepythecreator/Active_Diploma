@@ -46,6 +46,7 @@ const EVENT: EventDto = {
   },
       isOwner: false,
       canEdit: false,
+      canReview: false,
   myRegistrationStatus: null,
   program: [
     { start: "16:00", end: "16:20", title: "Знакомство и карта университета", description: "Обсудим места, привычки и точки роста." },

@@ -16,6 +16,7 @@ import {
   voteSchema,
   winnersSchema,
   prizesSchema,
+  eventReviewDecisionSchema,
 } from "../validators/events.schema";
 import { notifyParticipantsSchema } from "../validators/notifications.schema";
 import { addStudentOrganizerSchema } from "../validators/students.schema";
@@ -27,11 +28,14 @@ export const eventsRoutes = Router()
   .get("/", events.listEvents)
   // /mine - раньше /:id, иначе «mine» примут за id
   .get("/mine", requireRole(Role.ORGANIZER), events.listMine)
+  .get("/review-queue", requireRole(Role.ORGANIZER), events.reviewQueue)
   .post("/", requireRole(Role.ORGANIZER), validate(createEventSchema), events.createEvent)
   .get("/:id", events.getEvent)
   .patch("/:id", requireRole(Role.ORGANIZER), validate(updateEventSchema), events.updateEvent)
   .delete("/:id", requireRole(Role.ORGANIZER), events.deleteEvent)
+  .post("/:id/submit-review", requireRole(Role.ORGANIZER), events.submitEventForReview)
   .post("/:id/publish", requireRole(Role.ORGANIZER), events.publishEvent)
+  .post("/:id/review", requireRole(Role.ORGANIZER), validate(eventReviewDecisionSchema), events.reviewEvent)
   .put("/:id/pending", requireRole(Role.ORGANIZER), validate(updateEventSchema), events.savePendingChanges)
   .delete("/:id/pending", requireRole(Role.ORGANIZER), events.discardPendingChanges)
   .post("/:id/registration/close", requireRole(Role.ORGANIZER), events.closeRegistration)

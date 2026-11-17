@@ -23,6 +23,14 @@ export enum EventStatus {
   COMPLETED = "COMPLETED", // завершён автоматически по endsAt (см. services/scheduler)
 }
 
+/** Состояние обязательной проверки черновика ответственным за направление. */
+export enum EventReviewStatus {
+  NOT_SUBMITTED = "NOT_SUBMITTED",
+  PENDING = "PENDING",
+  APPROVED = "APPROVED",
+  REJECTED = "REJECTED",
+}
+
 /** Пункт программы; время - «16:00» */
 export interface EventProgramItem {
   start: string;
@@ -167,6 +175,22 @@ export class Event {
 
   @Column({ type: "enum", enum: EventStatus, default: EventStatus.DRAFT })
   status!: EventStatus;
+
+  @Column({ type: "enum", enum: EventReviewStatus, default: EventReviewStatus.NOT_SUBMITTED })
+  reviewStatus!: EventReviewStatus;
+
+  /** Причина отклонения; очищается при повторной отправке. */
+  @Column({ type: "text", nullable: true })
+  reviewComment!: string | null;
+
+  @Column({ type: "timestamptz", nullable: true })
+  submittedForReviewAt!: Date | null;
+
+  @Column({ type: "timestamptz", nullable: true })
+  reviewedAt!: Date | null;
+
+  @ManyToOne(() => User, { nullable: true, onDelete: "SET NULL" })
+  reviewer!: User | null;
 
   // Черновик правок опубликованного мероприятия (поля как в PATCH /events/:id): редактор сохраняет сюда
   // по шагам, студенты видят прежнюю версию, пока организатор не нажмёт «Сохранить изменения»

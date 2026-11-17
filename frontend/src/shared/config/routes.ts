@@ -19,6 +19,8 @@ export const ROUTES = {
   admin: "/admin",
   adminGroups: "/admin/groups",
   adminUsers: "/admin/users",
+  adminCategories: "/admin/categories",
+  organizerReviews: "/organizer/reviews",
 } as const;
 
 /** Студенты группы: «/admin/groups/ЮР-101» */

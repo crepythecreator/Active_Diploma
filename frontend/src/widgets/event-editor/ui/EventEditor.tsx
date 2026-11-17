@@ -49,9 +49,18 @@ export function EventEditor({ event, type }: EventEditorProps) {
   const current = steps[step];
   const Fields = STEP_FIELDS[current.key];
   const published = status !== "DRAFT";
+  const reviewApproved = event?.reviewStatus === "APPROVED";
+  const reviewPending = event?.reviewStatus === "PENDING" && !editor.dirty;
   const isLast = step === steps.length - 1;
-  // «Далее» на шагах, на последнем - «Опубликовать» (у опубликованного - «Сохранить изменения»)
-  const submit = () => (!isLast ? editor.next() : published ? editor.saveDraft() : editor.publish());
+  // После одобрения публикация остаётся отдельным осознанным действием владельца.
+  const submit = () =>
+    !isLast
+      ? editor.next()
+      : published
+        ? editor.saveDraft()
+        : reviewApproved
+          ? event?.isOwner && editor.publish()
+          : editor.submitForReview();
   const stepsNav = { steps, current: step, isAvailable: editor.isAvailable, isDone: editor.isDone, onSelect: editor.goTo };
 
   return (
@@ -64,6 +73,8 @@ export function EventEditor({ event, type }: EventEditorProps) {
           savedAt={editor.savedAt}
           hasUnpublishedChanges={editor.hasUnpublishedChanges}
           onDiscard={editor.discardChanges}
+          reviewStatus={event?.reviewStatus}
+          reviewComment={event?.reviewComment}
         />
 
         <StepProgress className={styles.progress} {...stepsNav} />
@@ -72,7 +83,7 @@ export function EventEditor({ event, type }: EventEditorProps) {
           <Stepper label="Этапы создания" {...stepsNav} />
           <div className={styles.asideFooter}>
             <Button variant="text" onClick={editor.saveDraft} disabled={editor.pending !== null}>
-              {editor.pending === "draft" ? "Сохраняем…" : published ? "Сохранить изменения" : "Сохранить черновик"}
+              {editor.pending === "draft" ? "Сохраняем…" : published || reviewApproved ? "Сохранить изменения" : "Сохранить черновик"}
             </Button>
           </div>
         </aside>
@@ -101,6 +112,8 @@ export function EventEditor({ event, type }: EventEditorProps) {
               goToStep={editor.goTo}
               published={published}
               pollLocked={editor.pollLocked}
+              lockedAfterApproval={reviewApproved}
+              reviewApproved={reviewApproved}
             />
 
             {/* Команда сохраняется сразу, отдельно от формы шага; появляется, когда у события уже есть id */}
@@ -128,6 +141,9 @@ export function EventEditor({ event, type }: EventEditorProps) {
               pending={editor.pending}
               onBack={editor.back}
               onSave={editor.saveDraft}
+              reviewPending={reviewPending}
+              reviewApproved={reviewApproved}
+              canPublish={event?.isOwner ?? false}
             />
           </form>
         </section>

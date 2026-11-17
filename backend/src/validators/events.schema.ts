@@ -156,8 +156,21 @@ export const winnersSchema = z.strictObject({
     .max(300, "Слишком много призёров"),
 });
 
+/** POST /events/:id/review — решение ответственного за направление. */
+export const eventReviewDecisionSchema = z
+  .strictObject({
+    decision: z.enum(["APPROVE", "REJECT"]),
+    comment: z.string().trim().max(2000, "Комментарий — до 2000 символов").optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (value.decision === "REJECT" && !value.comment) {
+      ctx.addIssue({ code: "custom", path: ["comment"], message: "Укажите причину отклонения" });
+    }
+  });
+
 export type EventsQuery = z.infer<typeof eventsQuerySchema>;
 export type MyEventsQuery = z.infer<typeof myEventsQuerySchema>;
+export type EventReviewDecisionInput = z.infer<typeof eventReviewDecisionSchema>;
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
 export type PollSettingsInput = z.infer<typeof pollSettings>;

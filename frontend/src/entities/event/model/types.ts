@@ -1,4 +1,5 @@
 export type EventStatus = "DRAFT" | "ACTIVE" | "COMPLETED";
+export type EventReviewStatus = "NOT_SUBMITTED" | "PENDING" | "APPROVED" | "REJECTED";
 export type EventFormat = "OFFLINE" | "ONLINE" | "HYBRID";
 /** Тип встречи - подпись на обложке («Практикум · 3 часа»); необязателен */
 export type EventKind =
@@ -119,6 +120,12 @@ export interface EventDto {
   isOwner: boolean;
   /** Текущий пользователь — владелец или добавленный редактор. */
   canEdit: boolean;
+  /** Текущий пользователь отвечает за проверку этого направления. */
+  canReview: boolean;
+  reviewStatus?: EventReviewStatus;
+  reviewComment?: string | null;
+  submittedForReviewAt?: string | null;
+  reviewedAt?: string | null;
   /** Сколько записано (все, кроме отменивших) - для CapacityMeter */
   registeredCount: number;
   /** Статус записи текущего пользователя; null - не записан */

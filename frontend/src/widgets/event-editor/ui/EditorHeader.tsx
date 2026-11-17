@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import type { EventStatus } from "@/entities/event";
+import type { EventReviewStatus, EventStatus } from "@/entities/event";
 import { ROUTES } from "@/shared/config";
 import { ArrowLeftIcon } from "@/shared/ui";
 import styles from "./EventEditor.module.css";
@@ -22,12 +22,14 @@ export interface EditorHeaderProps {
   hasUnpublishedChanges?: boolean;
   /** «Отменить изменения» - вернуть опубликованную версию */
   onDiscard?: () => void;
+  reviewStatus?: EventReviewStatus;
+  reviewComment?: string | null;
 }
 
 const timeOf = (d: Date) => d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
 
 /** Шапка редактора: «← Мои события», раздел, заголовок, статус публикации и пояснение */
-export function EditorHeader({ status, isNew, isPoll = false, savedAt, hasUnpublishedChanges = false, onDiscard }: EditorHeaderProps) {
+export function EditorHeader({ status, isNew, isPoll = false, savedAt, hasUnpublishedChanges = false, onDiscard, reviewStatus, reviewComment }: EditorHeaderProps) {
   const published = status !== "DRAFT";
   const noun = isPoll ? "голосование" : "событие";
   return (
@@ -41,9 +43,25 @@ export function EditorHeader({ status, isNew, isPoll = false, savedAt, hasUnpubl
       </p>
       <h1 className={styles.title}>{published ? `Редактировать ${noun}` : `Создать ${noun}`}</h1>
       <p className={styles.status}>
-        <span className={styles.badge}>{STATUS[status].badge}</span>
+        <span className={styles.badge}>
+          {status === "DRAFT" && reviewStatus === "PENDING"
+            ? "На проверке"
+            : status === "DRAFT" && reviewStatus === "APPROVED"
+              ? "Проверено"
+            : status === "DRAFT" && reviewStatus === "REJECTED"
+              ? "Отклонено"
+              : STATUS[status].badge}
+        </span>
         <span className={styles.statusNote} aria-live="polite">
-          {hasUnpublishedChanges ? "Есть неопубликованные изменения" : STATUS[status].note}
+          {hasUnpublishedChanges
+            ? "Есть неопубликованные изменения"
+            : reviewStatus === "PENDING"
+              ? "Ответственный проверяет мероприятие"
+              : reviewStatus === "APPROVED" && status === "DRAFT"
+                ? "Проверка пройдена — владелец может опубликовать событие"
+              : reviewStatus === "REJECTED"
+                ? reviewComment || "Нужно исправить замечания и отправить повторно"
+                : STATUS[status].note}
           {savedAt && ` · сохранено в ${timeOf(savedAt)}`}
         </span>
         {hasUnpublishedChanges && onDiscard && (
@@ -52,6 +70,12 @@ export function EditorHeader({ status, isNew, isPoll = false, savedAt, hasUnpubl
           </button>
         )}
       </p>
+      {status === "DRAFT" && reviewStatus === "REJECTED" && reviewComment && (
+        <div className={styles.reviewComment} role="alert">
+          <strong>Что нужно исправить</strong>
+          <p>{reviewComment}</p>
+        </div>
+      )}
       <p className={styles.lead}>
         {isPoll
           ? published

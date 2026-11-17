@@ -5,6 +5,7 @@ import {
   useCreateEventMutation,
   useDiscardPendingChangesMutation,
   usePublishEventMutation,
+  useSubmitEventForReviewMutation,
   useSavePendingChangesMutation,
   useUpdateEventMutation,
   type EventStatus,
@@ -35,7 +36,7 @@ function withoutError(errors: EventFormErrors, key: string): EventFormErrors {
   return Object.keys(next).length === Object.keys(errors).length ? errors : next;
 }
 
-export type EventEditorPending = "draft" | "next" | "publish";
+export type EventEditorPending = "draft" | "next" | "review" | "publish";
 
 /**
  * Логика мастера создания и правки мероприятия.
@@ -43,6 +44,7 @@ export type EventEditorPending = "draft" | "next" | "publish";
  * - «Далее» проверяет текущий шаг и сохраняет черновик; первое сохранение создаёт его (POST) и переводит
  *   редактор на адрес черновика - дальше PATCH. Вперёд - только на уже пройденные шаги, назад - всегда.
  * - «Сохранить черновик» требует только название и категорию.
+ * - Готовый черновик отправляется на проверку; одобрение фиксирует основные поля, а публикует его владелец.
  * - Опубликованное: «Далее» сохраняет правки в черновик правок (pendingChanges) - студенты их не видят;
  *   «Сохранить изменения» публикует их (PATCH, только полностью заполненное), записавшимся уходит уведомление.
  *   Изменилось ли что-то - сравнением с опубликованной версией, а не по флагу «были правки».
@@ -55,6 +57,7 @@ export function useEventEditor(event?: OrganizerEventDto, newType: EventType = "
   const [searchParams, setSearchParams] = useSearchParams();
   const [createEvent] = useCreateEventMutation();
   const [updateEvent] = useUpdateEventMutation();
+  const [submitEventForReview] = useSubmitEventForReviewMutation();
   const [publishEvent] = usePublishEventMutation();
   const [savePending] = useSavePendingChangesMutation();
   const [discardPending] = useDiscardPendingChangesMutation();
@@ -245,7 +248,25 @@ export function useEventEditor(event?: OrganizerEventDto, newType: EventType = "
     }
   };
 
-  /** Публикация: проверить все шаги, сохранить, опубликовать и вернуться к списку своих мероприятий */
+  /** Проверить все шаги, сохранить и отправить ответственному за направление. */
+  const submitForReview = async () => {
+    const invalid = firstInvalidStep();
+    if (invalid >= 0) return showErrors(validateStep(invalid, form), invalid);
+
+    setPending("review");
+    const id = await save();
+    if (!id) return setPending(null);
+    try {
+      await submitEventForReview(id).unwrap();
+      navigate(ROUTES.organizerEvents, { state: { reviewSubmittedId: id } });
+    } catch (error) {
+      showServerError(error, "Не удалось отправить на проверку. Попробуйте ещё раз.");
+    } finally {
+      setPending(null);
+    }
+  };
+
+  /** Одобренное событие публикует владелец — только после явного нажатия кнопки. */
   const publish = async () => {
     const invalid = firstInvalidStep();
     if (invalid >= 0) return showErrors(validateStep(invalid, form), invalid);
@@ -257,7 +278,7 @@ export function useEventEditor(event?: OrganizerEventDto, newType: EventType = "
       await publishEvent(id).unwrap();
       navigate(ROUTES.organizerEvents, { state: { publishedId: id } });
     } catch (error) {
-      showServerError(error, "Не удалось опубликовать. Попробуйте ещё раз.");
+      showServerError(error, "Не удалось опубликовать мероприятие. Попробуйте ещё раз.");
     } finally {
       setPending(null);
     }
@@ -305,6 +326,7 @@ export function useEventEditor(event?: OrganizerEventDto, newType: EventType = "
     next,
     back,
     saveDraft,
+    submitForReview,
     publish,
     /** id сохранённого мероприятия (после первого сохранения нового) */
     eventId: idRef.current,

@@ -19,6 +19,9 @@ export enum NotificationType {
   ROLE_CHANGED = "ROLE_CHANGED", // админ выдал/снял права
   ORGANIZER_MESSAGE = "ORGANIZER_MESSAGE", // сообщение организатора всем участникам мероприятия
   PRIZE_AWARDED = "PRIZE_AWARDED", // студенту: организатор отметил его призёром (место и приз)
+  REVIEW_REQUESTED = "REVIEW_REQUESTED", // ответственному: новое мероприятие ждёт проверки
+  REVIEW_APPROVED = "REVIEW_APPROVED", // организатору: мероприятие одобрено и готово к публикации
+  REVIEW_REJECTED = "REVIEW_REJECTED", // организатору: проверка отклонена с комментарием
 }
 
 // Уведомления только внутри сайта (email/push - не нужны на этом этапе)

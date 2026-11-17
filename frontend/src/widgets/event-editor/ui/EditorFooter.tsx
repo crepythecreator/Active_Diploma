@@ -16,6 +16,9 @@ export interface EditorFooterProps {
   pending: EventEditorPending | null;
   onBack: () => void;
   onSave: () => void;
+  reviewPending?: boolean;
+  reviewApproved?: boolean;
+  canPublish?: boolean;
 }
 
 /**
@@ -23,16 +26,20 @@ export interface EditorFooterProps {
  * Телефон: «Далее» на всю ширину, под ней «Назад» и «Сохранить черновик».
  * Основная кнопка - submit формы шага, поэтому срабатывает и Enter в поле.
  */
-export function EditorFooter({ step, total, prevTitle, nextTitle, published, isPoll = false, pending, onBack, onSave }: EditorFooterProps) {
+export function EditorFooter({ step, total, prevTitle, nextTitle, published, isPoll = false, pending, onBack, onSave, reviewPending = false, reviewApproved = false, canPublish = false }: EditorFooterProps) {
   const busy = pending !== null;
-  const saveLabel = published ? "Сохранить изменения" : "Сохранить черновик";
+  const saveLabel = published || reviewApproved ? "Сохранить изменения" : "Сохранить черновик";
   const nextLabel =
     pending === "next" ? "Сохраняем…"
+    : pending === "review" ? "Отправляем…"
     : pending === "publish" ? "Публикуем…"
+    : reviewPending && !nextTitle ? "Ожидает проверки"
+    : reviewApproved && !nextTitle && !canPublish ? "Ожидает публикации владельцем"
     : nextTitle ? `Далее: ${nextTitle}`
     : published ? saveLabel
-    : isPoll ? "Опубликовать голосование"
-    : "Опубликовать событие";
+    : reviewApproved ? isPoll ? "Опубликовать голосование" : "Опубликовать событие"
+    : isPoll ? "Отправить голосование на проверку"
+    : "Отправить на проверку";
 
   return (
     <div className={styles.footer}>
@@ -61,7 +68,7 @@ export function EditorFooter({ step, total, prevTitle, nextTitle, published, isP
         <Button
           type="submit"
           className={styles.nextButton}
-          disabled={busy}
+          disabled={busy || (!nextTitle && (reviewPending || (reviewApproved && !canPublish)))}
           rightIcon={busy ? undefined : nextTitle ? <ArrowRightIcon /> : !published ? <ArrowUpRightIcon /> : undefined}
         >
           {nextLabel}

@@ -37,7 +37,7 @@ const digits = (value: string) => value.replace(/\D/g, "");
  * Шаг 4 «Участие»: вместимость, срок записи, стоимость, баллы актива и условия участия.
  * Запись автоматическая - подтверждать каждого не нужно, поэтому внизу пояснение.
  */
-export function ParticipationStep({ form, errors, setField }: EditorStepProps) {
+export function ParticipationStep({ form, errors, setField, lockedAfterApproval = false }: EditorStepProps) {
   const deadlines = deadlineOptions(form);
 
   return (
@@ -78,6 +78,8 @@ export function ParticipationStep({ form, errors, setField }: EditorStepProps) {
               { value: "free", label: "Бесплатно" },
               { value: "paid", label: "Платно" },
             ]}
+            disabled={lockedAfterApproval}
+            hint={lockedAfterApproval ? "Зафиксирована после проверки" : undefined}
             value={form.paid ? "paid" : "free"}
             onChange={(e) => setField("paid", e.target.value === "paid")}
           />
@@ -89,6 +91,8 @@ export function ParticipationStep({ form, errors, setField }: EditorStepProps) {
               inputMode="numeric"
               placeholder="Например, 500"
               error={errors.price}
+              hint={lockedAfterApproval ? "Зафиксирована после проверки" : undefined}
+              disabled={lockedAfterApproval}
               value={form.price}
               onChange={(e) => setField("price", digits(e.target.value))}
             />
@@ -99,8 +103,9 @@ export function ParticipationStep({ form, errors, setField }: EditorStepProps) {
           label="Баллы актива"
           inputMode="numeric"
           placeholder="0"
-          hint="Начисляются после подтверждения участия организатором"
+          hint={lockedAfterApproval ? "Зафиксированы после проверки" : "Начисляются после подтверждения участия организатором"}
           error={errors.points}
+          disabled={lockedAfterApproval}
           value={form.points}
           onChange={(e) => setField("points", digits(e.target.value))}
         />

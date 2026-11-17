@@ -4,16 +4,19 @@ import { AppDataSource } from "../config/data-source";
 import { likePattern } from "../utils/search";
 import { HttpError } from "../middleware/error";
 import { Category } from "../models/Category";
-import { Event, EventFormat, EventStatus, EventType, type EventKind, type EventProgramItem, type PollSettings } from "../models/Event";
+import { Event, EventFormat, EventReviewStatus, EventStatus, EventType, type EventKind, type EventProgramItem, type PollSettings } from "../models/Event";
+import { EventEditor } from "../models/EventEditor";
 import { EventRegistration, OCCUPYING_STATUSES, RegistrationStatus } from "../models/EventRegistration";
 import { Notification, NotificationType } from "../models/Notification";
 import { PollVote } from "../models/PollVote";
+import { Role, type User } from "../models/User";
 import type {
   CreateEventInput,
   EventsQuery,
   MyEventsQuery,
   PollSettingsInput,
   UpdateEventInput,
+  EventReviewDecisionInput,
 } from "../validators/events.schema";
 import { allowedRecipients } from "./notifications.service";
 import { maxWinnerPlace, placesOf, type PlaceDto } from "./winners.service";
@@ -70,6 +73,13 @@ export interface EventDto {
   isOwner: boolean;
   /** Текущий пользователь — владелец или добавленный редактор. */
   canEdit: boolean;
+  /** Текущий пользователь назначен ответственным за направление. */
+  canReview: boolean;
+  /** Данные проверки доступны владельцу, редакторам и ответственному. */
+  reviewStatus?: EventReviewStatus;
+  reviewComment?: string | null;
+  submittedForReviewAt?: Date | null;
+  reviewedAt?: Date | null;
   /** Заняли место: REGISTERED + ATTENDED + MISSED (отменившие не считаются) */
   registeredCount: number;
   /** Запись текущего пользователя; null - не записан */
@@ -185,7 +195,7 @@ function toEventDto(
   info: { counts: Map<string, number>; mine: Map<string, RegistrationStatus> },
   withDetails: boolean,
   poll: { info: PollInfo; userId: string },
-  access: { canEdit: boolean },
+  access: { canEdit: boolean; canReview?: boolean },
 ): EventDto {
   const dto: EventDto = {
     id: event.id,
@@ -211,10 +221,21 @@ function toEventDto(
     organizer: { id: event.organizer.id, firstName: event.organizer.firstName, lastName: event.organizer.lastName },
     isOwner: event.organizer.id === poll.userId,
     canEdit: access.canEdit,
+    canReview: access.canReview ?? false,
     registeredCount: info.counts.get(event.id) ?? 0,
     myRegistrationStatus: info.mine.get(event.id) ?? null,
   };
-  if (!withDetails) return dto;
+  if (!withDetails) {
+    return access.canEdit || access.canReview
+      ? {
+          ...dto,
+          reviewStatus: event.reviewStatus,
+          reviewComment: event.reviewComment,
+          submittedForReviewAt: event.submittedForReviewAt,
+          reviewedAt: event.reviewedAt,
+        }
+      : dto;
+  }
   return {
     ...dto,
     organizer: { ...dto.organizer, department: event.organizer.organizerProfile?.department ?? null, email: event.organizer.email },
@@ -222,6 +243,12 @@ function toEventDto(
     locationDetails: event.locationDetails,
     program: event.program,
     requirements: event.requirements,
+    ...((access.canEdit || access.canReview) && {
+      reviewStatus: event.reviewStatus,
+      reviewComment: event.reviewComment,
+      submittedForReviewAt: event.submittedForReviewAt,
+      reviewedAt: event.reviewedAt,
+    }),
   };
 }
 
@@ -230,6 +257,7 @@ export async function listEvents(query: EventsQuery, userId: string): Promise<Ev
   const qb = events()
     .createQueryBuilder("e")
     .innerJoinAndSelect("e.category", "c")
+    .leftJoinAndSelect("c.responsible", "responsible")
     .innerJoin("e.organizer", "o")
     .addSelect(["o.id", "o.firstName", "o.lastName"])
     .where("e.status = :status", { status: EventStatus.ACTIVE });
@@ -268,6 +296,7 @@ export async function getEvent(id: string, userId: string): Promise<EventDto> {
   const event = await events()
     .createQueryBuilder("e")
     .innerJoinAndSelect("e.category", "c")
+    .leftJoinAndSelect("c.responsible", "responsible")
     .innerJoin("e.organizer", "o")
     .addSelect(["o.id", "o.firstName", "o.lastName", "o.email"])
     .leftJoinAndSelect("o.organizerProfile", "op")
@@ -278,9 +307,10 @@ export async function getEvent(id: string, userId: string): Promise<EventDto> {
     throw new HttpError(404, "Мероприятие не найдено");
   }
   const editable = await canManageEvent(event, userId);
-  if (event.status === EventStatus.DRAFT && !editable) throw new HttpError(404, "Мероприятие не найдено");
+  const reviewable = event.category.responsible?.id === userId && event.reviewStatus === EventReviewStatus.PENDING;
+  if (event.status === EventStatus.DRAFT && !editable && !reviewable) throw new HttpError(404, "Мероприятие не найдено");
   const [info, polls] = await Promise.all([registrationInfo([event.id], userId), pollInfo([event], userId)]);
-  const base = toEventDto(event, info, true, { info: polls, userId }, { canEdit: editable });
+  const base = toEventDto(event, info, true, { info: polls, userId }, { canEdit: editable, canReview: reviewable });
   const dto = base.prizes.length > 0 ? { ...base, places: await placesOf(event) } : base;
   if (!editable) return dto;
   const canceledCount = await registrations().count({
@@ -437,6 +467,19 @@ const NOTIFY_FIELDS: { label: string; fields: (keyof Event)[] }[] = [
 const comparable = (value: unknown) =>
   JSON.stringify(value instanceof Date ? Math.floor(value.getTime() / 60_000) : (value ?? null));
 
+/** После одобрения эти поля зафиксированы проверяющим и больше не меняются. */
+function approvedLockedProblems(event: Event, input: UpdateEventInput): Record<string, string> {
+  if (event.reviewStatus !== EventReviewStatus.APPROVED) return {};
+  const message = "Поле зафиксировано после проверки мероприятия";
+  const problems: Record<string, string> = {};
+  if (input.title !== undefined && input.title !== event.title) problems.title = message;
+  if (input.categoryId !== undefined && input.categoryId !== event.category.id) problems.categoryId = message;
+  if (input.coverUrl !== undefined && comparable(input.coverUrl) !== comparable(event.coverUrl)) problems.coverUrl = message;
+  if (input.points !== undefined && input.points !== event.points) problems.points = message;
+  if (input.price !== undefined && input.price !== event.price) problems.price = message;
+  return problems;
+}
+
 /** Что поменялось для студентов: «дату и время», «место» - по снимку полей до правки */
 function changedForStudents(before: Record<string, string>, event: Event): string[] {
   return NOTIFY_FIELDS.filter((g) => g.fields.some((f) => before[f] !== comparable(event[f]))).map((g) => g.label);
@@ -477,6 +520,11 @@ export async function updateEvent(id: string, input: UpdateEventInput, userId: s
   const event = await findEditable(id, userId);
   if (event.status === EventStatus.COMPLETED) throw new HttpError(409, "Завершённое мероприятие изменить нельзя");
 
+  const lockedProblems = approvedLockedProblems(event, input);
+  if (Object.keys(lockedProblems).length > 0) {
+    throw new HttpError(409, "После одобрения основные поля изменить нельзя", lockedProblems);
+  }
+
   const startsBefore = event.startsAt?.getTime();
   const before = Object.fromEntries(
     NOTIFY_FIELDS.flatMap((g) => g.fields).map((f) => [f, comparable(event[f])]),
@@ -484,6 +532,14 @@ export async function updateEvent(id: string, input: UpdateEventInput, userId: s
   if (input.categoryId) event.category = await findCategory(input.categoryId);
   const pollBefore = pollKey(event.poll);
   assignFields(event, input);
+  // Ответственный должен проверять именно актуальную версию: любое изменение отзывает ожидающую заявку.
+  if (event.status === EventStatus.DRAFT && event.reviewStatus === EventReviewStatus.PENDING) {
+    event.reviewStatus = EventReviewStatus.NOT_SUBMITTED;
+    event.reviewComment = null;
+    event.submittedForReviewAt = null;
+    event.reviewedAt = null;
+    event.reviewer = null;
+  }
   checkDates(event);
   // Призов не меньше, чем занятых мест: убрать приз за 3 место, когда призёр за него уже есть, нельзя
   if (input.prizes) {
@@ -527,6 +583,10 @@ const hasVotes = (eventId: string) => AppDataSource.getRepository(PollVote).exis
 export async function savePendingChanges(id: string, input: UpdateEventInput, userId: string): Promise<EventDto> {
   const event = await findEditable(id, userId);
   if (event.status !== EventStatus.ACTIVE) throw new HttpError(409, "Черновик правок - только у опубликованного мероприятия");
+  const lockedProblems = approvedLockedProblems(event, input);
+  if (Object.keys(lockedProblems).length > 0) {
+    throw new HttpError(409, "После одобрения основные поля изменить нельзя", lockedProblems);
+  }
   if (input.categoryId) await findCategory(input.categoryId);
   // Даты - строками ISO, как придут обратно в редактор
   event.pendingChanges = JSON.parse(JSON.stringify(input)) as Record<string, unknown>;
@@ -542,15 +602,134 @@ export async function discardPendingChanges(id: string, userId: string): Promise
   return getEvent(event.id, userId);
 }
 
-/** Черновик → на доску (ACTIVE); не хватает данных - 400 с ошибками по полям */
-export async function publishEvent(id: string, userId: string): Promise<EventDto> {
+/** Черновик → на обязательную проверку ответственному за направление. */
+export async function submitEventForReview(id: string, userId: string): Promise<EventDto> {
   const event = await findEditable(id, userId);
   if (event.status !== EventStatus.DRAFT) throw new HttpError(409, "Мероприятие уже опубликовано");
+  if (event.reviewStatus === EventReviewStatus.PENDING) throw new HttpError(409, "Мероприятие уже находится на проверке");
+  if (event.reviewStatus === EventReviewStatus.APPROVED) throw new HttpError(409, "Мероприятие уже проверено и готово к публикации");
   const problems = publishProblems(event, true);
-  if (Object.keys(problems).length > 0) throw new HttpError(400, "Чтобы опубликовать, заполните все шаги", problems);
+  if (Object.keys(problems).length > 0) throw new HttpError(400, "Чтобы отправить на проверку, заполните все шаги", problems);
+  const category = await AppDataSource.getRepository(Category).findOne({
+    where: { id: event.category.id },
+    relations: { responsible: true },
+  });
+  const responsible = category?.responsible;
+  if (!responsible || responsible.isBlocked || !responsible.roles.includes(Role.ORGANIZER)) {
+    throw new HttpError(409, "Для этого направления не назначен ответственный — обратитесь к администратору");
+  }
+  if (await canManageEvent(event, responsible.id)) {
+    throw new HttpError(409, "Ответственный не может проверять мероприятие, которым сам управляет — обратитесь к администратору");
+  }
+  event.reviewStatus = EventReviewStatus.PENDING;
+  event.reviewComment = null;
+  event.submittedForReviewAt = new Date();
+  event.reviewedAt = null;
+  event.reviewer = null;
+  await events().save(event);
+  await AppDataSource.getRepository(Notification).save({
+    type: NotificationType.REVIEW_REQUESTED,
+    title: `Новое мероприятие на проверке · ${event.title}`.slice(0, 255),
+    body: `Направление: ${category.name}. Проверьте мероприятие и примите решение.`,
+    eventId: event.id,
+    user: { id: responsible.id },
+  });
+  return getEvent(event.id, userId);
+}
+
+/** Одобренный черновик → в каталог. Публикацию подтверждает именно владелец мероприятия. */
+export async function publishEvent(id: string, userId: string): Promise<EventDto> {
+  const event = await findEditable(id, userId);
+  if (event.organizer.id !== userId) {
+    throw new HttpError(403, "Опубликовать мероприятие может только его создатель");
+  }
+  if (event.status !== EventStatus.DRAFT) throw new HttpError(409, "Мероприятие уже опубликовано");
+  if (event.reviewStatus !== EventReviewStatus.APPROVED) {
+    throw new HttpError(409, "Сначала отправьте мероприятие на проверку и дождитесь одобрения");
+  }
+  const problems = publishProblems(event, true);
+  if (Object.keys(problems).length > 0) {
+    throw new HttpError(400, "Перед публикацией проверьте актуальность данных", problems);
+  }
   event.status = EventStatus.ACTIVE;
   await events().save(event);
   return getEvent(event.id, userId);
+}
+
+/** Заявки, назначенные текущему ответственному, новые сверху. */
+export async function listReviewQueue(userId: string): Promise<EventDto[]> {
+  const list = await events()
+    .createQueryBuilder("e")
+    .innerJoinAndSelect("e.category", "c")
+    .innerJoin("c.responsible", "responsible", "responsible.id = :userId", { userId })
+    .innerJoin("e.organizer", "o")
+    .addSelect(["o.id", "o.firstName", "o.lastName"])
+    .where("e.status = :status", { status: EventStatus.DRAFT })
+    .andWhere("e.reviewStatus = :reviewStatus", { reviewStatus: EventReviewStatus.PENDING })
+    .orderBy("e.submittedForReviewAt", "DESC")
+    .limit(LIST_LIMIT)
+    .getMany();
+  const [info, polls] = await Promise.all([registrationInfo(list.map((event) => event.id), userId), pollInfo(list, userId)]);
+  return list.map((event) =>
+    toEventDto(event, info, false, { info: polls, userId }, { canEdit: false, canReview: true }),
+  );
+}
+
+async function notifyReviewResult(event: Event, approved: boolean, comment: string | null): Promise<void> {
+  const editorRows = await AppDataSource.getRepository(EventEditor).find({
+    where: { event: { id: event.id } },
+    relations: { user: true },
+    select: { id: true, user: { id: true } },
+  });
+  const recipients = [...new Set([event.organizer.id, ...editorRows.map((row) => row.user.id)])];
+  await AppDataSource.getRepository(Notification).insert(
+    recipients.map((id) => ({
+      type: approved ? NotificationType.REVIEW_APPROVED : NotificationType.REVIEW_REJECTED,
+      title: approved ? `Мероприятие проверено · ${event.title}` : `Нужны исправления · ${event.title}`,
+      body: approved ? "Ответственный одобрил мероприятие. Теперь владелец может опубликовать его в каталоге." : comment,
+      eventId: event.id,
+      user: { id },
+    })),
+  );
+}
+
+/** Решение ответственного: одобрение фиксирует основные поля, но не публикует черновик. */
+export async function reviewEvent(
+  id: string,
+  input: EventReviewDecisionInput,
+  reviewerId: string,
+): Promise<{ eventId: string; reviewStatus: EventReviewStatus }> {
+  const approved = input.decision === "APPROVE";
+  const event = await AppDataSource.transaction(async (manager) => {
+    // Блокировка не даёт двум открытым вкладкам одновременно принять разные решения.
+    const locked = await manager
+      .createQueryBuilder(Event, "e")
+      .innerJoinAndSelect("e.organizer", "organizer")
+      .innerJoinAndSelect("e.category", "category")
+      .leftJoinAndSelect("category.responsible", "responsible")
+      .where("e.id = :id", { id })
+      .setLock("pessimistic_write", undefined, ["e"])
+      .getOne();
+    if (!locked || locked.category.responsible?.id !== reviewerId || locked.reviewStatus !== EventReviewStatus.PENDING) {
+      throw new HttpError(404, "Заявка на проверку не найдена");
+    }
+    if (approved) {
+      const problems = publishProblems(locked, true);
+      if (Object.keys(problems).length > 0) {
+        throw new HttpError(409, "Мероприятие изменилось и больше не готово к публикации", problems);
+      }
+      locked.reviewStatus = EventReviewStatus.APPROVED;
+      locked.reviewComment = input.comment ?? null;
+    } else {
+      locked.reviewStatus = EventReviewStatus.REJECTED;
+      locked.reviewComment = input.comment!;
+    }
+    locked.reviewedAt = new Date();
+    locked.reviewer = { id: reviewerId } as User;
+    return manager.save(locked);
+  });
+  await notifyReviewResult(event, approved, event.reviewComment);
+  return { eventId: event.id, reviewStatus: event.reviewStatus };
 }
 
 /** Удалить можно только черновик: на опубликованное могли записаться */

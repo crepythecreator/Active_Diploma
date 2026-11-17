@@ -1,5 +1,6 @@
 import { EventTicketCover } from "@/entities/event";
 import { plural } from "@/shared/lib";
+import { CheckIcon } from "@/shared/ui";
 import { joinLocal } from "../model/form";
 import { CoverUploader } from "./CoverUploader";
 import type { EditorStepProps } from "./EditorStepProps";
@@ -11,7 +12,7 @@ import styles from "./DesignStep.module.css";
  * Шаг 5 «Оформление»: превью обложки (как в каталоге) и загрузка своей, справа - сводка шагов
  * со ссылками «Изменить», организатор и что произойдёт после публикации.
  */
-export function DesignStep({ form, setField, goToStep, published }: EditorStepProps) {
+export function DesignStep({ form, setField, goToStep, published, lockedAfterApproval = false, reviewApproved = false }: EditorStepProps) {
   const seats = Number(form.capacity);
   const isPoll = form.type === "POLL";
   const preview = {
@@ -36,10 +37,19 @@ export function DesignStep({ form, setField, goToStep, published }: EditorStepPr
           <div className={styles.preview}>
             <EventTicketCover event={preview} />
           </div>
-          <CoverUploader coverUrl={form.coverUrl} onChange={(url) => setField("coverUrl", url)} />
+          <CoverUploader coverUrl={form.coverUrl} onChange={(url) => setField("coverUrl", url)} disabled={lockedAfterApproval} />
         </div>
 
         <div className={styles.summaryColumn}>
+          {reviewApproved && (
+            <div className={styles.verified} role="status">
+              <span className={styles.verifiedIcon} aria-hidden="true"><CheckIcon width={18} height={18} /></span>
+              <span>
+                <strong>Событие проверено</strong>
+                <small>Можно публиковать. Название, категория, обложка, баллы и стоимость зафиксированы.</small>
+              </span>
+            </div>
+          )}
           <h3 className={styles.summaryTitle}>Проверьте перед публикацией</h3>
           <PublishChecklist form={form} onEdit={(step) => goToStep?.(step)} />
           <OrganizerCard />

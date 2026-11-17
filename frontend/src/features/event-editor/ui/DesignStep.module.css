@@ -80,6 +80,44 @@
   line-height: 24px;
 }
 
+.verified {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid #9bc9a7;
+  border-radius: 10px;
+  background: #f1fbf3;
+  color: #236b35;
+}
+
+.verifiedIcon {
+  display: grid;
+  flex: 0 0 28px;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #2f8a46;
+  color: #fff;
+}
+
+.verified strong,
+.verified small {
+  display: block;
+}
+
+.verified strong {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.verified small {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 17px;
+  color: #3e704a;
+}
+
 .checklist {
   margin: 0;
   padding: 0;

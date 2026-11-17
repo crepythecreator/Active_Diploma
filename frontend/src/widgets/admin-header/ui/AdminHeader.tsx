@@ -10,6 +10,7 @@ const TABS = [
   { to: ROUTES.admin, label: "Обзор", end: true },
   { to: ROUTES.adminGroups, label: "Группы", end: false },
   { to: ROUTES.adminUsers, label: "Пользователи", end: false },
+  { to: ROUTES.adminCategories, label: "Направления", end: false },
 ];
 
 export interface AdminHeaderProps {
@@ -36,7 +37,7 @@ export function AdminHeader({ title, description, withPeriod = false, back }: Ad
         {TABS.map((t) => (
           <NavLink
             key={t.to}
-            to={{ pathname: t.to, search: t.to === ROUTES.adminUsers ? "" : search }}
+            to={{ pathname: t.to, search: t.to === ROUTES.adminUsers || t.to === ROUTES.adminCategories ? "" : search }}
             end={t.end}
             className={({ isActive }) =>
               [styles.tab, (isActive || (inGroups && t.to === ROUTES.adminGroups)) && styles.tabActive].filter(Boolean).join(" ")

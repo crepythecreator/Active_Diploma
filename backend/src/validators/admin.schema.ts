@@ -20,6 +20,22 @@ export const updateUserSchema = z.strictObject({
   department: z.string().trim().min(1, "Укажите подразделение").max(255).optional(),
 });
 
+/** PATCH /admin/categories/:id — назначить ответственного или снять назначение. */
+export const updateCategoryResponsibleSchema = z.strictObject({
+  responsibleId: z.uuid({ error: "Неверный идентификатор организатора" }).nullable(),
+});
+
+/** GET /admin/organizers?q= — кандидаты в ответственные. */
+export const adminOrganizerSearchSchema = z.object({
+  q: z.string().trim().min(2, "Введите хотя бы 2 символа").max(100),
+});
+
+export function parseCategoryIdParam(value: unknown): string {
+  const id = z.uuid().safeParse(value);
+  if (!id.success) throw new HttpError(404, "Направление не найдено");
+  return id.data;
+}
+
 /** Период статистики: по дате начала мероприятия, [from, to); без границ - всё время */
 export const statsPeriodSchema = z.object({
   from: z.coerce.date({ error: "Некорректная дата" }).optional(),
@@ -40,5 +56,6 @@ export function parseUserIdParam(value: unknown): string {
 
 export type AdminUsersQuery = z.infer<typeof adminUsersQuerySchema>;
 export type UpdateUserInput = z.infer<typeof updateUserSchema>;
+export type UpdateCategoryResponsibleInput = z.infer<typeof updateCategoryResponsibleSchema>;
 export type StatsPeriod = z.infer<typeof statsPeriodSchema>;
 export type GroupStudentsQuery = z.infer<typeof groupStudentsQuerySchema>;

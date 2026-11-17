@@ -91,6 +91,10 @@ export const router = createBrowserRouter([
                     path: `${ROUTES.organizerEvents}/:id/edit`,
                     lazy: () => import("@/pages/event-editor").then((m) => ({ Component: m.EventEditorPage })),
                   },
+                  {
+                    path: ROUTES.organizerReviews,
+                    lazy: () => import("@/pages/event-reviews").then((m) => ({ Component: m.EventReviewsPage })),
+                  },
                 ],
               },
 
@@ -117,6 +121,10 @@ export const router = createBrowserRouter([
                   {
                     path: ROUTES.adminUsers,
                     lazy: () => import("@/pages/admin-users").then((m) => ({ Component: m.AdminUsersPage })),
+                  },
+                  {
+                    path: ROUTES.adminCategories,
+                    lazy: () => import("@/pages/admin-categories").then((m) => ({ Component: m.AdminCategoriesPage })),
                   },
                 ],
               },

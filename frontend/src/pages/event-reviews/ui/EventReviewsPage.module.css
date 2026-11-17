@@ -1,0 +1,10 @@
+.page { display: flex; flex-direction: column; gap: 24px; }
+.list { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 20px; padding: 18px 52px 18px 20px; border: 1px solid var(--color-border, #dedfd8); border-radius: 16px; background: #fff; color: var(--color-text, #20231f); text-decoration: none; }
+.card:hover { border-color: var(--color-primary, #2854e8); }
+.title { grid-column: 1; font-size: 17px; line-height: 22px; }
+.meta { grid-column: 1; font-size: 13px; line-height: 18px; color: var(--color-text-muted, #71756f); }
+.badge { grid-column: 2; grid-row: 1; align-self: start; padding: 4px 9px; border-radius: 6px; background: #fff2cc; color: #805b00; font-size: 12px; font-weight: 600; }
+.arrow { position: absolute; right: 20px; top: 50%; width: 14px; transform: translateY(-50%); color: var(--color-text-muted, #71756f); }
+.empty { margin: 0; padding: 34px; border: 1px dashed var(--color-border, #dedfd8); border-radius: 16px; text-align: center; color: var(--color-text-muted, #71756f); }
+@media (max-width: 560px) { .card { grid-template-columns: 1fr; padding-right: 42px; } .badge { grid-column: 1; grid-row: auto; justify-self: start; order: -1; } }

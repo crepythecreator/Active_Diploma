@@ -12,4 +12,8 @@ export interface EditorStepProps {
   published?: boolean;
   /** В голосовании уже есть голоса - вопрос, варианты и режимы не меняются */
   pollLocked?: boolean;
+  /** После одобрения проверяющим основные поля больше не меняются. */
+  lockedAfterApproval?: boolean;
+  /** Проверка пройдена: на финальном шаге показывается подтверждение. */
+  reviewApproved?: boolean;
 }

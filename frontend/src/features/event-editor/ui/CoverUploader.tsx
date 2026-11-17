@@ -10,10 +10,11 @@ const ACCEPT = ["image/jpeg", "image/png", "image/webp"];
 export interface CoverUploaderProps {
   coverUrl: string;
   onChange: (url: string) => void;
+  disabled?: boolean;
 }
 
 /** Загрузка своей обложки: выбор файла, проверка типа и размера до отправки, «Убрать» - вернуть «билет» */
-export function CoverUploader({ coverUrl, onChange }: CoverUploaderProps) {
+export function CoverUploader({ coverUrl, onChange, disabled = false }: CoverUploaderProps) {
   const input = useRef<HTMLInputElement>(null);
   const [upload, { isLoading }] = useUploadCoverMutation();
   const [error, setError] = useState<string>();
@@ -43,7 +44,7 @@ export function CoverUploader({ coverUrl, onChange }: CoverUploaderProps) {
           e.target.value = ""; // тот же файл ещё раз - снова onChange
         }}
       />
-      <Button variant="outline" fullWidth rightIcon={<ArrowUpIcon />} disabled={isLoading} onClick={() => input.current?.click()}>
+      <Button variant="outline" fullWidth rightIcon={<ArrowUpIcon />} disabled={disabled || isLoading} onClick={() => input.current?.click()}>
         {isLoading ? "Загружаем…" : coverUrl ? "Заменить обложку" : "Загрузить свою обложку"}
       </Button>
       {error ? (
@@ -51,9 +52,9 @@ export function CoverUploader({ coverUrl, onChange }: CoverUploaderProps) {
           {error}
         </p>
       ) : (
-        <p className={styles.uploadHint}>JPG или PNG · до 10 МБ · рекомендуем 1600 × 900</p>
+        <p className={styles.uploadHint}>{disabled ? "Обложка зафиксирована после проверки" : "JPG или PNG · до 10 МБ · рекомендуем 1600 × 900"}</p>
       )}
-      {coverUrl && !isLoading && (
+      {coverUrl && !disabled && !isLoading && (
         <button type="button" className={styles.removeCover} onClick={() => onChange("")}>
           Убрать обложку - показывать «билет»
         </button>

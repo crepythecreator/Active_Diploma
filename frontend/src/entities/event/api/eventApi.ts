@@ -1,6 +1,6 @@
 import { defaultSerializeQueryArgs } from "@reduxjs/toolkit/query/react";
 import { baseApi } from "@/shared/api";
-import type { EventDto, EventInput, EventStatus, EventsQuery, OrganizerEventDto, PollResultsDto, PrizePlace } from "../model/types";
+import type { EventDto, EventInput, EventReviewStatus, EventStatus, EventsQuery, OrganizerEventDto, PollResultsDto, PrizePlace } from "../model/types";
 
 const LIST = { type: "Event" as const, id: "LIST" };
 const MINE = { type: "Event" as const, id: "MINE" };
@@ -31,6 +31,10 @@ export const eventApi = baseApi.injectEndpoints({
     getEditableEvent: build.query<OrganizerEventDto, string>({
       query: (id) => `/events/${id}`,
       providesTags: (_r, _e, id) => [{ type: "Event", id }],
+    }),
+    getReviewQueue: build.query<OrganizerEventDto[], void>({
+      query: () => "/events/review-queue",
+      providesTags: [{ type: "Event", id: "REVIEW_QUEUE" }],
     }),
 
     /** Новый черновик; ответ редактор сам кладёт в кэш getEditableEvent перед переходом на адрес черновика */
@@ -121,9 +125,22 @@ export const eventApi = baseApi.injectEndpoints({
         }
       },
     }),
+    submitEventForReview: build.mutation<OrganizerEventDto, string>({
+      query: (id) => ({ url: `/events/${id}/submit-review`, method: "POST" }),
+      invalidatesTags: (_r, _e, id) => [{ type: "Event", id }, MINE],
+    }),
     publishEvent: build.mutation<OrganizerEventDto, string>({
       query: (id) => ({ url: `/events/${id}/publish`, method: "POST" }),
       invalidatesTags: (_r, _e, id) => [{ type: "Event", id }, LIST, MINE],
+    }),
+    reviewEvent: build.mutation<{ eventId: string; reviewStatus: EventReviewStatus }, { id: string; decision: "APPROVE" | "REJECT"; comment?: string }>({
+      query: ({ id, ...data }) => ({ url: `/events/${id}/review`, method: "POST", data }),
+      invalidatesTags: (_result, _error, { id }) => [
+        { type: "Event", id },
+        { type: "Event", id: "REVIEW_QUEUE" },
+        LIST,
+        MINE,
+      ],
     }),
   }),
 });
@@ -146,6 +163,9 @@ export const {
   useGetPollResultsQuery,
   useSetWinnersMutation,
   useSetPrizesMutation,
+  useSubmitEventForReviewMutation,
+  useGetReviewQueueQuery,
+  useReviewEventMutation,
 } = eventApi;
 
 /** Подгрузить событие заранее (наведение на «Подробнее») - модалка откроется уже с данными */

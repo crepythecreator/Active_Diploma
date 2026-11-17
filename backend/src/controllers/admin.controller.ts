@@ -3,11 +3,15 @@ import { currentUser } from "../middleware/auth";
 import { parseOrThrow } from "../middleware/validate";
 import * as adminService from "../services/admin.service";
 import * as statsService from "../services/stats.service";
+import * as categoriesService from "../services/categories.service";
+import * as eventEditorsService from "../services/eventEditors.service";
 import {
   adminUsersQuerySchema,
   groupStudentsQuerySchema,
   parseUserIdParam,
   statsPeriodSchema,
+  adminOrganizerSearchSchema,
+  parseCategoryIdParam,
 } from "../validators/admin.schema";
 
 /** GET /admin/users */
@@ -18,6 +22,19 @@ export async function listUsers(req: Request, res: Response) {
 /** PATCH /admin/users/:id - роли, блокировка, подразделение */
 export async function updateUser(req: Request, res: Response) {
   res.json(await adminService.updateUser(currentUser(req).id, parseUserIdParam(req.params.id), req.body));
+}
+
+export async function listCategories(_req: Request, res: Response) {
+  res.json(await categoriesService.listAdminCategories());
+}
+
+export async function updateCategoryResponsible(req: Request, res: Response) {
+  res.json(await categoriesService.setResponsible(parseCategoryIdParam(req.params.id), req.body.responsibleId));
+}
+
+export async function searchOrganizers(req: Request, res: Response) {
+  const { q } = parseOrThrow(adminOrganizerSearchSchema, req.query);
+  res.json(await eventEditorsService.searchOrganizers(q));
 }
 
 /** GET /admin/stats/overview?from&to */
