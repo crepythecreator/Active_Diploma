@@ -37,9 +37,6 @@ export function OrganizerEventsPage() {
         description="Черновики видите только вы, опубликованные - все студенты на доске."
         actions={
           <div className={styles.actions}>
-            <ButtonLink to={ROUTES.organizerReviews} variant="outline">
-              Проверка мероприятий
-            </ButtonLink>
             <ButtonLink to={`${ROUTES.eventNew}?type=poll`} variant="outline">
               Создать голосование
             </ButtonLink>

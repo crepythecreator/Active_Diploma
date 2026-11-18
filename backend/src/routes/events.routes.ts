@@ -29,6 +29,7 @@ export const eventsRoutes = Router()
   .get("/", events.listEvents)
   // /mine - раньше /:id, иначе «mine» примут за id
   .get("/mine", requireRole(Role.ORGANIZER), events.listMine)
+  .get("/review-access", requireRole(Role.ORGANIZER), events.reviewAccess)
   .get("/review-queue", requireRole(Role.ORGANIZER), events.reviewQueue)
   .post("/", requireRole(Role.ORGANIZER), validate(createEventSchema), events.createEvent)
   .get("/:id", events.getEvent)

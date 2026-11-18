@@ -32,6 +32,10 @@ export const eventApi = baseApi.injectEndpoints({
       query: (id) => `/events/${id}`,
       providesTags: (_r, _e, id) => [{ type: "Event", id }],
     }),
+    getReviewAccess: build.query<{ canReview: boolean }, void>({
+      query: () => "/events/review-access",
+      providesTags: [{ type: "Event", id: "REVIEW_ACCESS" }],
+    }),
     getReviewQueue: build.query<OrganizerEventDto[], void>({
       query: () => "/events/review-queue",
       providesTags: [{ type: "Event", id: "REVIEW_QUEUE" }],
@@ -164,6 +168,7 @@ export const {
   useSetWinnersMutation,
   useSetPrizesMutation,
   useSubmitEventForReviewMutation,
+  useGetReviewAccessQuery,
   useGetReviewQueueQuery,
   useReviewEventMutation,
 } = eventApi;

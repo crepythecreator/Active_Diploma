@@ -23,6 +23,7 @@ export const categoryApi = baseApi.injectEndpoints({
         method: "PATCH",
         data: { responsibleId },
       }),
+      invalidatesTags: [{ type: "Event", id: "REVIEW_ACCESS" }],
       async onQueryStarted({ categoryId }, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;

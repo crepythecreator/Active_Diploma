@@ -26,6 +26,7 @@ export {
   useGetPollResultsQuery,
   useSetWinnersMutation,
   useSetPrizesMutation,
+  useGetReviewAccessQuery,
   useGetReviewQueueQuery,
   useReviewEventMutation,
 } from "./api/eventApi";

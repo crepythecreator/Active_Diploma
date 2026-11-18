@@ -30,6 +30,11 @@ export async function reviewQueue(req: Request, res: Response) {
   res.json(await eventsService.listReviewQueue(currentUser(req).id));
 }
 
+/** GET /events/review-access — показывать ли текущему организатору раздел проверки. */
+export async function reviewAccess(req: Request, res: Response) {
+  res.json({ canReview: await eventsService.canReviewEvents(currentUser(req).id) });
+}
+
 /** POST /events - ORGANIZER, новый черновик */
 export async function createEvent(req: Request, res: Response) {
   res.status(201).json(await eventsService.createEvent(req.body, currentUser(req).id));

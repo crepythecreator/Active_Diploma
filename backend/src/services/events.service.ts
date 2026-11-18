@@ -658,6 +658,9 @@ export async function publishEvent(id: string, userId: string): Promise<EventDto
 
 /** Заявки, назначенные текущему ответственному, новые сверху. */
 export async function listReviewQueue(userId: string): Promise<EventDto[]> {
+  if (!(await canReviewEvents(userId))) {
+    throw new HttpError(403, "Раздел проверки доступен только ответственным за направления");
+  }
   const list = await events()
     .createQueryBuilder("e")
     .innerJoinAndSelect("e.category", "c")
@@ -673,6 +676,11 @@ export async function listReviewQueue(userId: string): Promise<EventDto[]> {
   return list.map((event) =>
     toEventDto(event, info, false, { info: polls, userId }, { canEdit: false, canReview: true }),
   );
+}
+
+/** Есть ли у организатора хотя бы одно направление, за мероприятия которого он отвечает. */
+export async function canReviewEvents(userId: string): Promise<boolean> {
+  return AppDataSource.getRepository(Category).exists({ where: { responsible: { id: userId } } });
 }
 
 async function notifyReviewResult(event: Event, approved: boolean, comment: string | null): Promise<void> {

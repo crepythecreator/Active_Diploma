@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { useGetReviewQueueQuery } from "@/entities/event";
+import { useGetReviewAccessQuery, useGetReviewQueueQuery } from "@/entities/event";
+import { ForbiddenPage } from "@/pages/forbidden";
 import { eventPath, ROUTES } from "@/shared/config";
 import { formatEventDateTime } from "@/shared/lib";
 import { Alert, ArrowUpRightIcon, Button, ButtonLink, PageTitle, Skeleton } from "@/shared/ui";
@@ -7,7 +8,18 @@ import styles from "./EventReviewsPage.module.css";
 
 /** Очередь черновиков направлений, за которые отвечает текущий организатор. */
 export function EventReviewsPage() {
-  const queue = useGetReviewQueueQuery();
+  const access = useGetReviewAccessQuery();
+  const queue = useGetReviewQueueQuery(undefined, { skip: !access.data?.canReview });
+
+  if (access.isLoading) {
+    return <div className={styles.list}><Skeleton height={112} radius={16} /></div>;
+  }
+  if (access.data && !access.data.canReview) {
+    return <ForbiddenPage reason="Раздел доступен только ответственным за направления." />;
+  }
+  if (access.isError) {
+    return <Alert>Не удалось проверить доступ к разделу. <Button variant="text" onClick={() => access.refetch()}>Повторить</Button></Alert>;
+  }
 
   return (
     <div className={styles.page}>
