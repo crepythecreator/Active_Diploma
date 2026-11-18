@@ -42,6 +42,34 @@ export const statsPeriodSchema = z.object({
   to: z.coerce.date({ error: "Некорректная дата" }).optional(),
 });
 
+export const ADMIN_STATS_REPORT_FIELDS = [
+  "student",
+  "email",
+  "group",
+  "course",
+  "points",
+  "registered",
+  "attended",
+  "missed",
+  "canceled",
+  "attendanceRate",
+  "pointsAwarded",
+] as const;
+
+/** Настраиваемый отчёт по студентам: период плюс необязательный срез по курсу, группе или студенту. */
+export const adminStatsReportSchema = z.strictObject({
+  fields: z
+    .array(z.enum(ADMIN_STATS_REPORT_FIELDS))
+    .min(1, "Выберите хотя бы одно поле")
+    .max(ADMIN_STATS_REPORT_FIELDS.length)
+    .refine((fields) => new Set(fields).size === fields.length, "Поля отчёта не должны повторяться"),
+  from: z.coerce.date({ error: "Некорректная дата" }).optional(),
+  to: z.coerce.date({ error: "Некорректная дата" }).optional(),
+  course: z.number().int().min(1).max(6).optional(),
+  group: z.string().trim().min(1).max(50).optional(),
+  studentId: z.uuid({ error: "Неверный идентификатор студента" }).optional(),
+});
+
 /** GET /admin/stats/students - студенты группы */
 export const groupStudentsQuerySchema = statsPeriodSchema.extend({
   group: z.string().trim().min(1, "Укажите группу").max(50),
@@ -58,4 +86,6 @@ export type AdminUsersQuery = z.infer<typeof adminUsersQuerySchema>;
 export type UpdateUserInput = z.infer<typeof updateUserSchema>;
 export type UpdateCategoryResponsibleInput = z.infer<typeof updateCategoryResponsibleSchema>;
 export type StatsPeriod = z.infer<typeof statsPeriodSchema>;
+export type AdminStatsReportInput = z.infer<typeof adminStatsReportSchema>;
+export type AdminStatsReportField = AdminStatsReportInput["fields"][number];
 export type GroupStudentsQuery = z.infer<typeof groupStudentsQuerySchema>;

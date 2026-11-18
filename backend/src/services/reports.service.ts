@@ -5,7 +5,7 @@ import { HttpError } from "../middleware/error";
 import { Event, EventFormat, EventStatus, EventType } from "../models/Event";
 import { EventRegistration, RegistrationStatus } from "../models/EventRegistration";
 import { Role } from "../models/User";
-import type { StatsPeriod } from "../validators/admin.schema";
+import type { AdminStatsReportField, AdminStatsReportInput, StatsPeriod } from "../validators/admin.schema";
 import type { EventReportField } from "../validators/events.schema";
 import { pollResults } from "./polls.service";
 import { placesOf } from "./winners.service";
@@ -75,6 +75,42 @@ interface EventReportData {
 
 export interface EventReportPreview {
   columns: { field: EventReportField; header: string; value: ReportValue }[];
+}
+
+const ADMIN_STATS_COLUMNS: Record<AdminStatsReportField, ReportColumn> = {
+  student: { header: "Студент", width: 30 },
+  email: { header: "Электронная почта", width: 32 },
+  group: { header: "Группа", width: 18 },
+  course: { header: "Курс", width: 10 },
+  points: { header: "Баллы всего", width: 16 },
+  registered: { header: "Записей", width: 14 },
+  attended: { header: "Посещений", width: 14 },
+  missed: { header: "Пропусков", width: 14 },
+  canceled: { header: "Отмен записей", width: 16 },
+  attendanceRate: { header: "Явка", width: 12 },
+  pointsAwarded: { header: "Баллов за период", width: 20 },
+};
+
+interface AdminStatsRow {
+  studentId: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  groupName: string;
+  course: number;
+  points: number;
+  registered: number;
+  attended: number;
+  missed: number;
+  canceled: number;
+  completedRegistered: number;
+  pointsAwarded: number;
+}
+
+export interface AdminStatsReportPreview {
+  columns: { field: AdminStatsReportField; header: string }[];
+  rows: ReportValue[][];
+  total: number;
 }
 
 /** «07.11.2026», многодневное - «07.11.2026 - 08.11.2026» (по часовому поясу вуза) */
@@ -271,6 +307,93 @@ async function finish(workbook: ExcelJS.Workbook, _sheet: ExcelJS.Worksheet, fil
 
 const attendanceRate = (attended: number, completedRegistered: number) =>
   completedRegistered > 0 ? `${Math.round((attended / completedRegistered) * 100)}%` : "—";
+
+async function adminStatsRows(input: AdminStatsReportInput): Promise<AdminStatsRow[]> {
+  const params: unknown[] = [];
+  const eventConditions = ["e.status IN ('ACTIVE', 'COMPLETED')", "e.type = 'EVENT'"];
+  if (input.from) {
+    params.push(input.from);
+    eventConditions.push(`e."startsAt" >= $${params.length}`);
+  }
+  if (input.to) {
+    params.push(input.to);
+    eventConditions.push(`e."startsAt" < $${params.length}`);
+  }
+
+  const studentConditions: string[] = [];
+  if (input.course !== undefined) {
+    params.push(input.course);
+    studentConditions.push(`sp.course = $${params.length}`);
+  }
+  if (input.group !== undefined) {
+    params.push(input.group);
+    studentConditions.push(`sp."groupName" = $${params.length}`);
+  }
+  if (input.studentId !== undefined) {
+    params.push(input.studentId);
+    studentConditions.push(`u.id = $${params.length}`);
+  }
+
+  return AppDataSource.query(
+    `SELECT u.id AS "studentId", u."firstName", u."lastName", u.email,
+            sp."groupName", sp.course, sp.points,
+            count(r.id) FILTER (WHERE e.id IS NOT NULL AND r.status <> 'CANCELED')::int AS registered,
+            count(r.id) FILTER (WHERE e.id IS NOT NULL AND r.status = 'ATTENDED')::int AS attended,
+            count(r.id) FILTER (WHERE e.id IS NOT NULL AND r.status = 'MISSED')::int AS missed,
+            count(r.id) FILTER (WHERE e.id IS NOT NULL AND r.status = 'CANCELED')::int AS canceled,
+            count(r.id) FILTER (WHERE e.id IS NOT NULL AND e.status = 'COMPLETED' AND r.status <> 'CANCELED')::int AS "completedRegistered",
+            coalesce(sum(r."pointsAwarded") FILTER (WHERE e.id IS NOT NULL), 0)::int AS "pointsAwarded"
+     FROM student_profiles sp
+     JOIN users u ON u.id = sp."userId"
+     LEFT JOIN event_registrations r ON r."userId" = u.id
+     LEFT JOIN events e ON e.id = r."eventId" AND ${eventConditions.join(" AND ")}
+     ${studentConditions.length > 0 ? `WHERE ${studentConditions.join(" AND ")}` : ""}
+     GROUP BY u.id, sp.id
+     ORDER BY u."lastName", u."firstName", u.id`,
+    params,
+  ) as Promise<AdminStatsRow[]>;
+}
+
+function adminStatsValues(row: AdminStatsRow): Record<AdminStatsReportField, ReportValue> {
+  return {
+    student: `${row.lastName} ${row.firstName}`,
+    email: row.email,
+    group: row.groupName,
+    course: row.course,
+    points: row.points,
+    registered: row.registered,
+    attended: row.attended,
+    missed: row.missed,
+    canceled: row.canceled,
+    attendanceRate: attendanceRate(row.attended, row.completedRegistered),
+    pointsAwarded: row.pointsAwarded,
+  };
+}
+
+/** Настраиваемый административный отчёт: одна строка на студента с выбранными колонками и срезом. */
+export async function customAdminStatsReport(input: AdminStatsReportInput): Promise<EventReport> {
+  const rows = await adminStatsRows(input);
+  const workbook = new ExcelJS.Workbook();
+  const sheet = workbook.addWorksheet("Студенты");
+  sheet.columns = input.fields.map((field) => ADMIN_STATS_COLUMNS[field]);
+  sheet.addRows(rows.map((row) => {
+    const values = adminStatsValues(row);
+    return input.fields.map((field) => values[field]);
+  }));
+  return finishWorkbook(workbook, "Статистика студентов.xlsx");
+}
+
+export async function customAdminStatsPreview(input: AdminStatsReportInput): Promise<AdminStatsReportPreview> {
+  const rows = await adminStatsRows(input);
+  return {
+    columns: input.fields.map((field) => ({ field, header: ADMIN_STATS_COLUMNS[field].header })),
+    rows: rows.slice(0, 8).map((row) => {
+      const values = adminStatsValues(row);
+      return input.fields.map((field) => values[field]);
+    }),
+    total: rows.length,
+  };
+}
 
 /** Полный административный отчёт по текущему периоду статистики, каждый срез — на отдельном листе. */
 export async function adminStatsReport(period: StatsPeriod): Promise<EventReport> {

@@ -13,6 +13,7 @@ import {
   statsPeriodSchema,
   adminOrganizerSearchSchema,
   parseCategoryIdParam,
+  adminStatsReportSchema,
 } from "../validators/admin.schema";
 
 /** GET /admin/users */
@@ -50,6 +51,20 @@ export async function statsReport(req: Request, res: Response) {
     .type("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     .attachment(report.fileName)
     .send(report.buffer);
+}
+
+/** POST /admin/stats/report — настраиваемый отчёт по студентам. */
+export async function customStatsReport(req: Request, res: Response) {
+  const report = await reportsService.customAdminStatsReport(req.body);
+  res
+    .type("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    .attachment(report.fileName)
+    .send(report.buffer);
+}
+
+/** POST /admin/stats/report/preview — первые строки настраиваемого отчёта. */
+export async function customStatsReportPreview(req: Request, res: Response) {
+  res.json(await reportsService.customAdminStatsPreview(req.body));
 }
 
 /** GET /admin/stats/groups?from&to */

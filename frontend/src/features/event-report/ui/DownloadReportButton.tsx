@@ -73,7 +73,7 @@ export function DownloadReportButton({ event, fullWidth }: DownloadReportButtonP
       >
         Создать отчёт
       </Button>
-      <Modal open={open} onClose={() => setOpen(false)} label="Конструктор отчёта" width={640}>
+      <Modal open={open} onClose={() => setOpen(false)} label="Конструктор отчёта" width={1100}>
         {(close) => (
           <div className={styles.dialog}>
             <div className={styles.header}>

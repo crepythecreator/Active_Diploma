@@ -1,15 +1,257 @@
 .root {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
 }
 
-.root p {
-  max-width: 280px;
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px;
+}
+
+.header,
+.fieldsHeader,
+.previewHead,
+.footer {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  color: var(--color-primary, #2854e8);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 14px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.title {
   margin: 0;
-  color: var(--color-danger, #c2412d);
+  font-size: 26px;
+  line-height: 32px;
+}
+
+.lead,
+.count {
+  margin: 0;
+  color: var(--color-text-muted, #71756f);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.lead {
+  margin-top: 6px;
+}
+
+.close {
+  display: grid;
+  flex: 0 0 40px;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-surface-muted, #eeeee9);
+  color: var(--color-text, #20231f);
+  cursor: pointer;
+}
+
+.filters,
+.preview {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--color-border, #dedfd8);
+  border-radius: 14px;
+}
+
+.filters {
+  background: var(--color-page, #f4f3ef);
+}
+
+.sectionHead h3,
+.sectionHead p,
+.previewHead h3,
+.previewHead p {
+  margin: 0;
+}
+
+.sectionHead h3,
+.previewHead h3 {
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.sectionHead p,
+.previewHead p,
+.previewHead span,
+.previewState {
+  margin-top: 3px;
+  color: var(--color-text-muted, #71756f);
   font-size: 12px;
-  line-height: 16px;
-  text-align: right;
+  line-height: 17px;
+}
+
+.filterGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.fieldsHeader {
+  align-items: flex-end;
+  margin-bottom: 14px;
+}
+
+.selectionActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.selectionActions button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary, #2854e8);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.group {
+  min-width: 0;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--color-border, #dedfd8);
+  border-radius: 12px;
+}
+
+.group legend {
+  padding: 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.fieldsList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 18px;
+}
+
+.preview {
+  background: #fff;
+}
+
+.previewHead {
+  margin-bottom: 14px;
+}
+
+.previewHead span {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.previewState {
+  margin-bottom: 0;
+}
+
+.previewScroll {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--color-border, #dedfd8);
+  border-radius: 8px;
+}
+
+.preview table {
+  min-width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.preview th,
+.preview td {
+  min-width: 130px;
+  padding: 10px 12px;
+  border-right: 1px solid var(--color-border, #dedfd8);
+  border-bottom: 1px solid var(--color-border, #dedfd8);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.preview th:last-child,
+.preview td:last-child {
+  border-right: 0;
+}
+
+.preview tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.preview th {
+  background: var(--color-surface-muted, #eeeee9);
+  font-weight: 700;
+}
+
+.preview td {
+  color: var(--color-text-muted, #71756f);
+}
+
+.footer {
+  align-items: center;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-border, #dedfd8);
+}
+
+.footerActions {
+  display: flex;
+  gap: 12px;
+}
+
+@media (max-width: 900px) {
+  .filterGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fieldsList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .dialog {
+    gap: 20px;
+    padding: 12px 20px 24px;
+  }
+
+  .filterGrid,
+  .groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fieldsHeader,
+  .previewHead,
+  .footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .footerActions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
 }
