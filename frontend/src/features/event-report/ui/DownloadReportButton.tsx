@@ -3,8 +3,10 @@ import {
   DEFAULT_EVENT_REPORT_FIELDS,
   eventReportFieldGroups,
   fetchEventReport,
+  fetchEventReportPreview,
   type EventDto,
   type EventReportField,
+  type EventReportPreview,
 } from "@/entities/event";
 import { downloadFile } from "@/shared/lib";
 import { Alert, ArrowDownIcon, Button, Checkbox, CloseIcon, Modal } from "@/shared/ui";
@@ -25,6 +27,9 @@ export function DownloadReportButton({ event, fullWidth }: DownloadReportButtonP
   const initialFields = DEFAULT_EVENT_REPORT_FIELDS[event.type].filter((field) => allFields.includes(field));
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<EventReportField[]>(initialFields);
+  const [preview, setPreview] = useState<EventReportPreview>();
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const [previewError, setPreviewError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -42,14 +47,28 @@ export function DownloadReportButton({ event, fullWidth }: DownloadReportButtonP
     }
   };
 
+  const openGenerator = async () => {
+    setError(null);
+    setPreviewError(null);
+    setOpen(true);
+    setPreviewLoading(true);
+    try {
+      setPreview(await fetchEventReportPreview(event.id, allFields));
+    } catch {
+      setPreviewError("Не удалось загрузить предпросмотр. Можно повторить или сразу скачать отчёт.");
+    } finally {
+      setPreviewLoading(false);
+    }
+  };
+
+  const previewByField = new Map(preview?.columns.map((column) => [column.field, column]));
+  const selectedPreview = allFields.filter((field) => selected.includes(field)).map((field) => previewByField.get(field)).filter(Boolean);
+
   return (
     <div className={styles.root}>
       <Button
         rightIcon={<ArrowDownIcon />}
-        onClick={() => {
-          setError(null);
-          setOpen(true);
-        }}
+        onClick={() => void openGenerator()}
         fullWidth={fullWidth}
       >
         Создать отчёт
@@ -94,6 +113,40 @@ export function DownloadReportButton({ event, fullWidth }: DownloadReportButtonP
                 </fieldset>
               ))}
             </div>
+
+            <section className={styles.preview} aria-labelledby="report-preview-title">
+              <div className={styles.previewHead}>
+                <div>
+                  <h3 id="report-preview-title">Предпросмотр XLSX</h3>
+                  <p>Колонки расположатся в файле в таком порядке.</p>
+                </div>
+                {!previewLoading && previewError && (
+                  <button type="button" onClick={() => void openGenerator()}>Повторить</button>
+                )}
+              </div>
+              {previewLoading ? (
+                <p className={styles.previewState}>Загружаем реальные данные…</p>
+              ) : previewError ? (
+                <Alert>{previewError}</Alert>
+              ) : selectedPreview.length === 0 ? (
+                <p className={styles.previewState}>Выберите хотя бы одно поле — здесь появится таблица.</p>
+              ) : (
+                <div className={styles.previewScroll}>
+                  <table>
+                    <thead>
+                      <tr>{selectedPreview.map((column) => <th key={column!.field}>{column!.header}</th>)}</tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        {selectedPreview.map((column) => (
+                          <td key={column!.field}>{String(column!.value) || "—"}</td>
+                        ))}
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
 
             {anonymous && <Alert variant="info">Поимённые голоса недоступны для анонимного голосования.</Alert>}
             {error && <Alert>{error}</Alert>}

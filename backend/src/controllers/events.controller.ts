@@ -120,3 +120,16 @@ export async function downloadReport(req: Request, res: Response) {
     .attachment(report.fileName)
     .send(report.buffer);
 }
+
+/** POST /events/:id/report/preview — реальные значения выбранных колонок до скачивания. */
+export async function previewReport(req: Request, res: Response) {
+  const actor = currentUser(req);
+  res.json(
+    await reportsService.eventReportPreview(
+      parseEventId(req.params.id),
+      actor.id,
+      actor.roles,
+      (req.body as { fields: EventReportField[] }).fields,
+    ),
+  );
+}

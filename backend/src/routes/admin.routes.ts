@@ -15,6 +15,7 @@ export const adminRoutes = Router()
   .get("/categories", admin.listCategories)
   .patch("/categories/:id", validate(updateCategoryResponsibleSchema), admin.updateCategoryResponsible)
   .get("/stats/overview", admin.overview)
+  .get("/stats/report", admin.statsReport)
   .get("/stats/groups", admin.groups)
   .get("/stats/students", admin.groupStudents)
   .get("/stats/students/:id", admin.student);

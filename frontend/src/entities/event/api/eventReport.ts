@@ -26,6 +26,10 @@ export interface EventReportFieldGroup {
   fields: { value: EventReportField; label: string }[];
 }
 
+export interface EventReportPreview {
+  columns: { field: EventReportField; header: string; value: string | number }[];
+}
+
 const EVENT_GROUPS: EventReportFieldGroup[] = [
   {
     title: "О мероприятии",
@@ -116,4 +120,9 @@ export async function fetchEventReport(eventId: string, fields: EventReportField
     }
     throw new Error(message);
   }
+}
+
+export async function fetchEventReportPreview(eventId: string, fields: EventReportField[]): Promise<EventReportPreview> {
+  const response = await http.post<EventReportPreview>(`/events/${eventId}/report/preview`, { fields });
+  return response.data;
 }

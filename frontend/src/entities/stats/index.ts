@@ -7,6 +7,7 @@ export {
   useGetStudentStatsQuery,
 } from "./api/statsApi";
 export { attendanceRate, formatRate, isStatsPeriod, periodRange, STATS_PERIODS } from "./model/period";
+export { fetchAdminStatsReport } from "./api/statsReport";
 export type { StatsPeriod } from "./model/period";
 export type {
   AboutSummary,

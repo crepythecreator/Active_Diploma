@@ -1,0 +1,15 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.root p {
+  max-width: 280px;
+  margin: 0;
+  color: var(--color-danger, #c2412d);
+  font-size: 12px;
+  line-height: 16px;
+  text-align: right;
+}

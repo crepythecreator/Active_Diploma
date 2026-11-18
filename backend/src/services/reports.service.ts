@@ -5,11 +5,13 @@ import { HttpError } from "../middleware/error";
 import { Event, EventFormat, EventStatus, EventType } from "../models/Event";
 import { EventRegistration, RegistrationStatus } from "../models/EventRegistration";
 import { Role } from "../models/User";
+import type { StatsPeriod } from "../validators/admin.schema";
 import type { EventReportField } from "../validators/events.schema";
 import { pollResults } from "./polls.service";
 import { placesOf } from "./winners.service";
 import { listForEvent, type StudentBriefDto } from "./studentOrganizers.service";
 import { assertCanManageEvent } from "./eventAccess.service";
+import { groups as statsGroups, overview } from "./stats.service";
 
 interface ReportColumn {
   header: string;
@@ -62,6 +64,19 @@ export interface EventReport {
   buffer: Buffer;
 }
 
+type ReportValue = string | number;
+
+interface EventReportData {
+  fileName: string;
+  selected: EventReportField[];
+  columns: Partial<Record<EventReportField, ReportColumn>>;
+  values: Partial<Record<EventReportField, ReportValue>>;
+}
+
+export interface EventReportPreview {
+  columns: { field: EventReportField; header: string; value: ReportValue }[];
+}
+
 /** «07.11.2026», многодневное - «07.11.2026 - 08.11.2026» (по часовому поясу вуза) */
 function formatDates(startsAt: Date, endsAt: Date): string {
   const format = new Intl.DateTimeFormat("ru-RU", { timeZone: env.APP_TIMEZONE, day: "2-digit", month: "2-digit", year: "numeric" });
@@ -105,13 +120,13 @@ function setColumns(sheet: ExcelJS.Worksheet, selected: EventReportField[], colu
   sheet.columns = selected.map((field) => columns[field]!);
 }
 
-/** Отчёт по завершённому мероприятию: один лист, одна строка; участники - кто пришёл */
-export async function eventReport(
+/** Данные отчёта и предпросмотра: одна и та же выборка гарантирует совпадение с XLSX. */
+async function buildEventReportData(
   eventId: string,
   actorId: string,
   roles: Role[],
   requestedFields?: EventReportField[],
-): Promise<EventReport> {
+): Promise<EventReportData> {
   const event = await AppDataSource.getRepository(Event).findOne({
     where: { id: eventId },
     relations: { organizer: { organizerProfile: true }, category: true },
@@ -119,7 +134,7 @@ export async function eventReport(
   if (!roles.includes(Role.ADMIN)) await assertCanManageEvent(event, actorId);
   if (!event) throw new HttpError(404, "Мероприятие не найдено");
   if (event.status !== EventStatus.COMPLETED) throw new HttpError(409, "Отчёт доступен после завершения мероприятия");
-  if (event.type === EventType.POLL) return pollReport(event, requestedFields);
+  if (event.type === EventType.POLL) return pollReportData(event, requestedFields);
 
   const selected = selectFields(requestedFields, EVENT_COLUMNS, DEFAULT_EVENT_FIELDS);
 
@@ -138,10 +153,7 @@ export async function eventReport(
   const team = await listForEvent(eventId);
   const places = await placesOf(event);
 
-  const workbook = new ExcelJS.Workbook();
-  const sheet = workbook.addWorksheet("Отчёт");
-  setColumns(sheet, selected, EVENT_COLUMNS);
-  const values: Partial<Record<EventReportField, string | number>> = {
+  const values: Partial<Record<EventReportField, ReportValue>> = {
     title: event.title,
     category: event.category.name,
     // У завершённого даты есть всегда (CHECK в Event)
@@ -159,9 +171,40 @@ export async function eventReport(
     studentOrganizers: studentLines(team),
     achievements: achievementLines(places),
   };
-  sheet.addRow(selected.map((field) => values[field] ?? ""));
+  return { fileName: `Отчёт - ${event.title}.xlsx`, selected, columns: EVENT_COLUMNS, values };
+}
 
-  return finish(workbook, sheet, `Отчёт - ${event.title}.xlsx`);
+/** Отчёт по завершённому мероприятию: один лист, одна строка; участники - кто пришёл. */
+export async function eventReport(
+  eventId: string,
+  actorId: string,
+  roles: Role[],
+  requestedFields?: EventReportField[],
+): Promise<EventReport> {
+  const data = await buildEventReportData(eventId, actorId, roles, requestedFields);
+  const workbook = new ExcelJS.Workbook();
+  const sheet = workbook.addWorksheet("Отчёт");
+  setColumns(sheet, data.selected, data.columns);
+  sheet.addRow(data.selected.map((field) => data.values[field] ?? ""));
+  return finish(workbook, sheet, data.fileName);
+}
+
+export async function eventReportPreview(
+  eventId: string,
+  actorId: string,
+  roles: Role[],
+  requestedFields?: EventReportField[],
+): Promise<EventReportPreview> {
+  const data = await buildEventReportData(eventId, actorId, roles, requestedFields);
+  const previewValue = (value: ReportValue): ReportValue =>
+    typeof value === "string" && value.length > 600 ? `${value.slice(0, 600).trimEnd()}\n…` : value;
+  return {
+    columns: data.selected.map((field) => ({
+      field,
+      header: data.columns[field]!.header,
+      value: previewValue(data.values[field] ?? ""),
+    })),
+  };
 }
 
 const percent = (part: number, total: number) => (total > 0 ? Math.round((part / total) * 100) : 0);
@@ -170,17 +213,14 @@ const percent = (part: number, total: number) => (total > 0 ? Math.round((part /
  * Отчёт по завершённому голосованию: один лист, одна строка, как у мероприятия. Результаты - нумерованным
  * списком «Вариант - 12 (40%)» (доля - от проголосовавших). У открытого - ещё колонка «Голоса» поимённо.
  */
-async function pollReport(event: Event, requestedFields?: EventReportField[]): Promise<EventReport> {
+async function pollReportData(event: Event, requestedFields?: EventReportField[]): Promise<EventReportData> {
   const results = await pollResults(event.id, event.organizer.id, env.APP_TIMEZONE);
   const availableColumns = results.voters ? POLL_COLUMNS : { ...POLL_COLUMNS, votes: undefined };
   const defaults = results.voters ? DEFAULT_POLL_FIELDS : DEFAULT_POLL_FIELDS.filter((field) => field !== "votes");
   const selected = selectFields(requestedFields, availableColumns, defaults);
   const textOf = new Map(results.options.map((o) => [o.id, o.text]));
 
-  const workbook = new ExcelJS.Workbook();
-  const sheet = workbook.addWorksheet("Отчёт");
-  setColumns(sheet, selected, availableColumns);
-  const values: Partial<Record<EventReportField, string | number>> = {
+  const values: Partial<Record<EventReportField, ReportValue>> = {
     title: event.title,
     category: event.category.name,
     dates: formatDates(event.startsAt!, event.endsAt!),
@@ -199,12 +239,11 @@ async function pollReport(event: Event, requestedFields?: EventReportField[]): P
       )
       .join("\n") ?? "",
   };
-  sheet.addRow(selected.map((field) => values[field] ?? ""));
-  return finish(workbook, sheet, `Итоги голосования - ${event.title}.xlsx`);
+  return { fileName: `Итоги голосования - ${event.title}.xlsx`, selected, columns: availableColumns, values };
 }
 
-/** Оформление листа (рамки, шапка, закреплённая первая строка) и файл */
-async function finish(workbook: ExcelJS.Workbook, sheet: ExcelJS.Worksheet, fileName: string): Promise<EventReport> {
+/** Единое оформление листов отчётов: рамки, шапка и закреплённая первая строка. */
+function styleSheet(sheet: ExcelJS.Worksheet): void {
   const border = { style: "thin", color: { argb: "FFBFBFBF" } } as const;
   sheet.eachRow((row, index) => {
     row.eachCell({ includeEmpty: true }, (cell) => {
@@ -217,7 +256,110 @@ async function finish(workbook: ExcelJS.Workbook, sheet: ExcelJS.Worksheet, file
     });
   });
   sheet.views = [{ state: "frozen", ySplit: 1 }];
+}
 
+async function finishWorkbook(workbook: ExcelJS.Workbook, fileName: string): Promise<EventReport> {
+  workbook.worksheets.forEach(styleSheet);
   const buffer = Buffer.from(await workbook.xlsx.writeBuffer());
   return { fileName, buffer };
+}
+
+/** Оформление одного листа и готовый файл. */
+async function finish(workbook: ExcelJS.Workbook, _sheet: ExcelJS.Worksheet, fileName: string): Promise<EventReport> {
+  return finishWorkbook(workbook, fileName);
+}
+
+const attendanceRate = (attended: number, completedRegistered: number) =>
+  completedRegistered > 0 ? `${Math.round((attended / completedRegistered) * 100)}%` : "—";
+
+/** Полный административный отчёт по текущему периоду статистики, каждый срез — на отдельном листе. */
+export async function adminStatsReport(period: StatsPeriod): Promise<EventReport> {
+  const [data, groupRows] = await Promise.all([overview(period), statsGroups(period)]);
+  const workbook = new ExcelJS.Workbook();
+
+  const summary = workbook.addWorksheet("Сводка");
+  summary.columns = [{ header: "Показатель", width: 34 }, { header: "Значение", width: 20 }];
+  summary.addRows([
+    ["Мероприятий", data.totals.events],
+    ["Завершено", data.totals.completed],
+    ["Активно", data.totals.active],
+    ["Записались", data.totals.registered],
+    ["Пришли", data.totals.attended],
+    ["Не пришли", data.totals.missed],
+    ["Отменили запись", data.totals.canceled],
+    ["Явка", attendanceRate(data.totals.attended, data.totals.completedRegistered)],
+    ["Активных студентов", data.totals.activeStudents],
+    ["Всего студентов", data.totals.students],
+    ["Начислено баллов", data.totals.pointsAwarded],
+  ]);
+
+  const months = workbook.addWorksheet("По месяцам");
+  months.columns = [
+    { header: "Месяц", width: 16 }, { header: "Мероприятий", width: 16 }, { header: "Записались", width: 16 },
+    { header: "Пришли", width: 14 }, { header: "Не пришли", width: 14 }, { header: "Явка", width: 12 },
+  ];
+  months.addRows(data.byMonth.map((row) => [
+    row.month, row.events, row.registered, row.attended, row.missed, attendanceRate(row.attended, row.completedRegistered),
+  ]));
+
+  const categories = workbook.addWorksheet("По направлениям");
+  categories.columns = [
+    { header: "Направление", width: 28 }, { header: "Мероприятий", width: 16 }, { header: "Записались", width: 16 },
+    { header: "Пришли", width: 14 }, { header: "Не пришли", width: 14 }, { header: "Явка", width: 12 },
+  ];
+  categories.addRows(data.byCategory.map((row) => [
+    row.name, row.events, row.registered, row.attended, row.missed, attendanceRate(row.attended, row.completedRegistered),
+  ]));
+
+  const groupsSheet = workbook.addWorksheet("Группы");
+  groupsSheet.columns = [
+    { header: "Группа", width: 20 }, { header: "Курс", width: 10 }, { header: "Студентов", width: 14 },
+    { header: "Побывали", width: 14 }, { header: "Записались", width: 16 }, { header: "Пришли", width: 14 },
+    { header: "Не пришли", width: 14 }, { header: "Явка", width: 12 }, { header: "Баллы", width: 14 },
+  ];
+  groupsSheet.addRows(groupRows.map((row) => [
+    row.groupName,
+    row.course,
+    row.students,
+    row.activeStudents,
+    row.registered,
+    row.attended,
+    row.missed,
+    attendanceRate(row.attended, row.completedRegistered),
+    row.points,
+  ]));
+
+  const eventsSheet = workbook.addWorksheet("Топ мероприятий");
+  eventsSheet.columns = [
+    { header: "Мероприятие", width: 38 }, { header: "Дата", width: 16 }, { header: "Организатор", width: 28 },
+    { header: "Записались", width: 16 }, { header: "Пришли", width: 14 }, { header: "Не пришли", width: 14 },
+    { header: "Явка", width: 12 },
+  ];
+  eventsSheet.addRows(data.topEvents.map((row) => [
+    row.title,
+    new Intl.DateTimeFormat("ru-RU", { timeZone: env.APP_TIMEZONE, day: "2-digit", month: "2-digit", year: "numeric" }).format(row.startsAt),
+    row.organizer,
+    row.registered,
+    row.attended,
+    row.missed,
+    attendanceRate(row.attended, row.completedRegistered),
+  ]));
+
+  const organizers = workbook.addWorksheet("Топ организаторов");
+  organizers.columns = [
+    { header: "Ответственный", width: 28 }, { header: "Подразделение", width: 30 }, { header: "Мероприятий", width: 16 },
+    { header: "Записались", width: 16 }, { header: "Пришли", width: 14 }, { header: "Не пришли", width: 14 },
+    { header: "Явка", width: 12 },
+  ];
+  organizers.addRows(data.topOrganizers.map((row) => [
+    row.name,
+    row.department ?? "",
+    row.events,
+    row.registered,
+    row.attended,
+    row.missed,
+    attendanceRate(row.attended, row.completedRegistered),
+  ]));
+
+  return finishWorkbook(workbook, "Статистика РГУП Актив.xlsx");
 }

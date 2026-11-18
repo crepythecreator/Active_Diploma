@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { attendanceRate, formatRate, useGetStatsOverviewQuery, type StatsOverview } from "@/entities/stats";
 import { AdminHeader, useStatsPeriod } from "@/widgets/admin-header";
+import { AdminStatsReportButton } from "@/features/admin-stats-report";
 import { CategoryBars, KpiTiles, MonthlyChart, type KpiTile } from "@/widgets/stats-charts";
 import { eventPath } from "@/shared/config";
 import { formatDayMonth, plural } from "@/shared/lib";
@@ -32,7 +33,12 @@ export function AdminOverviewPage() {
 
   return (
     <div className={styles.page}>
-      <AdminHeader title="Обзор" description="Мероприятия университета и участие студентов за период." withPeriod />
+      <AdminHeader
+        title="Обзор"
+        description="Мероприятия университета и участие студентов за период."
+        withPeriod
+        actions={<AdminStatsReportButton range={range} />}
+      />
 
       {isLoading ? (
         <div className={styles.loading} aria-busy="true" aria-label="Загружаем статистику">

@@ -5,6 +5,7 @@ import * as adminService from "../services/admin.service";
 import * as statsService from "../services/stats.service";
 import * as categoriesService from "../services/categories.service";
 import * as eventEditorsService from "../services/eventEditors.service";
+import * as reportsService from "../services/reports.service";
 import {
   adminUsersQuerySchema,
   groupStudentsQuerySchema,
@@ -40,6 +41,15 @@ export async function searchOrganizers(req: Request, res: Response) {
 /** GET /admin/stats/overview?from&to */
 export async function overview(req: Request, res: Response) {
   res.json(await statsService.overview(parseOrThrow(statsPeriodSchema, req.query)));
+}
+
+/** GET /admin/stats/report?from&to — многолистовой XLSX по выбранному периоду. */
+export async function statsReport(req: Request, res: Response) {
+  const report = await reportsService.adminStatsReport(parseOrThrow(statsPeriodSchema, req.query));
+  res
+    .type("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    .attachment(report.fileName)
+    .send(report.buffer);
 }
 
 /** GET /admin/stats/groups?from&to */
