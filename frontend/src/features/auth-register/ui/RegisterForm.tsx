@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRegisterMutation } from "@/entities/session";
 import { getErrorMessage, getFieldErrors } from "@/shared/api";
+import { documentPath } from "@/shared/config";
 import { Alert, Button, Checkbox, Input, PasswordInput, Select } from "@/shared/ui";
 import { PASSWORD_MIN, validateRegister, type RegisterErrors, type RegisterValues } from "../model/validateRegister";
 import styles from "./RegisterForm.module.css";
@@ -123,7 +124,15 @@ export function RegisterForm() {
           checked={values.personalDataConsent}
           onChange={changeConsent}
           error={errors.personalDataConsent}
-          label="Даю согласие на обработку моих персональных данных (имя, фамилия, email, курс и группа) для участия в мероприятиях университета"
+          label={
+            <>
+              Даю согласие на обработку моих{" "}
+              <a href={documentPath("personal-data")} target="_blank" rel="noopener noreferrer">
+                персональных данных
+              </a>{" "}
+              для участия в мероприятиях университета
+            </>
+          }
         />
       </div>
 

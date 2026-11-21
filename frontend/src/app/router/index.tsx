@@ -32,7 +32,15 @@ export const router = createBrowserRouter([
         ],
       },
 
-      // Всё остальное - только после входа
+      // Документы доступны до регистрации и после входа.
+      {
+        Component: AuthLayout,
+        children: [
+          { path: `${ROUTES.documents}/:slug`, lazy: () => import("@/pages/document").then((m) => ({ Component: m.DocumentPage })) },
+        ],
+      },
+
+      // Остальные разделы доступны после входа
       {
         Component: ProtectedRoute,
         children: [

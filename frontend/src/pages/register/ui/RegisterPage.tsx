@@ -1,7 +1,8 @@
 import { Link, useLocation } from "react-router-dom";
 import { RegisterForm } from "@/features/auth-register";
 import { ROUTES } from "@/shared/config";
-import { FormCard } from "@/shared/ui";
+import { Alert, FormCard } from "@/shared/ui";
+import styles from "./RegisterPage.module.css";
 
 /** Регистрация студента. После неё сервер сразу входит; куда отправить дальше, решает GuestRoute (app/router) */
 export function RegisterPage() {
@@ -22,6 +23,10 @@ export function RegisterPage() {
         </>
       }
     >
+      <Alert variant="info" className={styles.notice}>
+        Пожалуйста, используйте только вымышленные данные. Укажите вымышленные имя, фамилию и группу, а для почты
+        используйте адрес на example.com.
+      </Alert>
       <RegisterForm />
     </FormCard>
   );

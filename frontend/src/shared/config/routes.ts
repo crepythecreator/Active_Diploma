@@ -8,6 +8,7 @@ export const ROUTES = {
   achievements: "/achievements",
   login: "/login",
   register: "/register",
+  documents: "/documents",
   profile: "/profile",
   settings: "/settings",
   about: "/about",
@@ -22,6 +23,8 @@ export const ROUTES = {
   adminCategories: "/admin/categories",
   organizerReviews: "/organizer/reviews",
 } as const;
+
+export const documentPath = (slug: string) => `${ROUTES.documents}/${encodeURIComponent(slug)}`;
 
 /** Студенты группы: «/admin/groups/ЮР-101» */
 export const adminGroupPath = (groupName: string) => `${ROUTES.adminGroups}/${encodeURIComponent(groupName)}`;
