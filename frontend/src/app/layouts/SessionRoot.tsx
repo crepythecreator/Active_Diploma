@@ -8,7 +8,7 @@ import { pageKey } from "./pageKey";
  * смена ?параметров и модалка события прокрутку не трогают.
  */
 export function SessionRoot() {
-  useMeQuery();
+  useMeQuery(undefined, { refetchOnFocus: true });
   return (
     <>
       <Outlet />

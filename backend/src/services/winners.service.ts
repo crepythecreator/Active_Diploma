@@ -52,8 +52,8 @@ export async function placesOf(event: Pick<Event, "id" | "prizes">, manager: Ent
 }
 
 /** Самое дальнее занятое место (0 - призёров нет): меньше призов, чем это место, оставить нельзя */
-export async function maxWinnerPlace(eventId: string): Promise<number> {
-  const [row] = (await AppDataSource.query(`SELECT coalesce(max(place), 0)::int AS place FROM event_winners WHERE "eventId" = $1`, [
+export async function maxWinnerPlace(eventId: string, manager = AppDataSource.manager): Promise<number> {
+  const [row] = (await manager.query(`SELECT coalesce(max(place), 0)::int AS place FROM event_winners WHERE "eventId" = $1`, [
     eventId,
   ])) as { place: number }[];
   return row.place;

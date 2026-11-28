@@ -12,9 +12,9 @@ import {
   parseUserIdParam,
   statsPeriodSchema,
   adminOrganizerSearchSchema,
-  parseCategoryIdParam,
   adminStatsReportSchema,
 } from "../validators/admin.schema";
+import { parseCategoryIdParam } from "../validators/categories.schema";
 
 /** GET /admin/users */
 export async function listUsers(req: Request, res: Response) {

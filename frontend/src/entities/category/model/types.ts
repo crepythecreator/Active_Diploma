@@ -14,3 +14,11 @@ export interface ResponsibleOrganizer {
 export interface AdminCategory extends Category {
   responsible: ResponsibleOrganizer | null;
 }
+
+export interface CategoryOrganizer {
+  id: string;
+  firstName: string;
+  lastName: string;
+  login: string;
+  email: string;
+}

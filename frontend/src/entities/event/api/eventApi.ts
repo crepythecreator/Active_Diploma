@@ -1,9 +1,11 @@
 import { defaultSerializeQueryArgs } from "@reduxjs/toolkit/query/react";
+import type { Category } from "@/entities/category";
 import { baseApi } from "@/shared/api";
 import type { EventDto, EventInput, EventReviewStatus, EventStatus, EventsQuery, OrganizerEventDto, PollResultsDto, PrizePlace } from "../model/types";
 
 const LIST = { type: "Event" as const, id: "LIST" };
 const MINE = { type: "Event" as const, id: "MINE" };
+const REVIEW_QUEUE = { type: "Event" as const, id: "REVIEW_QUEUE" };
 
 /** Пустые значения фильтров не попадают в URL - один и тот же набор фильтров = один ключ кэша */
 const clean = (query: EventsQuery) =>
@@ -32,13 +34,13 @@ export const eventApi = baseApi.injectEndpoints({
       query: (id) => `/events/${id}`,
       providesTags: (_r, _e, id) => [{ type: "Event", id }],
     }),
-    getReviewAccess: build.query<{ canReview: boolean }, void>({
+    getReviewAccess: build.query<{ canReview: boolean; categories: Category[] }, void>({
       query: () => "/events/review-access",
       providesTags: [{ type: "Event", id: "REVIEW_ACCESS" }],
     }),
     getReviewQueue: build.query<OrganizerEventDto[], void>({
       query: () => "/events/review-queue",
-      providesTags: [{ type: "Event", id: "REVIEW_QUEUE" }],
+      providesTags: [REVIEW_QUEUE],
     }),
 
     /** Новый черновик; ответ редактор сам кладёт в кэш getEditableEvent перед переходом на адрес черновика */
@@ -48,7 +50,7 @@ export const eventApi = baseApi.injectEndpoints({
     }),
     updateEvent: build.mutation<OrganizerEventDto, { id: string } & Partial<EventInput>>({
       query: ({ id, ...data }) => ({ url: `/events/${id}`, method: "PATCH", data }),
-      invalidatesTags: (_r, _e, { id }) => [{ type: "Event", id }, LIST, MINE],
+      invalidatesTags: (_r, _e, { id }) => [{ type: "Event", id }, LIST, MINE, REVIEW_QUEUE],
     }),
     /** Правки опубликованного - в черновик (студенты видят прежнюю версию до PATCH) */
     savePendingChanges: build.mutation<OrganizerEventDto, { id: string } & Partial<EventInput>>({
@@ -62,7 +64,7 @@ export const eventApi = baseApi.injectEndpoints({
     }),
     deleteEvent: build.mutation<void, string>({
       query: (id) => ({ url: `/events/${id}`, method: "DELETE" }),
-      invalidatesTags: (_r, _e, id) => [{ type: "Event", id }, LIST, MINE],
+      invalidatesTags: (_r, _e, id) => [{ type: "Event", id }, LIST, MINE, REVIEW_QUEUE],
     }),
     /** Обложка: файл → адрес «/uploads/covers/…» для coverUrl. Content-Type с границей частей поставит браузер */
     uploadCover: build.mutation<{ url: string }, File>({
@@ -131,7 +133,7 @@ export const eventApi = baseApi.injectEndpoints({
     }),
     submitEventForReview: build.mutation<OrganizerEventDto, string>({
       query: (id) => ({ url: `/events/${id}/submit-review`, method: "POST" }),
-      invalidatesTags: (_r, _e, id) => [{ type: "Event", id }, MINE],
+      invalidatesTags: (_r, _e, id) => [{ type: "Event", id }, MINE, REVIEW_QUEUE],
     }),
     publishEvent: build.mutation<OrganizerEventDto, string>({
       query: (id) => ({ url: `/events/${id}/publish`, method: "POST" }),
@@ -141,7 +143,7 @@ export const eventApi = baseApi.injectEndpoints({
       query: ({ id, ...data }) => ({ url: `/events/${id}/review`, method: "POST", data }),
       invalidatesTags: (_result, _error, { id }) => [
         { type: "Event", id },
-        { type: "Event", id: "REVIEW_QUEUE" },
+        REVIEW_QUEUE,
         LIST,
         MINE,
       ],

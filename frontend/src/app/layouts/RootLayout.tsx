@@ -18,14 +18,14 @@ const ROLE_LABEL = { STUDENT: "Студент", ORGANIZER: "Организато
 
 /**
  * Вкладки шапки по ролям: доска - всем, «Мои записи» - студентам, «Мои события» - организаторам,
- * «Проверка» - только ответственным за направления, «Администрирование» - администраторам.
+ * «Ответственный» - только ответственным за направления, «Администрирование» - администраторам.
  * Пропуск и итоги - в профиле (меню у аватара).
  */
 function navTabs(roles: Role[], canReview: boolean): HeaderTab[] {
   const tabs: HeaderTab[] = [{ to: ROUTES.events, label: "Мероприятия" }];
   if (roles.includes("STUDENT")) tabs.push({ to: ROUTES.registrations, label: "Мои записи" });
   if (roles.includes("ORGANIZER")) tabs.push({ to: ROUTES.organizerEvents, label: "Мои события" });
-  if (roles.includes("ORGANIZER") && canReview) tabs.push({ to: ROUTES.organizerReviews, label: "Проверка" });
+  if (roles.includes("ORGANIZER") && canReview) tabs.push({ to: ROUTES.organizerReviews, label: "Ответственный" });
   if (roles.includes("ADMIN")) tabs.push({ to: ROUTES.admin, label: "Админ" });
   return tabs;
 }
@@ -41,7 +41,7 @@ export function RootLayout() {
   const user = useAppSelector(selectSessionUser);
   const authenticated = useAppSelector(selectSessionStatus) === "authenticated";
   const organizer = Boolean(user?.roles.includes("ORGANIZER"));
-  const reviewAccess = useGetReviewAccessQuery(undefined, { skip: !authenticated || !organizer });
+  const reviewAccess = useGetReviewAccessQuery(undefined, { skip: !authenticated || !organizer, refetchOnFocus: true });
 
   const { data: notifications = [] } = useGetNotificationsQuery(undefined, {
     skip: !authenticated,

@@ -1,4 +1,4 @@
-import { useGetCategoriesQuery } from "@/entities/category";
+import { useGetCategoriesQuery, useGetOrganizerCategoriesQuery } from "@/entities/category";
 import { EVENT_KIND_LABEL, type EventKind } from "@/entities/event";
 import { Input, Select, Textarea } from "@/shared/ui";
 import { TITLE_MAX } from "../model/validate";
@@ -10,9 +10,13 @@ const KIND_OPTIONS = Object.entries(EVENT_KIND_LABEL).map(([value, label]) => ({
 
 /** Шаг 1 «Основное»: название, описание, категория-направление и тип встречи */
 export function BasicsStep({ form, errors, setField, lockedAfterApproval = false }: EditorStepProps) {
-  const categories = useGetCategoriesQuery();
+  const categories = useGetOrganizerCategoriesQuery(undefined, { refetchOnMountOrArgChange: true, refetchOnFocus: true });
+  const { data: allCategories = [] } = useGetCategoriesQuery(undefined, { skip: !form.categoryId });
   const isPoll = form.type === "POLL";
-  const categoryOptions = (categories.data ?? []).map((c) => ({ value: c.id, label: c.name }));
+  const allowed = categories.data ?? [];
+  const current = allCategories.find((category) => category.id === form.categoryId);
+  const options = current && !allowed.some((category) => category.id === current.id) ? [current, ...allowed] : allowed;
+  const categoryOptions = options.map((c) => ({ value: c.id, label: c.name }));
 
   return (
     <div className={styles.fields}>

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { In } from "typeorm";
+import { In, type EntityManager } from "typeorm";
 import { AppDataSource } from "../config/data-source";
 import { likePattern } from "../utils/search";
 import { HttpError } from "../middleware/error";
@@ -21,6 +21,7 @@ import type {
 import { allowedRecipients } from "./notifications.service";
 import { maxWinnerPlace, placesOf, type PlaceDto } from "./winners.service";
 import { assertCanManageEvent, canManageEvent, manageableEventIds } from "./eventAccess.service";
+import { assertCanOrganizeCategory, findResponsibleCategory, listResponsibleCategories } from "./categoryOrganizers.service";
 
 /**
  * Голосование в ответах API. votes - null, пока результаты этому пользователю не видны:
@@ -347,15 +348,20 @@ export async function listMine(query: MyEventsQuery, userId: string): Promise<Ev
 }
 
 /** Мероприятие, которым пользователь может управлять; чужое скрывается как несуществующее. */
-async function findEditable(id: string, userId: string): Promise<Event> {
-  const event = await events().findOne({ where: { id }, relations: { organizer: true, category: true } });
-  await assertCanManageEvent(event, userId);
+async function findEditable(id: string, userId: string, manager?: EntityManager): Promise<Event> {
+  const query = (manager ?? AppDataSource.manager).createQueryBuilder(Event, "event")
+    .innerJoinAndSelect("event.organizer", "organizer")
+    .innerJoinAndSelect("event.category", "category")
+    .where("event.id = :id", { id });
+  if (manager) query.setLock("pessimistic_write", undefined, ["event"]);
+  const event = await query.getOne();
+  await assertCanManageEvent(event, userId, manager);
   if (!event) throw new HttpError(404, "Мероприятие не найдено");
   return event;
 }
 
-async function findCategory(id: string): Promise<Category> {
-  const category = await AppDataSource.getRepository(Category).findOneBy({ id });
+async function findCategory(id: string, manager = AppDataSource.manager): Promise<Category> {
+  const category = await manager.findOneBy(Category, { id });
   if (!category) throw new HttpError(400, "Проверьте данные формы", { categoryId: "Выберите категорию из списка" });
   return category;
 }
@@ -432,6 +438,8 @@ function pollPublishProblems(event: Event, requireFuture: boolean): Record<strin
 
 /** Новый черновик: виден только организатору, пока его не опубликуют */
 export async function createEvent(input: CreateEventInput, userId: string): Promise<EventDto> {
+  const category = await findCategory(input.categoryId);
+  await assertCanOrganizeCategory(category.id, userId);
   const type = input.type ?? EventType.EVENT;
   const event = events().create({
     type,
@@ -440,7 +448,7 @@ export async function createEvent(input: CreateEventInput, userId: string): Prom
     program: [],
     status: EventStatus.DRAFT,
     organizer: { id: userId },
-    category: await findCategory(input.categoryId),
+    category,
   });
   const { type: _type, ...fields } = input;
   assignFields(event, fields);
@@ -517,55 +525,63 @@ async function notifyAboutChanges(event: Event, changes: string[]): Promise<numb
  * (pendingChanges) очищается, а записавшиеся получают уведомление о важных изменениях. Завершённое не меняется.
  */
 export async function updateEvent(id: string, input: UpdateEventInput, userId: string): Promise<EventDto> {
-  const event = await findEditable(id, userId);
-  if (event.status === EventStatus.COMPLETED) throw new HttpError(409, "Завершённое мероприятие изменить нельзя");
+  const { event, published, before } = await AppDataSource.transaction(async (manager) => {
+    const event = await findEditable(id, userId, manager);
+    if (event.status === EventStatus.COMPLETED) throw new HttpError(409, "Завершённое мероприятие изменить нельзя");
 
-  const lockedProblems = approvedLockedProblems(event, input);
-  if (Object.keys(lockedProblems).length > 0) {
-    throw new HttpError(409, "После одобрения основные поля изменить нельзя", lockedProblems);
-  }
-
-  const startsBefore = event.startsAt?.getTime();
-  const before = Object.fromEntries(
-    NOTIFY_FIELDS.flatMap((g) => g.fields).map((f) => [f, comparable(event[f])]),
-  );
-  if (input.categoryId) event.category = await findCategory(input.categoryId);
-  const pollBefore = pollKey(event.poll);
-  assignFields(event, input);
-  // Ответственный должен проверять именно актуальную версию: любое изменение отзывает ожидающую заявку.
-  if (event.status === EventStatus.DRAFT && event.reviewStatus === EventReviewStatus.PENDING) {
-    event.reviewStatus = EventReviewStatus.NOT_SUBMITTED;
-    event.reviewComment = null;
-    event.submittedForReviewAt = null;
-    event.reviewedAt = null;
-    event.reviewer = null;
-  }
-  checkDates(event);
-  // Призов не меньше, чем занятых мест: убрать приз за 3 место, когда призёр за него уже есть, нельзя
-  if (input.prizes) {
-    const taken = await maxWinnerPlace(event.id);
-    if (event.prizes.length < taken) {
-      throw new HttpError(400, "Проверьте данные формы", { prizes: `Уже есть призёры за ${taken} место - сначала уберите их в итогах` });
+    const lockedProblems = approvedLockedProblems(event, input);
+    if (Object.keys(lockedProblems).length > 0) {
+      throw new HttpError(409, "После одобрения основные поля изменить нельзя", lockedProblems);
     }
-  }
-  if (pollKey(event.poll) !== pollBefore && (await hasVotes(event.id))) {
-    throw new HttpError(400, "Проверьте данные формы", { poll: "Уже есть голоса - вопрос, варианты и режимы не меняются" });
-  }
 
-  const published = event.status === EventStatus.ACTIVE;
-  if (published) {
-    // Перенести начало можно только в будущее; не трогали дату - уже начавшееся править можно
-    const problems = publishProblems(event, event.startsAt?.getTime() !== startsBefore);
-    if (Object.keys(problems).length > 0) throw new HttpError(400, "Опубликованное мероприятие должно быть заполнено", problems);
-    const { counts } = await registrationInfo([event.id], userId);
-    const taken = counts.get(event.id) ?? 0;
-    if (event.capacity !== null && event.capacity < taken) {
-      throw new HttpError(400, "Проверьте данные формы", { capacity: `Уже записались ${taken} - мест не может быть меньше` });
+    const startsBefore = event.startsAt?.getTime();
+    const before = Object.fromEntries(
+      NOTIFY_FIELDS.flatMap((g) => g.fields).map((f) => [f, comparable(event[f])]),
+    );
+    if (input.categoryId && input.categoryId !== event.category.id) {
+      const category = await findCategory(input.categoryId, manager);
+      await assertCanOrganizeCategory(category.id, userId, manager);
+      if (event.organizer.id !== userId) await assertCanOrganizeCategory(category.id, event.organizer.id, manager);
+      event.category = category;
     }
-    event.pendingChanges = null;
-  }
+    const pollBefore = pollKey(event.poll);
+    assignFields(event, input);
+    // Ответственный должен проверять именно актуальную версию: любое изменение отзывает ожидающую заявку.
+    if (event.status === EventStatus.DRAFT && event.reviewStatus === EventReviewStatus.PENDING) {
+      event.reviewStatus = EventReviewStatus.NOT_SUBMITTED;
+      event.reviewComment = null;
+      event.submittedForReviewAt = null;
+      event.reviewedAt = null;
+      event.reviewer = null;
+    }
+    checkDates(event);
+    // Призов не меньше, чем занятых мест: убрать приз за 3 место, когда призёр за него уже есть, нельзя
+    if (input.prizes) {
+      const taken = await maxWinnerPlace(event.id, manager);
+      if (event.prizes.length < taken) {
+        throw new HttpError(400, "Проверьте данные формы", { prizes: `Уже есть призёры за ${taken} место - сначала уберите их в итогах` });
+      }
+    }
+    if (pollKey(event.poll) !== pollBefore && (await hasVotes(event.id, manager))) {
+      throw new HttpError(400, "Проверьте данные формы", { poll: "Уже есть голоса - вопрос, варианты и режимы не меняются" });
+    }
 
-  await events().save(event);
+    const published = event.status === EventStatus.ACTIVE;
+    if (published) {
+      await assertCanOrganizeCategory(event.category.id, userId, manager);
+      // Перенести начало можно только в будущее; не трогали дату - уже начавшееся править можно
+      const problems = publishProblems(event, event.startsAt?.getTime() !== startsBefore);
+      if (Object.keys(problems).length > 0) throw new HttpError(400, "Опубликованное мероприятие должно быть заполнено", problems);
+      const taken = await manager.countBy(EventRegistration, { event: { id }, status: In(OCCUPYING) });
+      if (event.capacity !== null && event.capacity < taken) {
+        throw new HttpError(400, "Проверьте данные формы", { capacity: `Уже записались ${taken} - мест не может быть меньше` });
+      }
+      event.pendingChanges = null;
+    }
+
+    await manager.save(event);
+    return { event, published, before };
+  });
   const notifiedCount = published ? await notifyAboutChanges(event, changedForStudents(before, event)) : 0;
   return { ...(await getEvent(event.id, userId)), notifiedCount };
 }
@@ -574,7 +590,7 @@ export async function updateEvent(id: string, input: UpdateEventInput, userId: s
 const pollKey = (poll: PollSettings | null) =>
   poll && JSON.stringify([poll.question, poll.options.map((o) => [o.id, o.text]), poll.multiple, poll.anonymous, poll.resultsHidden]);
 
-const hasVotes = (eventId: string) => AppDataSource.getRepository(PollVote).exists({ where: { event: { id: eventId } } });
+const hasVotes = (eventId: string, manager: EntityManager) => manager.existsBy(PollVote, { event: { id: eventId } });
 
 /**
  * Черновик правок опубликованного мероприятия: редактор сохраняет сюда по шагам, студенты видят прежнюю версию.
@@ -597,68 +613,74 @@ export async function savePendingChanges(id: string, input: UpdateEventInput, us
 /** Отменить неопубликованные правки - остаётся опубликованная версия */
 export async function discardPendingChanges(id: string, userId: string): Promise<EventDto> {
   const event = await findEditable(id, userId);
-  event.pendingChanges = null;
-  await events().save(event);
+  await events().update(event.id, { pendingChanges: null });
   return getEvent(event.id, userId);
 }
 
 /** Черновик → на обязательную проверку ответственному за направление. */
 export async function submitEventForReview(id: string, userId: string): Promise<EventDto> {
-  const event = await findEditable(id, userId);
-  if (event.status !== EventStatus.DRAFT) throw new HttpError(409, "Мероприятие уже опубликовано");
-  if (event.reviewStatus === EventReviewStatus.PENDING) throw new HttpError(409, "Мероприятие уже находится на проверке");
-  if (event.reviewStatus === EventReviewStatus.APPROVED) throw new HttpError(409, "Мероприятие уже проверено и готово к публикации");
-  const problems = publishProblems(event, true);
-  if (Object.keys(problems).length > 0) throw new HttpError(400, "Чтобы отправить на проверку, заполните все шаги", problems);
-  const category = await AppDataSource.getRepository(Category).findOne({
-    where: { id: event.category.id },
-    relations: { responsible: true },
+  await AppDataSource.transaction(async (manager) => {
+    const event = await findEditable(id, userId, manager);
+    if (event.status !== EventStatus.DRAFT) throw new HttpError(409, "Мероприятие уже опубликовано");
+    if (event.reviewStatus === EventReviewStatus.PENDING) throw new HttpError(409, "Мероприятие уже находится на проверке");
+    if (event.reviewStatus === EventReviewStatus.APPROVED) throw new HttpError(409, "Мероприятие уже проверено и готово к публикации");
+    await assertCanOrganizeCategory(event.category.id, userId, manager);
+    if (event.organizer.id !== userId) await assertCanOrganizeCategory(event.category.id, event.organizer.id, manager);
+    const problems = publishProblems(event, true);
+    if (Object.keys(problems).length > 0) throw new HttpError(400, "Чтобы отправить на проверку, заполните все шаги", problems);
+    const category = await manager.createQueryBuilder(Category, "category")
+      .leftJoinAndSelect("category.responsible", "responsible")
+      .where("category.id = :id", { id: event.category.id })
+      .setLock("pessimistic_read", undefined, ["category"])
+      .getOneOrFail();
+    const responsible = category.responsible;
+    if (!responsible || responsible.isBlocked || !responsible.roles.includes(Role.ORGANIZER)) {
+      throw new HttpError(409, "Для этого направления не назначен ответственный — обратитесь к администратору");
+    }
+    if (await canManageEvent(event, responsible.id, manager)) {
+      throw new HttpError(409, "Ответственный не может проверять мероприятие, которым сам управляет — обратитесь к администратору");
+    }
+    event.reviewStatus = EventReviewStatus.PENDING;
+    event.reviewComment = null;
+    event.submittedForReviewAt = new Date();
+    event.reviewedAt = null;
+    event.reviewer = null;
+    await manager.save(event);
+    await manager.insert(Notification, {
+      type: NotificationType.REVIEW_REQUESTED,
+      title: `Новое мероприятие на проверке · ${event.title}`.slice(0, 255),
+      body: `Направление: ${category.name}. Проверьте мероприятие и примите решение.`,
+      eventId: event.id,
+      user: { id: responsible.id },
+    });
   });
-  const responsible = category?.responsible;
-  if (!responsible || responsible.isBlocked || !responsible.roles.includes(Role.ORGANIZER)) {
-    throw new HttpError(409, "Для этого направления не назначен ответственный — обратитесь к администратору");
-  }
-  if (await canManageEvent(event, responsible.id)) {
-    throw new HttpError(409, "Ответственный не может проверять мероприятие, которым сам управляет — обратитесь к администратору");
-  }
-  event.reviewStatus = EventReviewStatus.PENDING;
-  event.reviewComment = null;
-  event.submittedForReviewAt = new Date();
-  event.reviewedAt = null;
-  event.reviewer = null;
-  await events().save(event);
-  await AppDataSource.getRepository(Notification).save({
-    type: NotificationType.REVIEW_REQUESTED,
-    title: `Новое мероприятие на проверке · ${event.title}`.slice(0, 255),
-    body: `Направление: ${category.name}. Проверьте мероприятие и примите решение.`,
-    eventId: event.id,
-    user: { id: responsible.id },
-  });
-  return getEvent(event.id, userId);
+  return getEvent(id, userId);
 }
 
 /** Одобренный черновик → в каталог. Публикацию подтверждает именно владелец мероприятия. */
 export async function publishEvent(id: string, userId: string): Promise<EventDto> {
-  const event = await findEditable(id, userId);
-  if (event.organizer.id !== userId) {
-    throw new HttpError(403, "Опубликовать мероприятие может только его создатель");
-  }
-  if (event.status !== EventStatus.DRAFT) throw new HttpError(409, "Мероприятие уже опубликовано");
-  if (event.reviewStatus !== EventReviewStatus.APPROVED) {
-    throw new HttpError(409, "Сначала отправьте мероприятие на проверку и дождитесь одобрения");
-  }
-  const problems = publishProblems(event, true);
-  if (Object.keys(problems).length > 0) {
-    throw new HttpError(400, "Перед публикацией проверьте актуальность данных", problems);
-  }
-  event.status = EventStatus.ACTIVE;
-  await events().save(event);
-  return getEvent(event.id, userId);
+  await AppDataSource.transaction(async (manager) => {
+    const event = await findEditable(id, userId, manager);
+    if (event.organizer.id !== userId) {
+      throw new HttpError(403, "Опубликовать мероприятие может только его создатель");
+    }
+    await assertCanOrganizeCategory(event.category.id, userId, manager);
+    if (event.status !== EventStatus.DRAFT) throw new HttpError(409, "Мероприятие уже опубликовано");
+    if (event.reviewStatus !== EventReviewStatus.APPROVED) {
+      throw new HttpError(409, "Сначала отправьте мероприятие на проверку и дождитесь одобрения");
+    }
+    const problems = publishProblems(event, true);
+    if (Object.keys(problems).length > 0) {
+      throw new HttpError(400, "Перед публикацией проверьте актуальность данных", problems);
+    }
+    await manager.update(Event, id, { status: EventStatus.ACTIVE });
+  });
+  return getEvent(id, userId);
 }
 
 /** Заявки, назначенные текущему ответственному, новые сверху. */
 export async function listReviewQueue(userId: string): Promise<EventDto[]> {
-  if (!(await canReviewEvents(userId))) {
+  if ((await listResponsibleCategories(userId)).length === 0) {
     throw new HttpError(403, "Раздел проверки доступен только ответственным за направления");
   }
   const list = await events()
@@ -678,23 +700,19 @@ export async function listReviewQueue(userId: string): Promise<EventDto[]> {
   );
 }
 
-/** Есть ли у организатора хотя бы одно направление, за мероприятия которого он отвечает. */
-export async function canReviewEvents(userId: string): Promise<boolean> {
-  return AppDataSource.getRepository(Category).exists({ where: { responsible: { id: userId } } });
-}
-
-async function notifyReviewResult(event: Event, approved: boolean, comment: string | null): Promise<void> {
-  const editorRows = await AppDataSource.getRepository(EventEditor).find({
+async function notifyReviewResult(event: Event, approved: boolean, manager: EntityManager): Promise<void> {
+  const editorRows = await manager.getRepository(EventEditor).find({
     where: { event: { id: event.id } },
     relations: { user: true },
     select: { id: true, user: { id: true } },
   });
   const recipients = [...new Set([event.organizer.id, ...editorRows.map((row) => row.user.id)])];
-  await AppDataSource.getRepository(Notification).insert(
+  await manager.insert(
+    Notification,
     recipients.map((id) => ({
       type: approved ? NotificationType.REVIEW_APPROVED : NotificationType.REVIEW_REJECTED,
       title: approved ? `Мероприятие проверено · ${event.title}` : `Нужны исправления · ${event.title}`,
-      body: approved ? "Ответственный одобрил мероприятие. Теперь владелец может опубликовать его в каталоге." : comment,
+      body: approved ? "Ответственный одобрил мероприятие. Теперь владелец может опубликовать его в каталоге." : event.reviewComment,
       eventId: event.id,
       user: { id },
     })),
@@ -714,12 +732,19 @@ export async function reviewEvent(
       .createQueryBuilder(Event, "e")
       .innerJoinAndSelect("e.organizer", "organizer")
       .innerJoinAndSelect("e.category", "category")
-      .leftJoinAndSelect("category.responsible", "responsible")
       .where("e.id = :id", { id })
       .setLock("pessimistic_write", undefined, ["e"])
       .getOne();
-    if (!locked || locked.category.responsible?.id !== reviewerId || locked.reviewStatus !== EventReviewStatus.PENDING) {
+    if (
+      !locked ||
+      locked.status !== EventStatus.DRAFT ||
+      locked.reviewStatus !== EventReviewStatus.PENDING ||
+      !(await findResponsibleCategory(locked.category.id, reviewerId, manager))
+    ) {
       throw new HttpError(404, "Заявка на проверку не найдена");
+    }
+    if (await canManageEvent(locked, reviewerId, manager)) {
+      throw new HttpError(409, "Ответственный не может проверять мероприятие, которым сам управляет");
     }
     if (approved) {
       const problems = publishProblems(locked, true);
@@ -734,18 +759,21 @@ export async function reviewEvent(
     }
     locked.reviewedAt = new Date();
     locked.reviewer = { id: reviewerId } as User;
-    return manager.save(locked);
+    const saved = await manager.save(locked);
+    await notifyReviewResult(saved, approved, manager);
+    return saved;
   });
-  await notifyReviewResult(event, approved, event.reviewComment);
   return { eventId: event.id, reviewStatus: event.reviewStatus };
 }
 
 /** Удалить можно только черновик: на опубликованное могли записаться */
 export async function deleteEvent(id: string, userId: string): Promise<void> {
-  const event = await findEditable(id, userId);
-  if (event.organizer.id !== userId) throw new HttpError(404, "Мероприятие не найдено");
-  if (event.status !== EventStatus.DRAFT) throw new HttpError(409, "Удалить можно только черновик");
-  await events().remove(event);
+  await AppDataSource.transaction(async (manager) => {
+    const event = await findEditable(id, userId, manager);
+    if (event.organizer.id !== userId) throw new HttpError(404, "Мероприятие не найдено");
+    if (event.status !== EventStatus.DRAFT) throw new HttpError(409, "Удалить можно только черновик");
+    await manager.remove(event);
+  });
 }
 
 /** Закрыть регистрацию досрочно: срок записи - сейчас. Уже записавшиеся остаются */

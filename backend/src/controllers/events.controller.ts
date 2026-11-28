@@ -6,6 +6,7 @@ import * as eventsService from "../services/events.service";
 import * as pollsService from "../services/polls.service";
 import * as winnersService from "../services/winners.service";
 import * as reportsService from "../services/reports.service";
+import { listResponsibleCategories } from "../services/categoryOrganizers.service";
 import { eventsQuerySchema, myEventsQuerySchema, parseEventId, type EventReportField } from "../validators/events.schema";
 
 /** GET /events - доска */
@@ -32,7 +33,8 @@ export async function reviewQueue(req: Request, res: Response) {
 
 /** GET /events/review-access — показывать ли текущему организатору раздел проверки. */
 export async function reviewAccess(req: Request, res: Response) {
-  res.json({ canReview: await eventsService.canReviewEvents(currentUser(req).id) });
+  const categories = await listResponsibleCategories(currentUser(req).id);
+  res.json({ canReview: categories.length > 0, categories });
 }
 
 /** POST /events - ORGANIZER, новый черновик */

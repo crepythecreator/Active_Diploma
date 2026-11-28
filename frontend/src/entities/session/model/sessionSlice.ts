@@ -22,6 +22,8 @@ export const sessionSlice = createSlice({
         state.status = "guest";
       })
       .addMatcher(sessionApi.endpoints.me.matchRejected, (state) => {
+        // При повторной проверке сессию сбрасывает только ответ 401 (unauthorized).
+        if (state.status === "authenticated") return;
         state.user = null;
         state.status = "guest";
       })

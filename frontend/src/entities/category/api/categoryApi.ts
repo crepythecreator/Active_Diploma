@@ -1,5 +1,5 @@
 import { baseApi } from "@/shared/api";
-import type { AdminCategory, Category, ResponsibleOrganizer } from "../model/types";
+import type { AdminCategory, Category, CategoryOrganizer, ResponsibleOrganizer } from "../model/types";
 
 export const categoryApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
@@ -8,6 +8,25 @@ export const categoryApi = baseApi.injectEndpoints({
       query: () => "/categories",
       providesTags: ["Category"],
       keepUnusedDataFor: 24 * 60 * 60,
+    }),
+    getOrganizerCategories: build.query<Category[], void>({
+      query: () => "/categories/organizer-access",
+      providesTags: [{ type: "Category", id: "ORGANIZER_ACCESS" }],
+    }),
+    getCategoryOrganizers: build.query<CategoryOrganizer[], string>({
+      query: (id) => `/categories/${id}/organizers`,
+      providesTags: (_data, _error, id) => [{ type: "Category", id: `ORGANIZERS:${id}` }],
+    }),
+    searchCategoryOrganizerCandidates: build.query<CategoryOrganizer[], { categoryId: string; q: string }>({
+      query: ({ categoryId, q }) => ({ url: `/categories/${categoryId}/organizer-candidates`, params: { q } }),
+      providesTags: (_data, _error, { categoryId }) => [{ type: "Category", id: `ORGANIZERS:${categoryId}` }],
+    }),
+    assignCategoryOrganizer: build.mutation<void, { categoryId: string; userId: string }>({
+      query: ({ categoryId, userId }) => ({ url: `/categories/${categoryId}/organizers`, method: "POST", data: { userId } }),
+      invalidatesTags: (_data, error, { categoryId }) => error ? [] : [
+        { type: "Category", id: `ORGANIZERS:${categoryId}` },
+        "AdminUser",
+      ],
     }),
     getAdminCategories: build.query<AdminCategory[], void>({
       query: () => "/admin/categories",
@@ -23,7 +42,11 @@ export const categoryApi = baseApi.injectEndpoints({
         method: "PATCH",
         data: { responsibleId },
       }),
-      invalidatesTags: [{ type: "Event", id: "REVIEW_ACCESS" }],
+      invalidatesTags: (_data, error, { categoryId }) => error ? [] : [
+        { type: "Event", id: "REVIEW_ACCESS" },
+        { type: "Event", id: "REVIEW_QUEUE" },
+        { type: "Category", id: `ORGANIZERS:${categoryId}` },
+      ],
       async onQueryStarted({ categoryId }, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
@@ -41,6 +64,10 @@ export const categoryApi = baseApi.injectEndpoints({
 
 export const {
   useGetCategoriesQuery,
+  useGetOrganizerCategoriesQuery,
+  useGetCategoryOrganizersQuery,
+  useSearchCategoryOrganizerCandidatesQuery,
+  useAssignCategoryOrganizerMutation,
   useGetAdminCategoriesQuery,
   useSearchResponsibleOrganizersQuery,
   useUpdateCategoryResponsibleMutation,

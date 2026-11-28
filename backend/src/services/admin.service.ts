@@ -4,6 +4,7 @@ import { HttpError } from "../middleware/error";
 import { Notification, NotificationType } from "../models/Notification";
 import { EventEditor } from "../models/EventEditor";
 import { Category } from "../models/Category";
+import { CategoryOrganizer } from "../models/CategoryOrganizer";
 import { OrganizerProfile } from "../models/OrganizerProfile";
 import { Role, User } from "../models/User";
 import { likePattern, matchingUserIdsSql } from "../utils/search";
@@ -107,7 +108,12 @@ function rolesChangeText(before: Role[], after: Role[]): string | null {
  */
 export async function updateUser(adminId: string, userId: string, input: UpdateUserInput): Promise<AdminUserDto> {
   await AppDataSource.transaction(async (manager) => {
-    const user = await manager.findOne(User, { where: { id: userId }, relations: withProfiles });
+    const user = await manager.createQueryBuilder(User, "u")
+      .leftJoinAndSelect("u.studentProfile", "studentProfile")
+      .leftJoinAndSelect("u.organizerProfile", "organizerProfile")
+      .where("u.id = :userId", { userId })
+      .setLock("pessimistic_write", undefined, ["u"])
+      .getOne();
     if (!user) throw new HttpError(404, "Пользователь не найден");
 
     if (userId === adminId) {
@@ -128,6 +134,8 @@ export async function updateUser(adminId: string, userId: string, input: UpdateU
       // Снятие роли организатора одновременно отзывает выданный доступ к чужим мероприятиям.
       if (before.includes(Role.ORGANIZER) && !input.roles.includes(Role.ORGANIZER)) {
         await manager.delete(EventEditor, { user: { id: user.id } });
+        await manager.delete(CategoryOrganizer, { userId: user.id });
+        user.organizerRestricted = false;
         await manager.update(Category, { responsible: { id: user.id } }, { responsible: null });
       }
     }
@@ -135,7 +143,6 @@ export async function updateUser(adminId: string, userId: string, input: UpdateU
       user.isBlocked = input.isBlocked;
       if (input.isBlocked) await manager.update(Category, { responsible: { id: user.id } }, { responsible: null });
     }
-    if (input.isBlocked) await manager.update(Category, { responsible: { id: user.id } }, { responsible: null });
     await manager.save(user);
 
     if (input.department !== undefined) {

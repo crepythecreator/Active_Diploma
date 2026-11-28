@@ -30,12 +30,6 @@ export const adminOrganizerSearchSchema = z.object({
   q: z.string().trim().min(2, "Введите хотя бы 2 символа").max(100),
 });
 
-export function parseCategoryIdParam(value: unknown): string {
-  const id = z.uuid().safeParse(value);
-  if (!id.success) throw new HttpError(404, "Направление не найдено");
-  return id.data;
-}
-
 /** Период статистики: по дате начала мероприятия, [from, to); без границ - всё время */
 export const statsPeriodSchema = z.object({
   from: z.coerce.date({ error: "Некорректная дата" }).optional(),

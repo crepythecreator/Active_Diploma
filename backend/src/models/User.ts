@@ -66,6 +66,9 @@ export class User {
   roles!: Role[];
 
   @Column({ type: "boolean", default: false })
+  organizerRestricted!: boolean;
+
+  @Column({ type: "boolean", default: false })
   isBlocked!: boolean;
 
   // Фото профиля: «/uploads/avatars/<uuid>.jpg» (PUT /profile/avatar); null - инициалы
