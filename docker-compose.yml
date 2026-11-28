@@ -27,6 +27,7 @@ services:
       # Пусто - Secure-cookie (нужен HTTPS); сайт пока без HTTPS - COOKIE_SECURE=false в .env
       COOKIE_SECURE: ${COOKIE_SECURE:-}
       UPLOAD_DIR: /app/uploads
+      ALLOW_EVENT_PUBLICATION_WITHOUT_REVIEW: ${ALLOW_EVENT_PUBLICATION_WITHOUT_REVIEW:-false}
     volumes:
       - uploads:/app/uploads
 

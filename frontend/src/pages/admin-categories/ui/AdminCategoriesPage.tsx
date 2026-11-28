@@ -72,7 +72,11 @@ export function AdminCategoriesPage() {
                         <span>{[responsible.department, responsible.email].filter(Boolean).join(" · ")}</span>
                       </p>
                     ) : (
-                      <p className={styles.missing}>Ответственный не назначен — публикация по направлению недоступна.</p>
+                      <p className={styles.missing}>
+                        {category.canPublishWithoutReview
+                          ? "Без ответственного мероприятия публикуются без проверки."
+                          : "Назначьте ответственного, чтобы открыть публикацию по направлению."}
+                      </p>
                     )}
                   </div>
                   <div className={styles.actions}>

@@ -22,6 +22,8 @@ import { allowedRecipients } from "./notifications.service";
 import { maxWinnerPlace, placesOf, type PlaceDto } from "./winners.service";
 import { assertCanManageEvent, canManageEvent, manageableEventIds } from "./eventAccess.service";
 import { assertCanOrganizeCategory, findResponsibleCategory, listResponsibleCategories } from "./categoryOrganizers.service";
+import { env } from "../config/env";
+import { allowsPublicationWithoutReview } from "./categories.service";
 
 /**
  * Голосование в ответах API. votes - null, пока результаты этому пользователю не видны:
@@ -475,13 +477,16 @@ const NOTIFY_FIELDS: { label: string; fields: (keyof Event)[] }[] = [
 const comparable = (value: unknown) =>
   JSON.stringify(value instanceof Date ? Math.floor(value.getTime() / 60_000) : (value ?? null));
 
-/** После одобрения эти поля зафиксированы проверяющим и больше не меняются. */
-function approvedLockedProblems(event: Event, input: UpdateEventInput): Record<string, string> {
-  if (event.reviewStatus !== EventReviewStatus.APPROVED) return {};
-  const message = "Поле зафиксировано после проверки мероприятия";
+/** Опубликованное мероприятие остаётся в своём направлении. Одобрение фиксирует основные поля. */
+function lockedFieldProblems(event: Event, input: UpdateEventInput): Record<string, string> {
+  const approved = event.reviewStatus === EventReviewStatus.APPROVED;
   const problems: Record<string, string> = {};
+  if ((approved || event.status !== EventStatus.DRAFT) && input.categoryId !== undefined && input.categoryId !== event.category.id) {
+    problems.categoryId = "Направление зафиксировано после проверки или публикации";
+  }
+  if (!approved) return problems;
+  const message = "Поле зафиксировано после проверки мероприятия";
   if (input.title !== undefined && input.title !== event.title) problems.title = message;
-  if (input.categoryId !== undefined && input.categoryId !== event.category.id) problems.categoryId = message;
   if (input.coverUrl !== undefined && comparable(input.coverUrl) !== comparable(event.coverUrl)) problems.coverUrl = message;
   if (input.points !== undefined && input.points !== event.points) problems.points = message;
   if (input.price !== undefined && input.price !== event.price) problems.price = message;
@@ -529,9 +534,9 @@ export async function updateEvent(id: string, input: UpdateEventInput, userId: s
     const event = await findEditable(id, userId, manager);
     if (event.status === EventStatus.COMPLETED) throw new HttpError(409, "Завершённое мероприятие изменить нельзя");
 
-    const lockedProblems = approvedLockedProblems(event, input);
+    const lockedProblems = lockedFieldProblems(event, input);
     if (Object.keys(lockedProblems).length > 0) {
-      throw new HttpError(409, "После одобрения основные поля изменить нельзя", lockedProblems);
+      throw new HttpError(409, "Зафиксированные поля изменить нельзя", lockedProblems);
     }
 
     const startsBefore = event.startsAt?.getTime();
@@ -599,9 +604,9 @@ const hasVotes = (eventId: string, manager: EntityManager) => manager.existsBy(P
 export async function savePendingChanges(id: string, input: UpdateEventInput, userId: string): Promise<EventDto> {
   const event = await findEditable(id, userId);
   if (event.status !== EventStatus.ACTIVE) throw new HttpError(409, "Черновик правок - только у опубликованного мероприятия");
-  const lockedProblems = approvedLockedProblems(event, input);
+  const lockedProblems = lockedFieldProblems(event, input);
   if (Object.keys(lockedProblems).length > 0) {
-    throw new HttpError(409, "После одобрения основные поля изменить нельзя", lockedProblems);
+    throw new HttpError(409, "Зафиксированные поля изменить нельзя", lockedProblems);
   }
   if (input.categoryId) await findCategory(input.categoryId);
   // Даты - строками ISO, как придут обратно в редактор
@@ -617,7 +622,15 @@ export async function discardPendingChanges(id: string, userId: string): Promise
   return getEvent(event.id, userId);
 }
 
-/** Черновик → на обязательную проверку ответственному за направление. */
+function lockCategoryForReview(categoryId: string, manager: EntityManager): Promise<Category> {
+  return manager.createQueryBuilder(Category, "category")
+    .leftJoinAndSelect("category.responsible", "responsible")
+    .where("category.id = :id", { id: categoryId })
+    .setLock("pessimistic_read", undefined, ["category"])
+    .getOneOrFail();
+}
+
+/** Черновик → на проверку ответственному за направление. */
 export async function submitEventForReview(id: string, userId: string): Promise<EventDto> {
   await AppDataSource.transaction(async (manager) => {
     const event = await findEditable(id, userId, manager);
@@ -628,11 +641,7 @@ export async function submitEventForReview(id: string, userId: string): Promise<
     if (event.organizer.id !== userId) await assertCanOrganizeCategory(event.category.id, event.organizer.id, manager);
     const problems = publishProblems(event, true);
     if (Object.keys(problems).length > 0) throw new HttpError(400, "Чтобы отправить на проверку, заполните все шаги", problems);
-    const category = await manager.createQueryBuilder(Category, "category")
-      .leftJoinAndSelect("category.responsible", "responsible")
-      .where("category.id = :id", { id: event.category.id })
-      .setLock("pessimistic_read", undefined, ["category"])
-      .getOneOrFail();
+    const category = await lockCategoryForReview(event.category.id, manager);
     const responsible = category.responsible;
     if (!responsible || responsible.isBlocked || !responsible.roles.includes(Role.ORGANIZER)) {
       throw new HttpError(409, "Для этого направления не назначен ответственный — обратитесь к администратору");
@@ -657,7 +666,7 @@ export async function submitEventForReview(id: string, userId: string): Promise<
   return getEvent(id, userId);
 }
 
-/** Одобренный черновик → в каталог. Публикацию подтверждает именно владелец мероприятия. */
+/** Владелец публикует одобренный черновик либо черновик направления с разрешённой прямой публикацией. */
 export async function publishEvent(id: string, userId: string): Promise<EventDto> {
   await AppDataSource.transaction(async (manager) => {
     const event = await findEditable(id, userId, manager);
@@ -666,14 +675,26 @@ export async function publishEvent(id: string, userId: string): Promise<EventDto
     }
     await assertCanOrganizeCategory(event.category.id, userId, manager);
     if (event.status !== EventStatus.DRAFT) throw new HttpError(409, "Мероприятие уже опубликовано");
-    if (event.reviewStatus !== EventReviewStatus.APPROVED) {
+    const approved = event.reviewStatus === EventReviewStatus.APPROVED;
+    const publishDirectly = !approved && env.ALLOW_EVENT_PUBLICATION_WITHOUT_REVIEW &&
+      allowsPublicationWithoutReview(await lockCategoryForReview(event.category.id, manager));
+    if (!approved && !publishDirectly) {
       throw new HttpError(409, "Сначала отправьте мероприятие на проверку и дождитесь одобрения");
     }
     const problems = publishProblems(event, true);
     if (Object.keys(problems).length > 0) {
       throw new HttpError(400, "Перед публикацией проверьте актуальность данных", problems);
     }
-    await manager.update(Event, id, { status: EventStatus.ACTIVE });
+    await manager.update(Event, id, {
+      status: EventStatus.ACTIVE,
+      ...(publishDirectly && {
+        reviewStatus: EventReviewStatus.NOT_SUBMITTED,
+        reviewComment: null,
+        submittedForReviewAt: null,
+        reviewedAt: null,
+        reviewer: null,
+      }),
+    });
   });
   return getEvent(id, userId);
 }

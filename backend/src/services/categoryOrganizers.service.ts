@@ -6,6 +6,7 @@ import { CategoryOrganizer } from "../models/CategoryOrganizer";
 import { Notification, NotificationType } from "../models/Notification";
 import { Role, User } from "../models/User";
 import { likePattern, matchingUserIdsSql } from "../utils/search";
+import { allowsPublicationWithoutReview } from "./categories.service";
 
 const organizerFields = { id: true, firstName: true, lastName: true, login: true, email: true } as const;
 type CategoryOrganizerDto = Pick<User, keyof typeof organizerFields>;
@@ -31,15 +32,21 @@ async function requireResponsibleCategory(categoryId: string, userId: string, ma
   return category;
 }
 
-export async function listOrganizerCategories(userId: string): Promise<Pick<Category, "id" | "name">[]> {
+export async function listOrganizerCategories(userId: string) {
   const user = await AppDataSource.manager.findOneByOrFail(User, { id: userId });
   const categories = AppDataSource.manager.createQueryBuilder(Category, "category")
     .select(["category.id", "category.name"])
+    .leftJoin("category.responsible", "responsible")
+    .addSelect("responsible.id")
     .orderBy("category.name", "ASC");
   if (user.organizerRestricted) {
     categories.innerJoin(CategoryOrganizer, "grant", "grant.categoryId = category.id AND grant.userId = :userId", { userId });
   }
-  return categories.getMany();
+  return (await categories.getMany()).map((category) => ({
+    id: category.id,
+    name: category.name,
+    canPublishWithoutReview: allowsPublicationWithoutReview(category),
+  }));
 }
 
 export async function assertCanOrganizeCategory(categoryId: string, userId: string, manager?: EntityManager) {

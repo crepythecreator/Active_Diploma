@@ -1,5 +1,5 @@
 import { baseApi } from "@/shared/api";
-import type { AdminCategory, Category, CategoryOrganizer, ResponsibleOrganizer } from "../model/types";
+import type { AdminCategory, Category, CategoryOrganizer, OrganizerCategory, ResponsibleOrganizer } from "../model/types";
 
 export const categoryApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
@@ -9,7 +9,7 @@ export const categoryApi = baseApi.injectEndpoints({
       providesTags: ["Category"],
       keepUnusedDataFor: 24 * 60 * 60,
     }),
-    getOrganizerCategories: build.query<Category[], void>({
+    getOrganizerCategories: build.query<OrganizerCategory[], void>({
       query: () => "/categories/organizer-access",
       providesTags: [{ type: "Category", id: "ORGANIZER_ACCESS" }],
     }),
@@ -45,6 +45,7 @@ export const categoryApi = baseApi.injectEndpoints({
       invalidatesTags: (_data, error, { categoryId }) => error ? [] : [
         { type: "Event", id: "REVIEW_ACCESS" },
         { type: "Event", id: "REVIEW_QUEUE" },
+        { type: "Category", id: "ORGANIZER_ACCESS" },
         { type: "Category", id: `ORGANIZERS:${categoryId}` },
       ],
       async onQueryStarted({ categoryId }, { dispatch, queryFulfilled }) {

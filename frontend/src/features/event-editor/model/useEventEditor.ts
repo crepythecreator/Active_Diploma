@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useBlocker, useNavigate, useSearchParams } from "react-router-dom";
+import { useGetOrganizerCategoriesQuery } from "@/entities/category";
 import {
   eventApi,
   useCreateEventMutation,
@@ -44,7 +45,7 @@ export type EventEditorPending = "draft" | "next" | "review" | "publish";
  * - «Далее» проверяет текущий шаг и сохраняет черновик; первое сохранение создаёт его (POST) и переводит
  *   редактор на адрес черновика - дальше PATCH. Вперёд - только на уже пройденные шаги, назад - всегда.
  * - «Сохранить черновик» требует только название и категорию.
- * - Готовый черновик отправляется на проверку; одобрение фиксирует основные поля, а публикует его владелец.
+ * - Готовый черновик отправляется на проверку или сразу публикуется владельцем, если это разрешено для направления.
  * - Опубликованное: «Далее» сохраняет правки в черновик правок (pendingChanges) - студенты их не видят;
  *   «Сохранить изменения» публикует их (PATCH, только полностью заполненное), записавшимся уходит уведомление.
  *   Изменилось ли что-то - сравнением с опубликованной версией, а не по флагу «были правки».
@@ -90,6 +91,8 @@ export function useEventEditor(event?: OrganizerEventDto, newType: EventType = "
 
   const status: EventStatus = event?.status ?? "DRAFT";
   const published = status !== "DRAFT";
+  const categories = useGetOrganizerCategoriesQuery(undefined, { refetchOnMountOrArgChange: true, refetchOnFocus: true });
+  const canPublishWithoutReview = categories.data?.find((category) => category.id === form.categoryId)?.canPublishWithoutReview ?? false;
 
   const requested = Number(searchParams.get("step")) - 1;
   const step = Number.isInteger(requested) ? Math.min(Math.max(requested, 0), reached) : 0;
@@ -260,13 +263,14 @@ export function useEventEditor(event?: OrganizerEventDto, newType: EventType = "
       await submitEventForReview(id).unwrap();
       navigate(ROUTES.organizerEvents, { state: { reviewSubmittedId: id } });
     } catch (error) {
+      void categories.refetch();
       showServerError(error, "Не удалось отправить на проверку. Попробуйте ещё раз.");
     } finally {
       setPending(null);
     }
   };
 
-  /** Одобренное событие публикует владелец — только после явного нажатия кнопки. */
+  /** Публикацию подтверждает владелец. */
   const publish = async () => {
     const invalid = firstInvalidStep();
     if (invalid >= 0) return showErrors(validateStep(invalid, form), invalid);
@@ -278,6 +282,7 @@ export function useEventEditor(event?: OrganizerEventDto, newType: EventType = "
       await publishEvent(id).unwrap();
       navigate(ROUTES.organizerEvents, { state: { publishedId: id } });
     } catch (error) {
+      void categories.refetch();
       showServerError(error, "Не удалось опубликовать мероприятие. Попробуйте ещё раз.");
     } finally {
       setPending(null);
@@ -313,6 +318,8 @@ export function useEventEditor(event?: OrganizerEventDto, newType: EventType = "
     errors,
     setField,
     status,
+    canPublishWithoutReview,
+    loadingCategories: categories.isLoading,
     /** Ещё ни разу не сохраняли */
     isNew: !idRef.current,
     dirty,

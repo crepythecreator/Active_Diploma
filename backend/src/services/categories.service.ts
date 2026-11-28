@@ -1,4 +1,5 @@
 import { AppDataSource } from "../config/data-source";
+import { env } from "../config/env";
 import { Category } from "../models/Category";
 import { HttpError } from "../middleware/error";
 import { Role, User } from "../models/User";
@@ -8,12 +9,17 @@ import { Notification, NotificationType } from "../models/Notification";
 export interface AdminCategoryDto {
   id: string;
   name: string;
+  canPublishWithoutReview: boolean;
   responsible: { id: string; firstName: string; lastName: string; email: string; department: string | null } | null;
 }
+
+export const allowsPublicationWithoutReview = (category: Pick<Category, "responsible">): boolean =>
+  env.ALLOW_EVENT_PUBLICATION_WITHOUT_REVIEW && category.responsible === null;
 
 const toAdminDto = (category: Category): AdminCategoryDto => ({
   id: category.id,
   name: category.name,
+  canPublishWithoutReview: allowsPublicationWithoutReview(category),
   responsible: category.responsible
     ? {
         id: category.responsible.id,

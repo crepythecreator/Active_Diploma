@@ -18,7 +18,9 @@ export interface EditorFooterProps {
   onSave: () => void;
   reviewPending?: boolean;
   reviewApproved?: boolean;
-  canPublish?: boolean;
+  publishOnSubmit?: boolean;
+  isOwner?: boolean;
+  loadingCategories?: boolean;
 }
 
 /**
@@ -26,18 +28,21 @@ export interface EditorFooterProps {
  * Телефон: «Далее» на всю ширину, под ней «Назад» и «Сохранить черновик».
  * Основная кнопка - submit формы шага, поэтому срабатывает и Enter в поле.
  */
-export function EditorFooter({ step, total, prevTitle, nextTitle, published, isPoll = false, pending, onBack, onSave, reviewPending = false, reviewApproved = false, canPublish = false }: EditorFooterProps) {
+export function EditorFooter({ step, total, prevTitle, nextTitle, published, isPoll = false, pending, onBack, onSave, reviewPending = false, reviewApproved = false, publishOnSubmit = false, isOwner = false, loadingCategories = false }: EditorFooterProps) {
   const busy = pending !== null;
+  const checkingCategory = !nextTitle && !published && !reviewApproved && loadingCategories;
+  const waitingForOwner = !nextTitle && publishOnSubmit && !isOwner;
   const saveLabel = published || reviewApproved ? "Сохранить изменения" : "Сохранить черновик";
   const nextLabel =
     pending === "next" ? "Сохраняем…"
     : pending === "review" ? "Отправляем…"
     : pending === "publish" ? "Публикуем…"
     : reviewPending && !nextTitle ? "Ожидает проверки"
-    : reviewApproved && !nextTitle && !canPublish ? "Ожидает публикации владельцем"
+    : checkingCategory ? "Проверяем направление…"
+    : waitingForOwner ? "Ожидает публикации владельцем"
     : nextTitle ? `Далее: ${nextTitle}`
     : published ? saveLabel
-    : reviewApproved ? isPoll ? "Опубликовать голосование" : "Опубликовать событие"
+    : publishOnSubmit ? isPoll ? "Опубликовать голосование" : "Опубликовать событие"
     : isPoll ? "Отправить голосование на проверку"
     : "Отправить на проверку";
 
@@ -68,7 +73,7 @@ export function EditorFooter({ step, total, prevTitle, nextTitle, published, isP
         <Button
           type="submit"
           className={styles.nextButton}
-          disabled={busy || (!nextTitle && (reviewPending || (reviewApproved && !canPublish)))}
+          disabled={busy || checkingCategory || waitingForOwner || (!nextTitle && reviewPending)}
           rightIcon={busy ? undefined : nextTitle ? <ArrowRightIcon /> : !published ? <ArrowUpRightIcon /> : undefined}
         >
           {nextLabel}

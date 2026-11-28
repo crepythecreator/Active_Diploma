@@ -50,17 +50,17 @@ export function EventEditor({ event, type }: EventEditorProps) {
   const Fields = STEP_FIELDS[current.key];
   const published = status !== "DRAFT";
   const reviewApproved = event?.reviewStatus === "APPROVED";
-  const reviewPending = event?.reviewStatus === "PENDING" && !editor.dirty;
+  const reviewPending = !editor.canPublishWithoutReview && event?.reviewStatus === "PENDING" && !editor.dirty;
+  const publishOnSubmit = reviewApproved || editor.canPublishWithoutReview;
+  const isOwner = event?.isOwner ?? true;
   const isLast = step === steps.length - 1;
-  // После одобрения публикация остаётся отдельным осознанным действием владельца.
-  const submit = () =>
-    !isLast
-      ? editor.next()
-      : published
-        ? editor.saveDraft()
-        : reviewApproved
-          ? event?.isOwner && editor.publish()
-          : editor.submitForReview();
+  const submit = () => {
+    if (!isLast) return editor.next();
+    if (published) return editor.saveDraft();
+    if (reviewPending || (!reviewApproved && editor.loadingCategories)) return;
+    if (publishOnSubmit) return isOwner ? editor.publish() : undefined;
+    return editor.submitForReview();
+  };
   const stepsNav = { steps, current: step, isAvailable: editor.isAvailable, isDone: editor.isDone, onSelect: editor.goTo };
 
   return (
@@ -73,7 +73,7 @@ export function EventEditor({ event, type }: EventEditorProps) {
           savedAt={editor.savedAt}
           hasUnpublishedChanges={editor.hasUnpublishedChanges}
           onDiscard={editor.discardChanges}
-          reviewStatus={event?.reviewStatus}
+          reviewStatus={editor.canPublishWithoutReview && !reviewApproved ? undefined : event?.reviewStatus}
           reviewComment={event?.reviewComment}
         />
 
@@ -113,7 +113,7 @@ export function EventEditor({ event, type }: EventEditorProps) {
               published={published}
               pollLocked={editor.pollLocked}
               lockedAfterApproval={reviewApproved}
-              reviewApproved={reviewApproved}
+              reviewApproved={reviewApproved && !published}
             />
 
             {/* Команда сохраняется сразу, отдельно от формы шага; появляется, когда у события уже есть id */}
@@ -143,7 +143,9 @@ export function EventEditor({ event, type }: EventEditorProps) {
               onSave={editor.saveDraft}
               reviewPending={reviewPending}
               reviewApproved={reviewApproved}
-              canPublish={event?.isOwner ?? false}
+              publishOnSubmit={!published && publishOnSubmit}
+              isOwner={isOwner}
+              loadingCategories={editor.loadingCategories}
             />
           </form>
         </section>

@@ -52,7 +52,7 @@ export async function submitEventForReview(req: Request, res: Response) {
   res.json(await eventsService.submitEventForReview(parseEventId(req.params.id), currentUser(req).id));
 }
 
-/** POST /events/:id/publish - владелец публикует одобренный черновик. */
+/** POST /events/:id/publish - владелец подтверждает публикацию. */
 export async function publishEvent(req: Request, res: Response) {
   res.json(await eventsService.publishEvent(parseEventId(req.params.id), currentUser(req).id));
 }
