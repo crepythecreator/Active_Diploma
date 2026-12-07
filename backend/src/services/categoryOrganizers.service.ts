@@ -40,11 +40,14 @@ export async function listOrganizerCategories(userId: string) {
     .addSelect("responsible.id")
     .orderBy("category.name", "ASC");
   if (user.organizerRestricted) {
-    categories.innerJoin(CategoryOrganizer, "grant", "grant.categoryId = category.id AND grant.userId = :userId", { userId });
+    categories
+      .leftJoin(CategoryOrganizer, "grant", "grant.categoryId = category.id AND grant.userId = :userId", { userId })
+      .where("grant.userId IS NOT NULL OR responsible.id = :userId");
   }
   return (await categories.getMany()).map((category) => ({
     id: category.id,
     name: category.name,
+    responsibleId: category.responsible?.id ?? null,
     canPublishWithoutReview: allowsPublicationWithoutReview(category),
   }));
 }
@@ -57,7 +60,11 @@ export async function assertCanOrganizeCategory(categoryId: string, userId: stri
     ...(manager && { lock: { mode: "pessimistic_read" } }),
   });
   if (!user || user.isBlocked || !user.roles.includes(Role.ORGANIZER)) throw new HttpError(403, "Недостаточно прав");
-  if (user.organizerRestricted && !(await db.existsBy(CategoryOrganizer, { userId, categoryId }))) {
+  if (
+    user.organizerRestricted &&
+    !(await db.existsBy(CategoryOrganizer, { userId, categoryId })) &&
+    !(await findResponsibleCategory(categoryId, userId, manager))
+  ) {
     const message = "У вас нет прав организатора в этом направлении";
     throw new HttpError(403, message, { categoryId: message });
   }

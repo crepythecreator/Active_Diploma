@@ -3,8 +3,14 @@ export interface Category {
   name: string;
 }
 
+export interface AdminCategory extends Category {
+  canPublishWithoutReview: boolean;
+  responsible: ResponsibleOrganizer | null;
+}
+
 export interface OrganizerCategory extends Category {
   canPublishWithoutReview: boolean;
+  responsibleId: string | null;
 }
 
 export interface ResponsibleOrganizer {
@@ -13,10 +19,6 @@ export interface ResponsibleOrganizer {
   lastName: string;
   email: string;
   department: string | null;
-}
-
-export interface AdminCategory extends OrganizerCategory {
-  responsible: ResponsibleOrganizer | null;
 }
 
 export interface CategoryOrganizer {

@@ -13,8 +13,9 @@ export interface AdminCategoryDto {
   responsible: { id: string; firstName: string; lastName: string; email: string; department: string | null } | null;
 }
 
-export const allowsPublicationWithoutReview = (category: Pick<Category, "responsible">): boolean =>
-  env.ALLOW_EVENT_PUBLICATION_WITHOUT_REVIEW && category.responsible === null;
+export const allowsPublicationWithoutReview = (category: Pick<Category, "responsible">, ownerId?: string): boolean =>
+  (ownerId !== undefined && category.responsible?.id === ownerId) ||
+  (env.ALLOW_EVENT_PUBLICATION_WITHOUT_REVIEW && category.responsible === null);
 
 const toAdminDto = (category: Category): AdminCategoryDto => ({
   id: category.id,

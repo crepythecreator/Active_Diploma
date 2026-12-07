@@ -13,9 +13,10 @@ import {
   type EventType,
   type OrganizerEventDto,
 } from "@/entities/event";
+import { selectSessionUser } from "@/entities/session";
 import { getErrorMessage, getFieldErrors } from "@/shared/api";
 import { eventEditPath, ROUTES } from "@/shared/config";
-import { useAppDispatch } from "@/shared/lib";
+import { useAppDispatch, useAppSelector } from "@/shared/lib";
 import { emptyEventForm, formFromEvent, toEventInput, withPendingChanges, type EventForm } from "./form";
 import { stepOfField, stepsFor } from "./steps";
 import { hasErrors, validateDraft, validateStep, type EventFormErrors } from "./validate";
@@ -55,6 +56,7 @@ export type EventEditorPending = "draft" | "next" | "review" | "publish";
 export function useEventEditor(event?: OrganizerEventDto, newType: EventType = "EVENT") {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
+  const user = useAppSelector(selectSessionUser);
   const [searchParams, setSearchParams] = useSearchParams();
   const [createEvent] = useCreateEventMutation();
   const [updateEvent] = useUpdateEventMutation();
@@ -92,7 +94,11 @@ export function useEventEditor(event?: OrganizerEventDto, newType: EventType = "
   const status: EventStatus = event?.status ?? "DRAFT";
   const published = status !== "DRAFT";
   const categories = useGetOrganizerCategoriesQuery(undefined, { refetchOnMountOrArgChange: true, refetchOnFocus: true });
-  const canPublishWithoutReview = categories.data?.find((category) => category.id === form.categoryId)?.canPublishWithoutReview ?? false;
+  const category = categories.data?.find((item) => item.id === form.categoryId);
+  const ownerId = event?.organizer.id ?? user?.id;
+  const canPublishWithoutReview = Boolean(
+    category?.canPublishWithoutReview || (ownerId && category?.responsibleId === ownerId),
+  );
 
   const requested = Number(searchParams.get("step")) - 1;
   const step = Number.isInteger(requested) ? Math.min(Math.max(requested, 0), reached) : 0;

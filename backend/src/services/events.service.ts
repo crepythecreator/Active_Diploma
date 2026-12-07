@@ -22,7 +22,6 @@ import { allowedRecipients } from "./notifications.service";
 import { maxWinnerPlace, placesOf, type PlaceDto } from "./winners.service";
 import { assertCanManageEvent, canManageEvent, manageableEventIds } from "./eventAccess.service";
 import { assertCanOrganizeCategory, findResponsibleCategory, listResponsibleCategories } from "./categoryOrganizers.service";
-import { env } from "../config/env";
 import { allowsPublicationWithoutReview } from "./categories.service";
 
 /**
@@ -642,6 +641,9 @@ export async function submitEventForReview(id: string, userId: string): Promise<
     const problems = publishProblems(event, true);
     if (Object.keys(problems).length > 0) throw new HttpError(400, "Чтобы отправить на проверку, заполните все шаги", problems);
     const category = await lockCategoryForReview(event.category.id, manager);
+    if (allowsPublicationWithoutReview(category, event.organizer.id)) {
+      throw new HttpError(409, "Владелец может опубликовать мероприятие без проверки");
+    }
     const responsible = category.responsible;
     if (!responsible || responsible.isBlocked || !responsible.roles.includes(Role.ORGANIZER)) {
       throw new HttpError(409, "Для этого направления не назначен ответственный — обратитесь к администратору");
@@ -666,7 +668,7 @@ export async function submitEventForReview(id: string, userId: string): Promise<
   return getEvent(id, userId);
 }
 
-/** Владелец публикует одобренный черновик либо черновик направления с разрешённой прямой публикацией. */
+/** Владелец публикует одобренный черновик или черновик, для которого разрешена прямая публикация. */
 export async function publishEvent(id: string, userId: string): Promise<EventDto> {
   await AppDataSource.transaction(async (manager) => {
     const event = await findEditable(id, userId, manager);
@@ -676,8 +678,8 @@ export async function publishEvent(id: string, userId: string): Promise<EventDto
     await assertCanOrganizeCategory(event.category.id, userId, manager);
     if (event.status !== EventStatus.DRAFT) throw new HttpError(409, "Мероприятие уже опубликовано");
     const approved = event.reviewStatus === EventReviewStatus.APPROVED;
-    const publishDirectly = !approved && env.ALLOW_EVENT_PUBLICATION_WITHOUT_REVIEW &&
-      allowsPublicationWithoutReview(await lockCategoryForReview(event.category.id, manager));
+    const publishDirectly = !approved &&
+      allowsPublicationWithoutReview(await lockCategoryForReview(event.category.id, manager), userId);
     if (!approved && !publishDirectly) {
       throw new HttpError(409, "Сначала отправьте мероприятие на проверку и дождитесь одобрения");
     }

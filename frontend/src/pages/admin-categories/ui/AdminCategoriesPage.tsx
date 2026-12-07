@@ -45,7 +45,7 @@ export function AdminCategoriesPage() {
     <div className={styles.page}>
       <AdminHeader
         title="Направления"
-        description="Назначьте ответственного, который проверяет мероприятие перед публикацией."
+        description="Ответственный может публиковать свои мероприятия в этом направлении сразу. Мероприятия других организаторов он проверяет перед публикацией."
       />
 
       {Boolean(error) && <Alert>{getErrorMessage(error, {}, "Не удалось изменить ответственного.")}</Alert>}
