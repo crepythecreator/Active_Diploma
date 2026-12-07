@@ -1,5 +1,6 @@
 import { AppDataSource } from "../config/data-source";
 import { seedCategories } from "./categories";
+import { logInternalError } from "../middleware/error";
 
 async function main() {
   await AppDataSource.initialize();
@@ -12,6 +13,6 @@ async function main() {
 }
 
 main().catch((e) => {
-  console.error(e);
+  logInternalError("Не удалось инициализировать справочник", e);
   process.exit(1);
 });

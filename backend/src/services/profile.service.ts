@@ -4,14 +4,15 @@ import { AppDataSource } from "../config/data-source";
 import { ACTIVIST_LEVELS, levelOf, type ActivistLevel } from "../config/levels";
 import { resolveNotificationSettings, type NotificationTopic } from "../config/notificationTopics";
 import { EventRegistration, RegistrationStatus } from "../models/EventRegistration";
-import { HttpError } from "../middleware/error";
-import { AVATARS_DIR } from "../middleware/upload";
+import { HttpError, logInternalError } from "../middleware/error";
+import { AVATARS_DIR, UPLOAD_IMAGE_NAME } from "./uploadStorage.service";
 import { OrganizerProfile } from "../models/OrganizerProfile";
 import { StudentProfile } from "../models/StudentProfile";
 import { Role, User, type AvatarCrop } from "../models/User";
 import { participationHours } from "../utils/participation";
 import { hashPassword, verifyPassword } from "../utils/password";
 import { avatarCropSchema, type ChangePasswordInput, type UpdateProfileInput } from "../validators/profile.schema";
+import { insertSession } from "./auth.service";
 
 /** Свой профиль (Profile на фронте): общие поля + профиль студента и/или организатора */
 export interface ProfileDto {
@@ -89,7 +90,7 @@ const toProfile = async (user: User): Promise<ProfileDto> => ({
   lastName: user.lastName,
   roles: user.roles,
   avatarUrl: user.avatarUrl,
-  avatarOriginalUrl: user.avatarOriginalUrl,
+  avatarOriginalUrl: user.avatarOriginalUrl ? "/api/profile/avatar/original" : null,
   avatarCrop: user.avatarCrop,
   studentProfile: user.studentProfile ? await toStudentProfile(user.id, user.studentProfile) : null,
   organizerProfile: user.organizerProfile ? { department: user.organizerProfile.department } : null,
@@ -139,22 +140,52 @@ export async function updateProfile(userId: string, input: UpdateProfileInput): 
 }
 
 /** Смена пароля: нужен текущий пароль */
-export async function changePassword(userId: string, input: ChangePasswordInput): Promise<void> {
+export async function changePassword(userId: string, sessionId: string, input: ChangePasswordInput): Promise<string> {
   const users = AppDataSource.getRepository(User);
   const user = await users.createQueryBuilder("u").addSelect("u.passwordHash").where("u.id = :userId", { userId }).getOne();
-  if (!user) throw new HttpError(401, "Нужно войти");
+  if (!user || user.isBlocked) throw new HttpError(401, "Нужно войти");
   if (!(await verifyPassword(input.currentPassword, user.passwordHash))) {
     throw new HttpError(400, "Проверьте данные формы", { currentPassword: "Неверный текущий пароль" });
   }
-  await users.update({ id: userId }, { passwordHash: await hashPassword(input.newPassword) });
+  const passwordHash = await hashPassword(input.newPassword);
+  return AppDataSource.transaction(async (manager) => {
+    const current = await manager.createQueryBuilder(User, "u").addSelect("u.passwordHash")
+      .where("u.id = :userId", { userId }).setLock("pessimistic_write").getOne();
+    if (!current || current.isBlocked || current.passwordHash !== user.passwordHash) {
+      throw new HttpError(401, "Нужно войти");
+    }
+    const session = await manager.query(
+      'SELECT id FROM auth_sessions WHERE id = $1 AND "userId" = $2 AND "expiresAt" > now() FOR UPDATE',
+      [sessionId, userId],
+    );
+    if (!session.length) throw new HttpError(401, "Нужно войти");
+    await manager.update(User, { id: userId }, { passwordHash });
+    await manager.query('DELETE FROM auth_sessions WHERE "userId" = $1', [userId]);
+    return insertSession(manager, userId);
+  });
 }
 
 const AVATAR_URL_PREFIX = "/uploads/avatars/";
 
+export async function getAvatarOriginal(userId: string): Promise<string> {
+  const user = await AppDataSource.getRepository(User).findOne({
+    where: { id: userId },
+    select: { avatarOriginalUrl: true },
+  });
+  const url = user?.avatarOriginalUrl;
+  const name = url?.slice(AVATAR_URL_PREFIX.length);
+  if (!url?.startsWith(AVATAR_URL_PREFIX) || !name || !UPLOAD_IMAGE_NAME.test(name)) {
+    throw new HttpError(404, "Исходник фото не найден");
+  }
+  return name;
+}
+
 /** Удалить файл фото; чужие пути и уже удалённые файлы пропускаем */
 async function removeAvatarFile(url: string | null): Promise<void> {
   if (!url?.startsWith(AVATAR_URL_PREFIX)) return;
-  await unlink(path.join(AVATARS_DIR, path.basename(url))).catch(() => undefined);
+  await unlink(path.join(AVATARS_DIR, path.basename(url))).catch((error: NodeJS.ErrnoException) => {
+    if (error.code !== "ENOENT") logInternalError("Не удалось удалить старое фото профиля", error);
+  });
 }
 
 export interface AvatarFiles {
@@ -176,19 +207,16 @@ export async function setAvatar(userId: string, files: AvatarFiles | undefined, 
     const crop = avatarCropSchema.safeParse(rawCrop);
     if (!crop.success) throw new HttpError(400, "Неверный кадр фото");
 
-    const users = AppDataSource.getRepository(User);
-    const user = await users.findOneBy({ id: userId });
-    if (!user) throw new HttpError(401, "Нужно войти");
-
-    const replaced = [user.avatarUrl, original ? user.avatarOriginalUrl : null];
-    await users.update(
-      { id: userId },
-      {
+    const replaced = await AppDataSource.transaction(async (manager) => {
+      const user = await manager.findOne(User, { where: { id: userId }, lock: { mode: "pessimistic_write" } });
+      if (!user) throw new HttpError(401, "Нужно войти");
+      await manager.update(User, { id: userId }, {
         avatarUrl: `${AVATAR_URL_PREFIX}${file.filename}`,
         avatarCrop: crop.data,
         ...(original && { avatarOriginalUrl: `${AVATAR_URL_PREFIX}${original.filename}` }),
-      },
-    );
+      });
+      return [user.avatarUrl, original ? user.avatarOriginalUrl : null];
+    });
     await Promise.all(replaced.map(removeAvatarFile));
   } catch (error) {
     await Promise.all(uploaded.map(removeAvatarFile));
@@ -199,12 +227,12 @@ export async function setAvatar(userId: string, files: AvatarFiles | undefined, 
 
 /** DELETE /profile/avatar: вернуть инициалы; кадр и исходник удаляются вместе с фото */
 export async function removeAvatar(userId: string): Promise<ProfileDto> {
-  const users = AppDataSource.getRepository(User);
-  const user = await users.findOneBy({ id: userId });
-  if (!user) throw new HttpError(401, "Нужно войти");
-  if (user.avatarUrl || user.avatarOriginalUrl) {
-    await users.update({ id: userId }, { avatarUrl: null, avatarOriginalUrl: null, avatarCrop: null });
-    await Promise.all([removeAvatarFile(user.avatarUrl), removeAvatarFile(user.avatarOriginalUrl)]);
-  }
+  const removed = await AppDataSource.transaction(async (manager) => {
+    const user = await manager.findOne(User, { where: { id: userId }, lock: { mode: "pessimistic_write" } });
+    if (!user) throw new HttpError(401, "Нужно войти");
+    await manager.update(User, { id: userId }, { avatarUrl: null, avatarOriginalUrl: null, avatarCrop: null });
+    return [user.avatarUrl, user.avatarOriginalUrl];
+  });
+  await Promise.all(removed.map(removeAvatarFile));
   return getProfile(userId);
 }

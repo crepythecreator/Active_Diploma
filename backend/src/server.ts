@@ -5,6 +5,7 @@ import { serverDatabaseOptions } from "./config/database";
 import { env } from "./config/env";
 import { createApp } from "./app";
 import { startScheduler } from "./services/scheduler.service";
+import { logInternalError } from "./middleware/error";
 
 async function main() {
   // Пул и таймауты - только серверу, не CLI миграций (config/database.ts)
@@ -27,6 +28,6 @@ async function main() {
 }
 
 main().catch((error) => {
-  console.error("Не удалось запустить сервер:", error);
+  logInternalError("Не удалось запустить сервер", error);
   process.exit(1);
 });

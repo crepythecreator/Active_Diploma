@@ -1,3 +1,5 @@
+import { logInternalError } from "../middleware/error";
+
 /**
  * Кэш в памяти процесса для тяжёлых агрегатов (статистика, «О сервисе»): данные меняются медленно,
  * а считаются по всем записям. Одновременные запросы ждут один и тот же расчёт; ошибка не кэшируется.
@@ -34,7 +36,7 @@ export function cached<T>(key: string, ttlMs: number, load: () => Promise<T>, st
         (value) => store.set(key, entry(Promise.resolve(value), ttlMs, staleMs)),
         (error: unknown) => {
           hit.refreshing = false;
-          console.error(`Кэш: не удалось пересчитать «${key}»`, error instanceof Error ? error.message : error);
+          logInternalError("Кэш: не удалось пересчитать данные", error);
         },
       );
     }

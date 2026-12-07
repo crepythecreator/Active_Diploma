@@ -4,12 +4,10 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-rgup}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rgup}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?задайте POSTGRES_PASSWORD в .env}
       POSTGRES_DB: ${POSTGRES_DB:-rgup}
     volumes:
       - db_data:/var/lib/postgresql/data
-    ports:
-      - "5432:5432" # убрать в проде, если БД не нужна снаружи
 
   # Образы собирает GitHub Actions (.github/workflows/docker.yml) при пуше: на сервере - docker compose pull && up -d.
   # IMAGE_TAG - ветка (main, dev) или sha-<коммит>; локально --build собирает из исходников под тем же именем.
@@ -21,12 +19,14 @@ services:
       - db
     environment:
       PORT: 4000
-      DATABASE_URL: postgresql://${POSTGRES_USER:-rgup}:${POSTGRES_PASSWORD:-rgup}@db:5432/${POSTGRES_DB:-rgup}
+      POSTGRES_HOST: db
+      POSTGRES_USER: ${POSTGRES_USER:-rgup}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?задайте POSTGRES_PASSWORD в .env}
+      POSTGRES_DB: ${POSTGRES_DB:-rgup}
       JWT_SECRET: ${JWT_SECRET:?задайте JWT_SECRET в .env}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost}
-      # Пусто - Secure-cookie (нужен HTTPS); сайт пока без HTTPS - COOKIE_SECURE=false в .env
-      COOKIE_SECURE: ${COOKIE_SECURE:-}
       UPLOAD_DIR: /app/uploads
+      UPLOAD_QUOTA_MB: ${UPLOAD_QUOTA_MB:-2048}
       ALLOW_EVENT_PUBLICATION_WITHOUT_REVIEW: ${ALLOW_EVENT_PUBLICATION_WITHOUT_REVIEW:-false}
     volumes:
       - uploads:/app/uploads
@@ -38,7 +38,7 @@ services:
     depends_on:
       - backend
     ports:
-      - "80:80"
+      - "127.0.0.1:${FRONTEND_HTTP_PORT:-8081}:80"
 
 volumes:
   db_data:

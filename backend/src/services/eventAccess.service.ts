@@ -3,6 +3,11 @@ import { AppDataSource } from "../config/data-source";
 import { HttpError } from "../middleware/error";
 import { Event } from "../models/Event";
 import { EventEditor } from "../models/EventEditor";
+import { Role } from "../models/User";
+
+const activeEditor = (manager: EntityManager, userId: string) => manager.createQueryBuilder(EventEditor, "editor")
+  .innerJoin("editor.user", "user")
+  .where("user.id = :userId AND NOT user.isBlocked AND :role = ANY(user.roles)", { userId, role: Role.ORGANIZER });
 
 /** Может ли пользователь совместно редактировать и вести мероприятие. */
 export async function canManageEvent(
@@ -11,7 +16,7 @@ export async function canManageEvent(
   manager: EntityManager = AppDataSource.manager,
 ): Promise<boolean> {
   if (event.organizer.id === userId) return true;
-  return manager.exists(EventEditor, { where: { event: { id: event.id }, user: { id: userId } } });
+  return activeEditor(manager, userId).andWhere('editor."eventId" = :eventId', { eventId: event.id }).getExists();
 }
 
 /** То же для набора событий — одним запросом; возвращает id доступных событий. */
@@ -23,12 +28,10 @@ export async function manageableEventIds(
   const result = new Set(list.filter((event) => event.organizer.id === userId).map((event) => event.id));
   const remaining = list.filter((event) => !result.has(event.id)).map((event) => event.id);
   if (remaining.length === 0) return result;
-  const rows = await manager
-    .createQueryBuilder(EventEditor, "editor")
+  const rows = await activeEditor(manager, userId)
     .innerJoin("editor.event", "event")
     .select("event.id", "eventId")
-    .where("event.id IN (:...eventIds)", { eventIds: remaining })
-    .andWhere('editor."userId" = :userId', { userId })
+    .andWhere("event.id IN (:...eventIds)", { eventIds: remaining })
     .getRawMany<{ eventId: string }>();
   rows.forEach((row) => result.add(row.eventId));
   return result;

@@ -27,6 +27,7 @@ export function rateLimit({ windowMs, max, key = (req) => req.ip ?? "unknown", m
     const k = key(req);
     const entry = hits.get(k);
     if (!entry || entry.resetAt <= now) {
+      if (hits.size >= 10000 && !entry) throw new HttpError(429, "Слишком много запросов. Попробуйте позже.");
       hits.set(k, { count: 1, resetAt: now + windowMs });
       return next();
     }

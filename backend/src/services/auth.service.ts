@@ -1,10 +1,12 @@
-import { QueryFailedError } from "typeorm";
+import { QueryFailedError, type EntityManager } from "typeorm";
+import { randomUUID } from "node:crypto";
 import { AppDataSource } from "../config/data-source";
 import { HttpError } from "../middleware/error";
 import { StudentProfile } from "../models/StudentProfile";
 import { Role, User } from "../models/User";
 import { hashPassword, verifyPassword } from "../utils/password";
 import type { LoginInput, RegisterInput } from "../validators/auth.schema";
+import { SESSION_TTL_SECONDS, signSession } from "../utils/jwt";
 
 const users = () => AppDataSource.getRepository(User);
 
@@ -30,29 +32,14 @@ export const toSessionUser = (user: User): SessionUserDto => ({
   avatarUrl: user.avatarUrl,
 });
 
-const EMAIL_TAKEN = "Этот email уже зарегистрирован";
-const LOGIN_TAKEN = "Этот логин уже занят";
+const registrationConflict = () => new HttpError(409, "Не удалось зарегистрироваться с этими данными");
 
-/** Логин сравниваем без учёта регистра: «Anya» и «anya» - один логин */
+/** Логин сравниваем без учёта регистра. */
 const findByLogin = (login: string) =>
   users().createQueryBuilder("u").where("LOWER(u.login) = LOWER(:login)", { login });
 
-/** Нарушение уникальности в PostgreSQL (гонка двух регистраций с одним email/логином) */
-function takenFieldOf(error: unknown): "email" | "login" | null {
-  if (!(error instanceof QueryFailedError)) return null;
-  const driver = error.driverError as { code?: string; detail?: string };
-  if (driver.code !== "23505") return null;
-  // Логин уникален без учёта регистра - индекс по выражению: «Key (lower(login::text))=(anya) already exists»
-  return driver.detail?.includes("(email)") ? "email" : /\blogin\b/.test(driver.detail ?? "") ? "login" : null;
-}
-
-/** Регистрация студента: пользователь с ролью STUDENT и профиль студента - в одной транзакции */
-export async function register(input: RegisterInput): Promise<SessionUserDto> {
-  const errors: Record<string, string> = {};
-  if (await users().exists({ where: { email: input.email } })) errors.email = EMAIL_TAKEN;
-  if (await findByLogin(input.login).getExists()) errors.login = LOGIN_TAKEN;
-  if (Object.keys(errors).length > 0) throw new HttpError(409, "Email или логин уже заняты", errors);
-
+/** Аккаунт, профиль и сессия создаются атомарно. */
+export async function register(input: RegisterInput): Promise<{ user: SessionUserDto; token: string }> {
   const passwordHash = await hashPassword(input.password);
   try {
     return await AppDataSource.transaction(async (manager) => {
@@ -68,17 +55,18 @@ export async function register(input: RegisterInput): Promise<SessionUserDto> {
         }),
       );
       await manager.save(manager.create(StudentProfile, { course: input.course, groupName: input.groupName, user }));
-      return toSessionUser(user);
+      return { user: toSessionUser(user), token: await insertSession(manager, user.id) };
     });
   } catch (error) {
-    const field = takenFieldOf(error);
-    if (field) throw new HttpError(409, "Email или логин уже заняты", { [field]: field === "email" ? EMAIL_TAKEN : LOGIN_TAKEN });
+    if (error instanceof QueryFailedError && (error.driverError as { code?: string }).code === "23505") {
+      throw registrationConflict();
+    }
     throw error;
   }
 }
 
 /** Вход по email (если есть «@») или логину. Неверные данные - одна и та же ошибка, без подсказки, что именно не так */
-export async function login({ identifier, password }: LoginInput): Promise<SessionUserDto> {
+export async function login({ identifier, password }: LoginInput): Promise<{ user: SessionUserDto; token: string }> {
   const query = identifier.includes("@")
     ? users().createQueryBuilder("u").where("u.email = :email", { email: identifier.toLowerCase() })
     : findByLogin(identifier);
@@ -88,13 +76,37 @@ export async function login({ identifier, password }: LoginInput): Promise<Sessi
     throw new HttpError(401, "Неверный логин или пароль");
   }
   if (user.isBlocked) throw new HttpError(403, "Аккаунт заблокирован");
-  return toSessionUser(user);
+  return AppDataSource.transaction(async (manager) => {
+    const current = await manager.createQueryBuilder(User, "u").addSelect("u.passwordHash")
+      .where("u.id = :id", { id: user.id }).setLock("pessimistic_read").getOne();
+    if (!current || current.isBlocked || current.passwordHash !== user.passwordHash) {
+      throw new HttpError(401, "Нужно войти");
+    }
+    return { user: toSessionUser(current), token: await insertSession(manager, current.id) };
+  });
+}
+
+export async function insertSession(manager: EntityManager, userId: string): Promise<string> {
+  const sessionId = randomUUID();
+  await manager.query('INSERT INTO auth_sessions (id, "userId", "expiresAt") VALUES ($1, $2, $3)', [
+    sessionId, userId, new Date(Date.now() + SESSION_TTL_SECONDS * 1000),
+  ]);
+  return signSession(userId, sessionId);
+}
+
+export async function revokeSession(sessionId: string, userId: string): Promise<void> {
+  await AppDataSource.query('DELETE FROM auth_sessions WHERE id = $1 AND "userId" = $2', [sessionId, userId]);
 }
 
 /** Для middleware: роли и блокировка - из БД, поэтому выдача прав и блокировка действуют сразу */
-export async function findActiveUser(id: string): Promise<Pick<User, "id" | "roles"> | null> {
-  const user = await users().findOne({ where: { id }, select: { id: true, roles: true, isBlocked: true } });
-  return user && !user.isBlocked ? user : null;
+export async function findActiveUser(id: string, sessionId: string): Promise<Pick<User, "id" | "roles"> | null> {
+  const rows: Pick<User, "id" | "roles">[] = await AppDataSource.query(
+    `SELECT u.id, u.roles::text[] AS roles FROM users u
+     JOIN auth_sessions s ON s."userId" = u.id
+     WHERE u.id = $1 AND s.id = $2 AND s."expiresAt" > now() AND NOT u."isBlocked"`,
+    [id, sessionId],
+  );
+  return rows[0] ?? null;
 }
 
 export async function getSessionUser(id: string): Promise<SessionUserDto> {

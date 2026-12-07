@@ -13,18 +13,22 @@ function toSeconds(value: string): number {
   return Number(amount) * UNIT_SECONDS[unit];
 }
 
-const SESSION_TTL_SECONDS = toSeconds(env.JWT_EXPIRES_IN);
+export const SESSION_TTL_SECONDS = toSeconds(env.JWT_EXPIRES_IN);
 
-/** В токене только id пользователя: роли и блокировка читаются из БД на каждом запросе (см. middleware/auth) */
-export function signSession(userId: string): string {
-  return jwt.sign({}, env.JWT_SECRET, { subject: userId, expiresIn: SESSION_TTL_SECONDS, algorithm: "HS256" });
+const UUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+
+/** Токен связывает пользователя с записью серверной сессии. */
+export function signSession(userId: string, sessionId: string): string {
+  return jwt.sign({}, env.JWT_SECRET, { subject: userId, jwtid: sessionId, expiresIn: SESSION_TTL_SECONDS, algorithm: "HS256" });
 }
 
-/** id пользователя или null, если токен поддельный или истёк */
-export function verifySession(token: string): string | null {
+/** Идентификаторы пользователя и сессии из действительного токена. */
+export function verifySession(token: string): { userId: string; sessionId: string } | null {
   try {
     const payload = jwt.verify(token, env.JWT_SECRET, { algorithms: ["HS256"] });
-    return typeof payload === "object" && typeof payload.sub === "string" ? payload.sub : null;
+    return typeof payload === "object" && typeof payload.exp === "number" &&
+      typeof payload.sub === "string" && UUID.test(payload.sub) && typeof payload.jti === "string" && UUID.test(payload.jti)
+      ? { userId: payload.sub, sessionId: payload.jti } : null;
   } catch {
     return null;
   }

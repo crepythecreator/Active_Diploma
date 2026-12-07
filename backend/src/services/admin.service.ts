@@ -141,7 +141,10 @@ export async function updateUser(adminId: string, userId: string, input: UpdateU
     }
     if (input.isBlocked !== undefined) {
       user.isBlocked = input.isBlocked;
-      if (input.isBlocked) await manager.update(Category, { responsible: { id: user.id } }, { responsible: null });
+      if (input.isBlocked) {
+        await manager.update(Category, { responsible: { id: user.id } }, { responsible: null });
+        await manager.query('DELETE FROM auth_sessions WHERE "userId" = $1', [user.id]);
+      }
     }
     await manager.save(user);
 

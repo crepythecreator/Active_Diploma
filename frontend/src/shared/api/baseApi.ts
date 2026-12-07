@@ -5,9 +5,22 @@ import { axiosBaseQuery, type HttpError, type HttpRequest } from "./axiosBaseQue
 /** Сервер ответил 401: сессия истекла. Слушает entities/session */
 export const unauthorized = createAction("api/unauthorized");
 
+let changingPassword: ReturnType<typeof axiosBaseQuery> | undefined;
+
 const baseQuery: BaseQueryFn<HttpRequest, unknown, HttpError> = async (args, api, extra) => {
-  const result = await axiosBaseQuery(args, api, extra);
-  if (result.error?.status === 401) api.dispatch(unauthorized());
+  const url = typeof args === "string" ? args : args.url;
+  const request = axiosBaseQuery(args, api, extra);
+  if (url === "/profile/password") changingPassword = request;
+  const result = await request;
+  if (changingPassword === request) changingPassword = undefined;
+
+  if (result.error?.status === 401 && url !== "/auth/login") {
+    // Запрос мог уйти со старой cookie одновременно со сменой пароля.
+    await changingPassword;
+    const current = await axiosBaseQuery("/auth/me", api, extra);
+    if (current.error?.status === 401) api.dispatch(unauthorized());
+    if (url === "/auth/me") return current;
+  }
   return result;
 };
 

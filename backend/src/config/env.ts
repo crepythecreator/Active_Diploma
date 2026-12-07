@@ -5,15 +5,19 @@ import { z } from "zod";
 const schema = z.object({
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
   PORT: z.coerce.number().int().positive().default(4000),
-  DATABASE_URL: z.string().min(1),
+  DATABASE_URL: z.string().min(1).optional(),
+  POSTGRES_HOST: z.string().min(1).optional(),
+  POSTGRES_USER: z.string().min(1).optional(),
+  POSTGRES_PASSWORD: z.string().min(1).optional(),
+  POSTGRES_DB: z.string().min(1).optional(),
   JWT_SECRET: z.string().min(1),
   // Срок сессии: «7d», «12h», «30m» или число секунд
   JWT_EXPIRES_IN: z.string().regex(/^\d+[smhd]?$/, "Формат: 7d, 12h, 30m или секунды").default("7d"),
-  // Cookie только по HTTPS; по умолчанию - в production. Если прод пока без HTTPS - COOKIE_SECURE=false
-  // Пустая строка (так передаёт docker-compose незаданную переменную) - как «не задано»
+  // В production сессионная cookie всегда требует HTTPS.
   COOKIE_SECURE: z.enum(["true", "false", ""]).optional(),
   CORS_ORIGIN: z.string().default("http://localhost:3000"),
   UPLOAD_DIR: z.string().default("uploads"),
+  UPLOAD_QUOTA_MB: z.coerce.number().int().min(21).default(2048),
   ALLOW_EVENT_PUBLICATION_WITHOUT_REVIEW: z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
   // Часовой пояс университета: по нему статистика делит мероприятия по месяцам (сервер в Docker - в UTC)
   APP_TIMEZONE: z.string().default("Europe/Moscow"),
@@ -21,7 +25,12 @@ const schema = z.object({
   DB_POOL_MAX: z.coerce.number().int().positive().default(10),
   DB_STATEMENT_TIMEOUT_MS: z.coerce.number().int().positive().default(10_000),
   DB_SLOW_QUERY_MS: z.coerce.number().int().positive().default(200),
-});
+}).refine(
+  (value) => value.POSTGRES_HOST
+    ? Boolean(value.POSTGRES_USER && value.POSTGRES_PASSWORD && value.POSTGRES_DB)
+    : Boolean(value.DATABASE_URL),
+  { path: ["DATABASE_URL"], message: "Задайте DATABASE_URL или параметры POSTGRES_*" },
+);
 
 const parsed = schema.safeParse(process.env);
 if (!parsed.success) {
@@ -38,5 +47,5 @@ if (isProduction && (parsed.data.JWT_SECRET === "change-me" || parsed.data.JWT_S
 
 export const env = {
   ...parsed.data,
-  COOKIE_SECURE: parsed.data.COOKIE_SECURE ? parsed.data.COOKIE_SECURE === "true" : isProduction,
+  COOKIE_SECURE: isProduction || parsed.data.COOKIE_SECURE === "true",
 };

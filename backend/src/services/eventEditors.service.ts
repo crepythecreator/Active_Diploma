@@ -70,23 +70,17 @@ export async function list(eventId: string, userId: string): Promise<OrganizerBr
 export async function add(eventId: string, ownerId: string, userId: string): Promise<OrganizerBriefDto[]> {
   const event = await ownerEvent(eventId, ownerId);
   if (userId === ownerId) throw new HttpError(409, "Владелец уже может редактировать мероприятие");
-  const user = await AppDataSource.getRepository(User).findOne({
-    where: { id: userId },
-    relations: { organizerProfile: true },
+  await AppDataSource.transaction(async (manager) => {
+    const user = await manager.findOne(User, { where: { id: userId }, lock: { mode: "pessimistic_read" } });
+    if (!user || !user.roles.includes(Role.ORGANIZER)) throw new HttpError(404, "Организатор не найден");
+    if (user.isBlocked) throw new HttpError(409, "Организатор заблокирован");
+    await manager.createQueryBuilder()
+      .insert()
+      .into(EventEditor)
+      .values({ event: { id: event.id }, user: { id: user.id } })
+      .orIgnore()
+      .execute();
   });
-  // Роли достаточно: профиль с подразделением организатор может заполнить позже в настройках.
-  // Поиск использует то же правило, поэтому найденного кандидата всегда можно добавить.
-  if (!user || !user.roles.includes(Role.ORGANIZER)) {
-    throw new HttpError(404, "Организатор не найден");
-  }
-  if (user.isBlocked) throw new HttpError(409, "Организатор заблокирован");
-
-  await AppDataSource.createQueryBuilder()
-    .insert()
-    .into(EventEditor)
-    .values({ event: { id: event.id }, user: { id: user.id } })
-    .orIgnore()
-    .execute();
   return listForEvent(eventId);
 }
 

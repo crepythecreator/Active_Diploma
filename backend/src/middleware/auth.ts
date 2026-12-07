@@ -1,6 +1,6 @@
 import type { Request, RequestHandler } from "express";
 import { findActiveUser } from "../services/auth.service";
-import { clearSessionCookieOptions, SESSION_COOKIE, verifySession } from "../utils/jwt";
+import { SESSION_COOKIE, verifySession } from "../utils/jwt";
 import { HttpError } from "./error";
 
 /**
@@ -8,14 +8,12 @@ import { HttpError } from "./error";
  * Заблокированный или удалённый пользователь теряет сессию сразу, не дожидаясь истечения токена.
  */
 export const requireAuth: RequestHandler = async (req, res, next) => {
+  res.setHeader("Cache-Control", "private, no-store");
   const token: unknown = req.cookies?.[SESSION_COOKIE];
-  const userId = typeof token === "string" ? verifySession(token) : null;
-  const user = userId ? await findActiveUser(userId) : null;
-  if (!user) {
-    if (token) res.clearCookie(SESSION_COOKIE, clearSessionCookieOptions);
-    throw new HttpError(401, "Нужно войти");
-  }
-  req.user = { id: user.id, roles: user.roles };
+  const session = typeof token === "string" ? verifySession(token) : null;
+  const user = session ? await findActiveUser(session.userId, session.sessionId) : null;
+  if (!user || !session) throw new HttpError(401, "Нужно войти");
+  req.user = { id: user.id, roles: user.roles, sessionId: session.sessionId };
   next();
 };
 

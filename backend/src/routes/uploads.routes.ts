@@ -4,5 +4,13 @@ import { requireAuth } from "../middleware/auth";
 import { requireRole } from "../middleware/roles";
 import { uploadCover } from "../middleware/upload";
 import { Role } from "../models/User";
+import { rateLimit } from "../middleware/rateLimit";
 
-export const uploadsRoutes = Router().use(requireAuth).post("/cover", requireRole(Role.ORGANIZER), uploadCover, uploads.uploadCover);
+const coverLimit = rateLimit({
+  windowMs: 24 * 60 * 60 * 1000,
+  max: 30,
+  key: (req) => req.user!.id,
+  message: "Достигнут дневной лимит загрузки обложек.",
+});
+
+export const uploadsRoutes = Router().use(requireAuth).post("/cover", requireRole(Role.ORGANIZER), coverLimit, uploadCover, uploads.uploadCover);

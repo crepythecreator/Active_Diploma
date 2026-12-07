@@ -1,3 +1,4 @@
+import { assertCoverAvailable } from "./uploadStorage.service";
 import { randomUUID } from "node:crypto";
 import { In, type EntityManager } from "typeorm";
 import { AppDataSource } from "../config/data-source";
@@ -209,7 +210,9 @@ function toEventDto(
     location: event.location,
     kind: event.kind,
     format: event.format,
-    onlineUrl: event.onlineUrl,
+    onlineUrl: access.canEdit || access.canReview ||
+      [RegistrationStatus.REGISTERED, RegistrationStatus.ATTENDED].includes(info.mine.get(event.id) as RegistrationStatus)
+      ? event.onlineUrl : null,
     coverUrl: event.coverUrl,
     startsAt: event.startsAt,
     endsAt: event.endsAt,
@@ -439,22 +442,25 @@ function pollPublishProblems(event: Event, requireFuture: boolean): Record<strin
 
 /** Новый черновик: виден только организатору, пока его не опубликуют */
 export async function createEvent(input: CreateEventInput, userId: string): Promise<EventDto> {
-  const category = await findCategory(input.categoryId);
-  await assertCanOrganizeCategory(category.id, userId);
-  const type = input.type ?? EventType.EVENT;
-  const event = events().create({
-    type,
-    poll: type === EventType.POLL ? emptyPoll() : null,
-    description: "",
-    program: [],
-    status: EventStatus.DRAFT,
-    organizer: { id: userId },
-    category,
+  const saved = await AppDataSource.transaction(async (manager) => {
+    const category = await findCategory(input.categoryId, manager);
+    await assertCanOrganizeCategory(category.id, userId, manager);
+    if (input.coverUrl) await assertCoverAvailable(manager, input.coverUrl);
+    const type = input.type ?? EventType.EVENT;
+    const event = events().create({
+      type,
+      poll: type === EventType.POLL ? emptyPoll() : null,
+      description: "",
+      program: [],
+      status: EventStatus.DRAFT,
+      organizer: { id: userId },
+      category,
+    });
+    const { type: _type, ...fields } = input;
+    assignFields(event, fields);
+    checkDates(event);
+    return manager.save(event);
   });
-  const { type: _type, ...fields } = input;
-  assignFields(event, fields);
-  checkDates(event);
-  const saved = await events().save(event);
   return getEvent(saved.id, userId);
 }
 
@@ -549,6 +555,7 @@ export async function updateEvent(id: string, input: UpdateEventInput, userId: s
       event.category = category;
     }
     const pollBefore = pollKey(event.poll);
+    if (input.coverUrl && input.coverUrl !== event.coverUrl) await assertCoverAvailable(manager, input.coverUrl);
     assignFields(event, input);
     // Ответственный должен проверять именно актуальную версию: любое изменение отзывает ожидающую заявку.
     if (event.status === EventStatus.DRAFT && event.reviewStatus === EventReviewStatus.PENDING) {
@@ -601,17 +608,20 @@ const hasVotes = (eventId: string, manager: EntityManager) => manager.existsBy(P
  * Проверяется только формат полей (как в PATCH); полноту проверит «Сохранить изменения» (PATCH).
  */
 export async function savePendingChanges(id: string, input: UpdateEventInput, userId: string): Promise<EventDto> {
-  const event = await findEditable(id, userId);
-  if (event.status !== EventStatus.ACTIVE) throw new HttpError(409, "Черновик правок - только у опубликованного мероприятия");
-  const lockedProblems = lockedFieldProblems(event, input);
-  if (Object.keys(lockedProblems).length > 0) {
-    throw new HttpError(409, "Зафиксированные поля изменить нельзя", lockedProblems);
-  }
-  if (input.categoryId) await findCategory(input.categoryId);
-  // Даты - строками ISO, как придут обратно в редактор
-  event.pendingChanges = JSON.parse(JSON.stringify(input)) as Record<string, unknown>;
-  await events().save(event);
-  return getEvent(event.id, userId);
+  await AppDataSource.transaction(async (manager) => {
+    const event = await findEditable(id, userId, manager);
+    if (event.status !== EventStatus.ACTIVE) throw new HttpError(409, "Черновик правок - только у опубликованного мероприятия");
+    const lockedProblems = lockedFieldProblems(event, input);
+    if (Object.keys(lockedProblems).length > 0) {
+      throw new HttpError(409, "Зафиксированные поля изменить нельзя", lockedProblems);
+    }
+    if (input.categoryId) await findCategory(input.categoryId, manager);
+    if (input.coverUrl && input.coverUrl !== event.coverUrl) await assertCoverAvailable(manager, input.coverUrl);
+    // Даты - строками ISO, как придут обратно в редактор
+    event.pendingChanges = JSON.parse(JSON.stringify(input)) as Record<string, unknown>;
+    await manager.save(event);
+  });
+  return getEvent(id, userId);
 }
 
 /** Отменить неопубликованные правки - остаётся опубликованная версия */

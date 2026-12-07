@@ -4,7 +4,7 @@ declare global {
   namespace Express {
     interface Request {
       /** Текущий пользователь - ставит middleware requireAuth */
-      user?: { id: string; roles: Role[] };
+      user?: { id: string; roles: Role[]; sessionId: string };
     }
   }
 }

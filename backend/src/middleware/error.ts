@@ -1,4 +1,14 @@
 import type { ErrorRequestHandler, RequestHandler } from "express";
+import { QueryFailedError } from "typeorm";
+
+/** PostgreSQL и драйвер могут включить параметры запроса в сообщение, detail и stack. */
+export function logInternalError(context: string, error: unknown): void {
+  const code = error instanceof QueryFailedError ? (error.driverError as { code?: unknown }).code : undefined;
+  console.error(context, {
+    type: error instanceof QueryFailedError ? "QueryFailedError" : "InternalError",
+    ...(typeof code === "string" && /^[0-9A-Z]{5}$/.test(code) && { code }),
+  });
+}
 
 /**
  * Ошибка с HTTP-статусом. Ответ: { message, errors?: { поле: текст } } -
@@ -34,6 +44,6 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     res.status(413).json({ message: "Слишком большой запрос" });
     return;
   }
-  console.error(err);
+  logInternalError("Ошибка обработки API", err);
   res.status(500).json({ message: "Внутренняя ошибка сервера" });
 };
