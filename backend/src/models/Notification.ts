@@ -22,6 +22,7 @@ export enum NotificationType {
   REVIEW_REQUESTED = "REVIEW_REQUESTED", // ответственному: новое мероприятие ждёт проверки
   REVIEW_APPROVED = "REVIEW_APPROVED", // организатору: мероприятие одобрено и готово к публикации
   REVIEW_REJECTED = "REVIEW_REJECTED", // организатору: проверка отклонена с комментарием
+  PROBLEM_REPORTED = "PROBLEM_REPORTED", // администраторам: сообщение о проблеме
 }
 
 // Уведомления только внутри сайта (email/push - не нужны на этом этапе)

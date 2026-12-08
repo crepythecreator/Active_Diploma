@@ -7,6 +7,7 @@ import {
 } from "@/entities/notification";
 import { selectSessionStatus, selectSessionUser, useLogoutMutation, type Role } from "@/entities/session";
 import { useGetReviewAccessQuery } from "@/entities/event";
+import { ReportProblemButton } from "@/features/report-problem";
 import { Footer } from "@/widgets/footer";
 import { Header, type HeaderTab } from "@/widgets/header";
 import { eventPath, ROUTES } from "@/shared/config";
@@ -85,7 +86,7 @@ export function RootLayout() {
       <main ref={mainRef} className={styles.main}>
         <Outlet />
       </main>
-      <Footer />
+      <Footer reportAction={<ReportProblemButton />} />
     </div>
   );
 }

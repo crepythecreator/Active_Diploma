@@ -1,13 +1,10 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ORGANIZATION_UNIT, ROUTES, SUPPORT_URL } from "@/shared/config";
 import { ArrowUpRightIcon } from "@/shared/ui";
 import styles from "./Footer.module.css";
 
-/**
- * Подвал приложения. ПК: логотип | подпись по центру | «Нужна помощь?» + ссылка (высота 92px).
- * Телефон (≤640px): логотип и «Нужна помощь?», ниже ссылка, ниже подпись (высота 133px).
- */
-export function Footer() {
+export function Footer({ reportAction }: { reportAction?: ReactNode }) {
   const year = new Date().getFullYear();
 
   return (
@@ -21,12 +18,13 @@ export function Footer() {
           {ORGANIZATION_UNIT} · Студенческая жизнь, {year}
         </p>
 
-        <span className={styles.help}>Нужна помощь?</span>
-
-        <a className={styles.link} href={SUPPORT_URL} target="_blank" rel="noreferrer">
-          Написать в студсовет
-          <ArrowUpRightIcon width={10} height={10} />
-        </a>
+        <div className={styles.support}>
+          <a className={styles.link} href={SUPPORT_URL} target="_blank" rel="noreferrer">
+            Написать в студсовет
+            <ArrowUpRightIcon width={10} height={10} />
+          </a>
+          {reportAction}
+        </div>
       </div>
     </footer>
   );

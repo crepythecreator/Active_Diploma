@@ -17,6 +17,7 @@ const ICON: Record<NotificationType, ReactNode> = {
   REVIEW_REQUESTED: <CalendarIcon />,
   REVIEW_APPROVED: <CheckCircleIcon />,
   REVIEW_REJECTED: <XCircleIcon />,
+  PROBLEM_REPORTED: <SettingsIcon />,
 };
 
 export interface NotificationCardProps {

@@ -1,11 +1,11 @@
-import { In, type EntityManager } from "typeorm";
+import { In, Not, type EntityManager } from "typeorm";
 import { AppDataSource } from "../config/data-source";
 import { topicOf } from "../config/notificationTopics";
 import { HttpError } from "../middleware/error";
 import { Event, EventStatus } from "../models/Event";
 import { EventRegistration, OCCUPYING_STATUSES } from "../models/EventRegistration";
 import { Notification, NotificationType } from "../models/Notification";
-import { User } from "../models/User";
+import { Role, User } from "../models/User";
 import { assertCanManageEvent } from "./eventAccess.service";
 
 /** Уведомление в ответах API (AppNotification на фронте) */
@@ -56,13 +56,35 @@ export async function allowedRecipients(
 }
 
 /** Свои уведомления, новые сверху */
-export async function listMine(userId: string): Promise<NotificationDto[]> {
+export async function listMine(userId: string, isAdmin: boolean): Promise<NotificationDto[]> {
   const list = await notifications().find({
-    where: { user: { id: userId } },
+    where: { user: { id: userId }, ...(!isAdmin && { type: Not(NotificationType.PROBLEM_REPORTED) }) },
     order: { createdAt: "DESC" },
     take: LIST_LIMIT,
   });
   return list.map(toDto);
+}
+
+export async function reportProblem(userId: string, message: string): Promise<void> {
+  await AppDataSource.transaction(async (manager) => {
+    const sender = await manager.findOneBy(User, { id: userId, isBlocked: false });
+    if (!sender) throw new HttpError(401, "Нужно войти");
+
+    const admins = await manager.createQueryBuilder(User, "admin")
+      .select("admin.id")
+      .where(":role = ANY(admin.roles) AND NOT admin.isBlocked", { role: Role.ADMIN })
+      .orderBy("admin.id")
+      .setLock("pessimistic_read")
+      .getMany();
+    if (admins.length === 0) throw new HttpError(503, "Сейчас нет доступных администраторов. Попробуйте позже.");
+
+    await manager.insert(Notification, admins.map(({ id }) => ({
+      type: NotificationType.PROBLEM_REPORTED,
+      title: "Сообщение о проблеме",
+      body: `От ${sender.firstName} ${sender.lastName} (@${sender.login})\n\n${message}`,
+      user: { id },
+    })));
+  });
 }
 
 /** Прочитать одно своё; чужое - «не найдено» */

@@ -1,7 +1,7 @@
 import type { NotificationType } from "./types";
 
 /** Разделы уведомлений - фильтры на странице «Уведомления» */
-export type NotificationGroup = "messages" | "registrations" | "events" | "account";
+export type NotificationGroup = "messages" | "registrations" | "events" | "account" | "problemReports";
 
 export const NOTIFICATION_GROUPS: { value: NotificationGroup; label: string; types: NotificationType[] }[] = [
   { value: "messages", label: "Сообщения организаторов", types: ["ORGANIZER_MESSAGE"] },
@@ -12,6 +12,7 @@ export const NOTIFICATION_GROUPS: { value: NotificationGroup; label: string; typ
     types: ["EVENT_UPDATED", "EVENT_CANCELED", "EVENT_COMPLETED", "REVIEW_REQUESTED", "REVIEW_APPROVED", "REVIEW_REJECTED"],
   },
   { value: "account", label: "Аккаунт", types: ["ROLE_CHANGED"] },
+  { value: "problemReports", label: "Сообщения о проблемах", types: ["PROBLEM_REPORTED"] },
 ];
 
 export const notificationGroupOf = (type: NotificationType): NotificationGroup =>

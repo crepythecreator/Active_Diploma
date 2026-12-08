@@ -11,12 +11,12 @@
 .inner {
   box-sizing: border-box;
   display: grid;
-  grid-template-columns: 1fr auto 1fr auto;
-  grid-template-areas: "logo caption help link";
+  grid-template-columns: 1fr auto 1fr;
+  grid-template-areas: "logo caption support";
   align-items: center;
   column-gap: 32px;
   max-width: var(--page-max-width, 1440px);
-  height: 92px;
+  min-height: 92px;
   margin: 0 auto;
   padding: 0 var(--page-gutter, 64px);
 }
@@ -42,14 +42,17 @@
   color: var(--color-text-muted, #71756f);
 }
 
-.help {
-  grid-area: help;
+.support {
+  grid-area: support;
   justify-self: end;
-  color: var(--color-text-muted, #71756f);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px 20px;
 }
 
 .link {
-  grid-area: link;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -69,21 +72,20 @@
   border-radius: 2px;
 }
 
-/* Телефон: три строки, высота 133px */
 @media (max-width: 640px) {
   .inner {
-    grid-template-columns: 1fr auto;
-    grid-template-rows: repeat(3, 16px);
+    grid-template-columns: 1fr;
     grid-template-areas:
-      "logo    help"
-      "link    link"
-      "caption caption";
+      "logo"
+      "support"
+      "caption";
     row-gap: 14px;
     align-content: center;
-    height: 133px;
+    padding-block: 20px;
   }
 
-  .link {
+  .support {
     justify-self: start;
+    justify-content: flex-start;
   }
 }

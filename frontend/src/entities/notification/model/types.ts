@@ -10,7 +10,8 @@ export type NotificationType =
   | "ORGANIZER_MESSAGE"
   | "REVIEW_REQUESTED"
   | "REVIEW_APPROVED"
-  | "REVIEW_REJECTED";
+  | "REVIEW_REJECTED"
+  | "PROBLEM_REPORTED";
 
 /** Уведомление внутри сайта (см. backend/src/models/Notification.ts) */
 export interface AppNotification {

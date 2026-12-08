@@ -10,6 +10,7 @@ export {
   useMarkNotificationReadMutation,
   useMarkAllNotificationsReadMutation,
   useNotifyEventParticipantsMutation,
+  useReportProblemMutation,
   useUnreadNotificationsCount,
 } from "./api/notificationApi";
 export type { AppNotification, NotificationType } from "./model/types";

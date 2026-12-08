@@ -3,10 +3,18 @@ import { currentUser } from "../middleware/auth";
 import * as notificationsService from "../services/notifications.service";
 import { parseEventId } from "../validators/events.schema";
 import { parseNotificationId } from "../validators/notifications.schema";
+import { Role } from "../models/User";
 
 /** GET /notifications - свои, новые сверху */
 export async function listMine(req: Request, res: Response) {
-  res.json(await notificationsService.listMine(currentUser(req).id));
+  const { id, roles } = currentUser(req);
+  res.json(await notificationsService.listMine(id, roles.includes(Role.ADMIN)));
+}
+
+/** POST /notifications/problem-reports */
+export async function reportProblem(req: Request, res: Response) {
+  await notificationsService.reportProblem(currentUser(req).id, req.body.message);
+  res.status(204).end();
 }
 
 /** PATCH /notifications/:id/read */
