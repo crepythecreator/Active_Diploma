@@ -48,4 +48,6 @@ if (isProduction && (parsed.data.JWT_SECRET === "change-me" || parsed.data.JWT_S
 export const env = {
   ...parsed.data,
   COOKIE_SECURE: isProduction || parsed.data.COOKIE_SECURE === "true",
+  ALLOW_EVENT_PUBLICATION_WITHOUT_REVIEW:
+    process.env.RGUP_IMAGE_CHANNEL === "dev" || parsed.data.ALLOW_EVENT_PUBLICATION_WITHOUT_REVIEW,
 };
