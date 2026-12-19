@@ -3,7 +3,7 @@ import { EventTicketCover } from "@/entities/event";
 import { selectSessionUser } from "@/entities/session";
 import { useGetAboutQuery } from "@/entities/stats";
 import { useGetProfileQuery } from "@/entities/user";
-import { ORGANIZATION_NAME, ROUTES, SUPPORT_URL } from "@/shared/config";
+import { APP_NAME, ROUTES, SUPPORT_URL } from "@/shared/config";
 import { plural, useAppSelector } from "@/shared/lib";
 import {
   ArrowRightIcon,
@@ -148,7 +148,7 @@ export function AboutPage() {
             Студенческая жизнь университета - <span className={styles.accent}>в одном месте</span>
           </h1>
           <p className={styles.heroLead}>
-            {ORGANIZATION_NAME} / Актив собирает мероприятия университета на одной доске: записывайся, приходи, копи баллы
+            «{APP_NAME}» собирает мероприятия университета на одной доске: записывайся, приходи, копи баллы
             и уровни активиста. Организаторам - удобный способ провести событие и увидеть его итоги.
           </p>
           <div className={styles.heroActions}>
@@ -170,7 +170,7 @@ export function AboutPage() {
         <div className={styles.collage} aria-hidden="true">
           <div className={styles.collagePass}>
             <PassCard
-              organization={ORGANIZATION_NAME}
+              organization={APP_NAME}
               firstName="Анна"
               lastName="Смирнова"
               badge="Активист · уровень 3"
@@ -179,7 +179,7 @@ export function AboutPage() {
                 { label: "Курс", value: "2 курс" },
               ]}
               passLabel="Пропуск активиста"
-              passValue={`${ORGANIZATION_NAME} · 024 081`}
+              passValue={`${APP_NAME} · 024 081`}
             />
           </div>
           <div className={styles.collageTicket}>
@@ -292,7 +292,7 @@ export function AboutPage() {
             <Link to={ROUTES.organizerEvents} className={styles.textLink}>
               Мои события <ArrowRightIcon width={16} height={16} />
             </Link>
-          ) : (
+          ) : SUPPORT_URL && (
             <a href={SUPPORT_URL} className={styles.textLink} target="_blank" rel="noreferrer">
               Хочу стать организатором <ArrowUpRightIcon width={16} height={16} />
             </a>
@@ -402,9 +402,11 @@ export function AboutPage() {
           </p>
         </div>
         <div className={styles.ctaActions}>
-          <a href={SUPPORT_URL} className={styles.ctaButton} target="_blank" rel="noreferrer">
-            Написать в студсовет <ArrowUpRightIcon width={16} height={16} />
-          </a>
+          {SUPPORT_URL && (
+            <a href={SUPPORT_URL} className={styles.ctaButton} target="_blank" rel="noreferrer">
+              Написать в студсовет <ArrowUpRightIcon width={16} height={16} />
+            </a>
+          )}
           <Link to={ROUTES.notifications} className={styles.ctaLink}>
             <BellIcon width={18} height={18} /> Мои уведомления
           </Link>

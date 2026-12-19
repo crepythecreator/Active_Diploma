@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { APP_NAME } from "@/shared/config";
 import { useMediaQuery } from "@/shared/lib";
 import { NavTab, NavTabs } from "@/shared/ui";
 import { HeaderActions } from "./HeaderActions";
@@ -46,12 +47,8 @@ export function Header({
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
-        <Link to={homeHref} className={styles.logo} aria-label="РГУП / Актив - на главную">
-          <span>РГУП</span>
-          <span className={styles.slash} aria-hidden="true">
-            /
-          </span>
-          <span>Актив</span>
+        <Link to={homeHref} className={styles.logo} aria-label={`${APP_NAME} — на главную`}>
+          {APP_NAME}
         </Link>
 
         <NavTabs

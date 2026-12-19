@@ -1,8 +1,3 @@
-/** Название вуза в шапке пропуска */
-export const ORGANIZATION_NAME = "РГУП";
+export const APP_NAME = "Актив";
 
-/** Подпись в подвале */
-export const ORGANIZATION_UNIT = "Приволжский филиал";
-
-/** Куда ведёт «Написать в студсовет» - заменить на настоящий адрес/чат студсовета */
-export const SUPPORT_URL = "mailto:studsovet@rgup.ru";
+export const SUPPORT_URL: string = import.meta.env?.VITE_SUPPORT_URL?.trim() || "";

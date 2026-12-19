@@ -19,7 +19,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const student = {
-  organization: "Приволжский филиал",
+  organization: "Актив",
   firstName: "Анна",
   lastName: "Смирнова",
   badge: "Активист · уровень 2",
@@ -29,15 +29,15 @@ const student = {
     { label: "Курс", value: "3 курс" },
   ],
   passLabel: "Пропуск активиста / 2026–2027",
-  passValue: "СУ · 024 081",
+  passValue: "Актив · 024 081",
 };
 
 const organizer = {
-  organization: "Северный университет",
+  organization: "Актив",
   firstName: "Елена",
   lastName: "Волкова",
   badge: "Организатор событий",
-  details: ["Студсовет × Центр развития университета", "campus@severuni.ru"],
+  details: ["Студсовет × Центр развития университета", "students@example.com"],
   stats: [
     { label: "Роль", value: "Координатор" },
     { label: "Сезон", value: "Осень 2026" },

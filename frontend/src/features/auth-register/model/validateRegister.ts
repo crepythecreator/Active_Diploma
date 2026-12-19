@@ -31,7 +31,7 @@ export function validateRegister(v: RegisterValues): RegisterErrors {
   else if (v.lastName.trim().length > 100) e.lastName = "Не длиннее 100 символов";
 
   if (!v.email.trim()) e.email = "Введите email";
-  else if (!EMAIL_PATTERN.test(v.email.trim()) || v.email.length > 255) e.email = "Проверьте email: например, ivanov@rgup.ru";
+  else if (!EMAIL_PATTERN.test(v.email.trim()) || v.email.length > 255) e.email = "Проверьте email: например, student@example.com";
 
   if (!v.login.trim()) e.login = "Придумайте логин";
   else if (!LOGIN_PATTERN.test(v.login.trim())) e.login = "От 3 до 64 символов: латиница, цифры, точка, дефис, подчёркивание";

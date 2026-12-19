@@ -1,4 +1,4 @@
-# RGUP Active - личный кабинет с публикацией мероприятий
+# Актив - личный кабинет с публикацией мероприятий
 
 Веб-сервис вуза. Организаторы создают и ведут мероприятия, студенты смотрят доску мероприятий,
 записываются и получают баллы за участие. Администратор выдаёт права и смотрит статистику.
@@ -42,7 +42,7 @@
 - **UI-каталог:** Storybook 10 (`frontend/.storybook`), истории лежат рядом с компонентом: `*.stories.tsx`
 - **Прочее:** node-cron (автозавершение), multer (загрузка обложек в `UPLOAD_DIR`)
 - **Деплой:** Docker (`docker-compose.yml`: db + backend + frontend/nginx); образы собирает GitHub Actions
-  (`.github/workflows/docker.yml`) при пуше в main/dev → `ghcr.io/crepythecreator/rgup-backend|frontend:<ветка|sha-…>`,
+  (`.github/workflows/docker.yml`) при пуше в main/dev → `ghcr.io/<владелец>/active-backend|frontend:<ветка|sha-…>`,
   сервер - `docker compose pull && docker compose up -d` (тег - `IMAGE_TAG` в `.env`; README, «Деплой»)
 
 ## Структура
@@ -459,7 +459,7 @@ docker-compose.dev.yml      только PostgreSQL для локальной р
 - UUID - `gen_random_uuid()` (`uuidExtension: "pgcrypto"`, `installExtensions: false`) - встроено, без расширений.
   Единственное расширение - `pg_trgm` (поиск людей, миграция `AdminSearchIndexes`): «доверенное», создаёт владелец БД,
   суперпользователь не нужен.
-- Авторизация: в JWT только id пользователя (`sub`), cookie `rgup_session` (httpOnly, sameSite=lax, Secure - по
+- Авторизация: в JWT только id пользователя (`sub`), cookie `active_session` (httpOnly, sameSite=lax, Secure - по
   `COOKIE_SECURE`, по умолчанию в production). `requireAuth` на каждом запросе читает роли и `isBlocked` из БД -
   выдача прав и блокировка действуют сразу. Текущий пользователь в контроллере - `currentUser(req)`.
 - Ошибки - `throw new HttpError(status, message, errors?)` из `middleware/error`; Express 5 сам ловит ошибки

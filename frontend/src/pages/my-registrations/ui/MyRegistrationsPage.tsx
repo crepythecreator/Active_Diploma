@@ -76,7 +76,8 @@ export function MyRegistrationsPage() {
         />
         <ParticipationOverview className={styles.history} items={past} now={now} />
         <p className={styles.support}>
-          Не хватает события в истории? <a href={SUPPORT_URL}>Напиши в студсовет</a> - поможем подтвердить участие.
+          Не хватает события в истории?{" "}
+          {SUPPORT_URL ? <a href={SUPPORT_URL}>Напиши в студсовет</a> : "Обратись к организатору мероприятия"}.
         </p>
       </div>
     </div>

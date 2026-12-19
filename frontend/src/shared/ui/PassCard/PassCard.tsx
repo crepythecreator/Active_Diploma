@@ -8,7 +8,7 @@ export interface PassCardStat {
 }
 
 export interface PassCardProps {
-  /** Вуз в шапке: «Северный университет» */
+  /** Название в шапке пропуска */
   organization: string;
   firstName: string;
   lastName: string;

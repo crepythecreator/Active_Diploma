@@ -49,5 +49,5 @@ export const env = {
   ...parsed.data,
   COOKIE_SECURE: isProduction || parsed.data.COOKIE_SECURE === "true",
   ALLOW_EVENT_PUBLICATION_WITHOUT_REVIEW:
-    process.env.RGUP_IMAGE_CHANNEL === "dev" || parsed.data.ALLOW_EVENT_PUBLICATION_WITHOUT_REVIEW,
+    process.env.ACTIVE_IMAGE_CHANNEL === "dev" || parsed.data.ALLOW_EVENT_PUBLICATION_WITHOUT_REVIEW,
 };

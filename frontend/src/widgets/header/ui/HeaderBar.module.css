@@ -38,10 +38,6 @@
   color: var(--color-primary, #2854e8);
 }
 
-.slash {
-  font-weight: 400;
-}
-
 .logo:focus-visible {
   outline: 2px solid var(--color-primary, #2854e8);
   outline-offset: 4px;

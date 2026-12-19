@@ -23,10 +23,6 @@
   color: var(--color-primary, #2854e8);
 }
 
-.slash {
-  font-weight: 400;
-}
-
 @media (max-width: 640px) {
   .layout {
     justify-content: flex-start;

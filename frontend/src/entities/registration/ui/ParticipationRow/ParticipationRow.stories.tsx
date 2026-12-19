@@ -31,7 +31,7 @@ export const Mobile: Story = {
 };
 
 export const Registered: Story = {
-  args: { item: { id: "2", date: "2026-11-02", title: "Хакатон РГУП", role: "Участник", place: "Главный корпус", status: "REGISTERED", points: 40 } },
+  args: { item: { id: "2", date: "2026-11-02", title: "Студенческий хакатон", role: "Участник", place: "Главный корпус", status: "REGISTERED", points: 40 } },
   decorators: Desktop.decorators,
 };
 

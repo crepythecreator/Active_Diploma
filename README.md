@@ -1,13 +1,13 @@
-# RGUP Active
+# Актив
 См. [CLAUDE.md](CLAUDE.md) для структуры и соглашений.
 
 ## Деплой
 
 Образы `backend` и `frontend` собирает GitHub Actions (`.github/workflows/docker.yml`) при каждом пуше в `main` и `dev`
-и кладёт в GitHub Container Registry: `ghcr.io/crepythecreator/rgup-backend` и `rgup-frontend`. Теги - ветка (`main`, `dev`),
+и кладёт в GitHub Container Registry: `ghcr.io/<владелец>/active-backend` и `ghcr.io/<владелец>/active-frontend`. Теги - ветка (`main`, `dev`),
 `sha-<коммит>` и `latest` (ветка по умолчанию). Ход сборки - вкладка Actions на GitHub.
 
-На сервере (Docker, в папке с `docker-compose.yml` и `.env` из `.env.example`):
+На сервере задайте `IMAGE_PREFIX=ghcr.io/<владелец>/active` в `.env` рядом с `docker-compose.yml`:
 
 ```sh
 # один раз, если пакеты приватные: токен GitHub с правом read:packages
@@ -18,8 +18,10 @@ docker compose up -d         # перезапустить; миграции и �
 docker image prune -f        # убрать старые образы
 ```
 
-Откат - `IMAGE_TAG=sha-<коммит>` в `.env`, затем те же `pull` и `up -d`. Собрать из исходников без реестра -
-`docker compose up -d --build`.
+Откат - `IMAGE_TAG=sha-<коммит>` в `.env`, затем те же `pull` и `up -d`. Для сборки из исходников оставьте `IMAGE_PREFIX` пустым и запустите `docker compose up -d --build`.
+
+Ссылки на студсовет появляются, если при сборке frontend задан `VITE_SUPPORT_URL` (например, `mailto:students@example.com`).
+Для GitHub Actions задайте переменную репозитория, для Docker Compose — переменную в корневом `.env`, для Vite — в `frontend/.env`.
 
 Для внешнего доступа используйте HTTPS. Порт 8081 на хосте предназначен для локального доступа.
 Если Caddy работает в той же сети Compose, настройте его по [примеру](deploy/Caddyfile.example).
@@ -28,7 +30,9 @@ docker image prune -f        # убрать старые образы
 При обновлении примените новый Compose-файл вместе с образами. У существующей базы смена
 `POSTGRES_PASSWORD` в `.env` не меняет пароль роли в PostgreSQL. Если раньше действовал стандартный пароль,
 смените пароль самой роли и укажите новое значение в `.env`. Внешний порт PostgreSQL в основной конфигурации отсутствует.
-После первого обновления с миграцией сессий пользователям потребуется войти заново.
+Для уже инициализированной базы укажите действующие `POSTGRES_USER` и `POSTGRES_DB` в `.env`.
+После обновления пользователям потребуется войти заново из-за смены имени сессионной cookie.
+Для существующей локальной базы разработки используйте её действующий `DATABASE_URL` в `backend/.env`.
 
 Для тестового сервера достаточно `IMAGE_TAG=dev`. В образах из ветки `dev` организаторы могут
 сразу публиковать свои мероприятия в направлениях, где нет ответственного. В остальных направлениях

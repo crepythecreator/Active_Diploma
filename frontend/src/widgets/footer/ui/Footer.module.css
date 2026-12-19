@@ -31,11 +31,6 @@
   color: var(--color-primary, #2854e8);
 }
 
-.slash {
-  margin: 0 0.25em;
-  font-weight: 400;
-}
-
 .caption {
   grid-area: caption;
   margin: 0;

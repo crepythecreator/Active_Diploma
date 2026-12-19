@@ -484,5 +484,5 @@ export async function adminStatsReport(period: StatsPeriod): Promise<EventReport
     attendanceRate(row.attended, row.completedRegistered),
   ]));
 
-  return finishWorkbook(workbook, "Статистика РГУП Актив.xlsx");
+  return finishWorkbook(workbook, "Статистика Актив.xlsx");
 }

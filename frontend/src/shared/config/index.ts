@@ -1,5 +1,5 @@
 export { API_URL } from "./env";
-export { ORGANIZATION_NAME, ORGANIZATION_UNIT, SUPPORT_URL } from "./app";
+export { APP_NAME, SUPPORT_URL } from "./app";
 export {
   adminGroupPath,
   adminStudentPath,

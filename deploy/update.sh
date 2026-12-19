@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Автообновление на сервере (cron раз в 5 минут): если изменились образы или конфигурация Compose -
 # включает страницу «Технические работы», пересоздаёт контейнеры, ждёт /api/health и выключает её.
-# Лежит рядом с docker-compose.yml и .env; crontab: */5 * * * * $HOME/rgup/update.sh >> $HOME/rgup/update.log 2>&1
+# Лежит рядом с docker-compose.yml и .env; crontab: */5 * * * * $HOME/active/update.sh >> $HOME/active/update.log 2>&1
 set -uo pipefail
 cd "$(dirname "$0")"
-exec 9>/tmp/rgup-update.lock
+exec 9>/tmp/active-update.lock
 flock -n 9 || exit 0
 
 log() { echo "$(date '+%F %T') $*"; }

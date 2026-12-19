@@ -7,7 +7,7 @@ import { AchievementsCard } from "@/widgets/achievements";
 import { ActivitySummary } from "@/widgets/activity-summary";
 import { ParticipationOverview, PortfolioNote } from "@/widgets/participation-history";
 import { OrganizedEvents } from "@/widgets/profile-organizer";
-import { ORGANIZATION_NAME, ROUTES } from "@/shared/config";
+import { APP_NAME, ROUTES } from "@/shared/config";
 import { academicYear, seasonOf } from "@/shared/lib";
 import { Button, PageTitle, PassCard, SlidersIcon, type PassCardProps } from "@/shared/ui";
 import styles from "./ProfilePage.module.css";
@@ -21,7 +21,7 @@ const passNumber = (id: string) => {
 /** Данные профиля → карточка-пропуск. Студенческий пропуск в приоритете, если ролей две */
 function toPassCard(profile: Profile): PassCardProps {
   const base = {
-    organization: ORGANIZATION_NAME,
+    organization: APP_NAME,
     firstName: profile.firstName,
     lastName: profile.lastName,
     photoUrl: profile.avatarUrl,
@@ -39,7 +39,7 @@ function toPassCard(profile: Profile): PassCardProps {
         { label: "Курс", value: `${course} курс` },
       ],
       passLabel: `Пропуск активиста / ${year}`,
-      passValue: `${ORGANIZATION_NAME} · ${passNumber(profile.id)}`,
+      passValue: `${APP_NAME} · ${passNumber(profile.id)}`,
     };
   }
 

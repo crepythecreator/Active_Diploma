@@ -42,7 +42,7 @@ const EVENT: EventDto = {
     firstName: "Елена",
     lastName: "Волкова",
     department: "Студсовет × Центр развития университета",
-    email: "campus@severuni.ru",
+    email: "students@example.com",
   },
       isOwner: false,
       canEdit: false,

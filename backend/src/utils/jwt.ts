@@ -3,7 +3,7 @@ import jwt from "jsonwebtoken";
 import { env } from "../config/env";
 
 /** httpOnly-cookie с JWT сессии */
-export const SESSION_COOKIE = "rgup_session";
+export const SESSION_COOKIE = "active_session";
 
 const UNIT_SECONDS: Record<string, number> = { s: 1, m: 60, h: 3600, d: 86400 };
 

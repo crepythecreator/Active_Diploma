@@ -1,5 +1,5 @@
 {
-  "name": "rgup-active",
+  "name": "active",
   "private": true,
   "scripts": {
     "dev": "concurrently -k -n backend,frontend -c blue,green \"npm:dev:backend\" \"npm:dev:frontend\"",
